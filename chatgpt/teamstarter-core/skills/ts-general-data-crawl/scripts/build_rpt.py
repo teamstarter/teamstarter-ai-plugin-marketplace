@@ -671,6 +671,10 @@ def write_text(path, text):
         f.write(text)
 
 
+# The key `<<` of a mapping: it brings the keys of another mapping, it is not a key of its own.
+MERGE_TAG = "tag:yaml.org,2002:merge"
+
+
 def yaml_files(path):
     """The rpt/v1 files of a folder (or the single file given)."""
     if os.path.isfile(path):
@@ -693,6 +697,60 @@ def normalize(value, key=None):
     return value
 
 
+def load_yaml(text):
+    """What yaml.safe_load reads from `text`, and the keys written twice in one mapping:
+    (data, duplicates). PyYAML keeps the last value of such a key and says nothing; the first
+    `sources` list of task CSM-T9.2, a merge trace, was dropped that way at each read until
+    2026-11-27, when a js-yaml reader refused the file (TEA-3492)."""
+    loader = yaml.SafeLoader(text)
+    try:
+        node = loader.get_single_node()
+        if node is None:
+            return None, []
+        # Before the construction: it copies the keys of a merge (`<<`) into the mapping.
+        duplicates = duplicate_keys(loader, node)
+        return loader.construct_document(node), duplicates
+    finally:
+        loader.dispose()
+
+
+def duplicate_keys(loader, node, element=None, path=(), seen=None):
+    """The keys written twice in one mapping, under `node`: [(element, key, first line, line)].
+    `element` is the `id` of the nearest entry that holds the mapping, None above every entry;
+    `key` is the path from that entry (`sources`, `job.when`)."""
+    seen = set() if seen is None else seen
+    if id(node) in seen:  # an alias: the mapping was read where its anchor is
+        return []
+    seen.add(id(node))
+    found = []
+    if isinstance(node, yaml.SequenceNode):
+        for value in node.value:
+            found += duplicate_keys(loader, value, element, path, seen)
+    if not isinstance(node, yaml.MappingNode):
+        return found
+    lines = {}
+    for key_node, value in node.value:
+        if not isinstance(key_node, yaml.ScalarNode) or key_node.tag == MERGE_TAG:
+            continue
+        key = loader.construct_object(key_node)  # `yes` and `true` are the same key
+        lines.setdefault(key, []).append(key_node.start_mark.line + 1)
+        if key == "id" and isinstance(value, yaml.ScalarNode) and len(lines[key]) == 1:
+            element, path = value.value, ()
+    found += [(element, ".".join(path + (str(key),)), at[0], line)
+              for key, at in lines.items() for line in at[1:]]
+    for key_node, value in node.value:
+        inner = path + (str(key_node.value),) if isinstance(key_node, yaml.ScalarNode) else path
+        found += duplicate_keys(loader, value, element, inner, seen)
+    return found
+
+
+def duplicate_key_errors(name, duplicates):
+    """One error per key written twice in a file: the file, the entry, the key, the two lines."""
+    return [tr("load.duplicate_key", where=f"{name} {element}" if element else name, key=key,
+               first=first, line=line)
+            for element, key, first, line in sorted(duplicates, key=lambda d: d[3])]
+
+
 def load(path, catalogues=True, catalogue_dir=DEFAULT_DIR, policy=True):
     """Read every file; return (referential, errors). Keeps the file of each entity.
 
@@ -700,19 +758,24 @@ def load(path, catalogues=True, catalogue_dir=DEFAULT_DIR, policy=True):
     folder) borrows the departments, the tool catalogue and the data sources of that folder
     (OS/Operations by default) for the ids it does not declare itself; borrowed entries are
     marked `_borrowed` and never reported as unused. `policy=False`: the AI policy of that
-    folder is not borrowed (another organization's referential, borrow_policy)."""
+    folder is not borrowed (another organization's referential, borrow_policy).
+
+    A key written twice in one mapping is an error (load_yaml): the file is still read, with
+    the last value as PyYAML gives it, so that its other errors are reported in the same run."""
     ref = {name: [] for name in LISTS}
     ref["files"], ref["ai_policy"], ref["ai_investment"], errors = {}, None, None, []
     ref["dir"] = os.path.abspath(path if os.path.isdir(path) else os.path.dirname(path))
     for f in yaml_files(path):
         try:
-            data = yaml.safe_load(read_text(f)) or {}
+            data, duplicates = load_yaml(read_text(f))
         except yaml.YAMLError as exc:
-            hint = tr("hint.flow") if "flow" in str(exc) else ""
+            hint = (tr("hint.flow") if "flow" in str(exc)
+                    else tr("hint.colon") if "mapping values are not allowed" in str(exc) else "")
             errors.append(tr("load.yaml_unreadable", file=os.path.basename(f), error=exc,
                             hint=hint))
             continue
-        errors += read_file(f, data, ref)
+        errors += duplicate_key_errors(os.path.basename(f), duplicates)
+        errors += read_file(f, data or {}, ref)
     catalogue_dir = os.path.abspath(catalogue_dir)
     if catalogues and os.path.abspath(path) != catalogue_dir:
         borrow(ref, catalogue_dir, policy)
@@ -7038,9 +7101,14 @@ def by_language(value):
 
 
 def format_file(path):
-    """Rewrite one file in canonical style; keep its header comments."""
+    """Rewrite one file in canonical style; keep its header comments. A file with a key written
+    twice is left as it is: rewriting it would keep the last value only and remove the first
+    from the file, before load() has reported the key (--format runs before the validation)."""
     text = read_text(path)
-    new = canonical_text(normalize(yaml.safe_load(text)), header_of(text))
+    data, duplicates = load_yaml(text)
+    if duplicates:
+        return False
+    new = canonical_text(normalize(data), header_of(text))
     if new != text:
         write_text(path, new)
         return True
