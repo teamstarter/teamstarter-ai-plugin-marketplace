@@ -398,9 +398,21 @@ MESSAGES = {
         "fr": " — dans une liste entre crochets [...] ou accolades {{...}}, mettre entre "
               "guillemets tout texte qui contient une virgule, « : » ou « ? » "
               "(README_operations.md §3.2)"},
+    "hint.colon": {
+        "en": " — a value written on one line contains \":\" followed by a space: put the "
+              "value between single quotes ('...', an apostrophe inside is written '') or "
+              "write it as a folded block (>-) (README_operations.md §3.2)",
+        "fr": " — une valeur écrite sur une ligne contient « : » suivi d'une espace : mettre "
+              "la valeur entre guillemets simples ('...', une apostrophe s'y écrit '') ou "
+              "l'écrire en bloc replié (>-) (README_operations.md §3.2)"},
     "load.yaml_unreadable": {
         "en": "{file}: unreadable YAML ({error}){hint}",
         "fr": "{file}: YAML illisible ({error}){hint}"},
+    "load.duplicate_key": {
+        "en": "{where}: key `{key}` written twice (lines {first} and {line}) — YAML keeps the "
+              "last one only: put the values of both under one key",
+        "fr": "{where}: clé `{key}` écrite deux fois (lignes {first} et {line}) — YAML ne "
+              "garde que la dernière : réunir les valeurs des deux sous une seule clé"},
     "load.format_missing": {
         "en": "{file}: `format: {format}` missing",
         "fr": "{file}: `format: {format}` absent"},
