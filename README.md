@@ -49,6 +49,13 @@ Les skills deslop (voir [Retirer les marques de contenu généré](#retirer-les-
 | `ts-general-deslop-ui` | Retirer d'une page, d'un écran ou d'un artefact HTML les marques d'interface générée (dégradés violets, barres d'accent, capitales espacées, pilules partout, emoji en icônes, page d'accueil type, chiffres et logos inventés), le design system de l'organisation l'emportant | « Cette page fait template », « Deslop cet artefact », « Relis ce tableau de bord » |
 | `ts-general-deslop-slides` | Retirer d'un deck (PowerPoint, deck HTML, plan) les marques de deck généré (titres-sujets, sommaire d'un deck court, titre et puces sur chaque slide, trios d'icônes, chiffres inventés, « Merci ! Des questions ? ») | « Ce deck fait IA », « Relis ma présentation » |
 
+Les skills de processus (voir [Découper un processus, puis le suivre](#découper-un-processus-puis-le-suivre)) :
+
+| Skill | Pour | Exemples de demandes |
+|---|---|---|
+| `ts-general-challenge-process-breakdown` | Dire si ce que vous décrivez est une tâche, un processus ou un rôle, avec la preuve ; si ce n'est pas une tâche, vous questionner sur la dernière fois réelle et le découper à une échelle qu'on peut suivre, déléguer ou confier à une IA ; challenger un découpage qui existe (procédure, check-list, fiche de poste) | « Découpe ce processus en tâches », « Est-ce une tâche ou un processus ? », « Challenge mon découpage », « Structure cette procédure » |
+| `ts-general-generate-process-dashboard` | Construire et tenir à jour la page de suivi d'un déroulement d'un processus (une intégration, une clôture, un recrutement) : une section par étape, l'étape en cours et ce qui est attendu en tête, la preuve de ce qui est fait, ce qui bloque, les questions ouvertes, un questionnaire des points à compléter | « Suis ce processus », « Fais le tableau de bord de l'arrivée de Jeanne », « Où en est la clôture de novembre ? », « Mets à jour le suivi » |
+
 Inutile de nommer le skill : l'outil IA le choisit d'après la demande.
 
 ### Créer un projet
@@ -258,6 +265,44 @@ l'écriture, corrigent un contenu existant, ou les listent sans réécrire.
 - Rien n'est inventé pour « faire humain » : ni expérience à la première personne, ni chiffre, ni
   témoignage. Le mode détection cite chaque marque et ne dit jamais qui a écrit le texte.
 
+### Découper un processus, puis le suivre
+
+Un travail difficile à suivre, à déléguer ou à automatiser a le plus souvent été décrit au
+mauvais niveau. Une « tâche » qui cache un processus ne se termine jamais : trois personnes et
+deux attentes sont dedans. Un « processus » dont l'étape suivante dépend du cas ne se suit pas :
+c'est le choix que fait une personne à chaque fois.
+
+`ts-general-challenge-process-breakdown` donne d'abord le verdict, avec la preuve tirée de ce que
+vous avez donné : une tâche (on peut dire quand c'est fini, c'est fait d'une traite), un
+processus (les mêmes tâches, dans le même ordre, du même déclencheur jusqu'à une preuve de
+sortie) ou un rôle (des cas différents arrivent et quelqu'un choisit quoi en faire). Si ce n'est
+pas une tâche, il vous questionne sur la dernière fois réelle, trois séries de questions au
+plus, puis découpe : une frontière entre deux tâches est un résultat qu'on peut vérifier, un
+passage de main, une attente ou une validation. Un script contrôle le découpage (un processus
+d'une seule étape, sans déclencheur ou sans preuve de sortie est refusé ; une tâche de plus
+d'une demi-journée, huit étapes sans phases sont à revoir) et vous recevez un fichier
+`.breakdown.yaml`.
+
+`ts-general-generate-process-dashboard` part de ce fichier, ou d'une procédure, pour suivre un
+déroulement : l'arrivée d'une personne, la clôture d'un mois, l'intégration d'un client. Il écrit
+un fichier de suivi, seule source de l'état, et construit une page à partir de lui.
+
+- La page a l'architecture du processus : une section par étape, dans l'ordre, dès le premier
+  jour. Une étape pas encore atteinte dit qui la fera et ce qui la remplit.
+- En tête : l'étape en cours, qui la fait, pour quand, ce qui est attendu.
+- Un item fait porte sa preuve et sa source ; une étape dite faite avec un item ouvert s'affiche
+  « à compléter ». Le pourcentage est calculé, jamais saisi.
+- « Prompt me » liste les points à compléter, à valider ou à débloquer, avec un champ de
+  réponse, et copie le texte à envoyer aux personnes qui savent. Leurs réponses, recollées dans
+  une conversation, mettent le suivi à jour.
+- La page est un seul fichier HTML, sans ressource externe, lisible en thème clair et sombre.
+  Elle se publie comme artefact, ou s'ouvre depuis un dossier.
+
+Sans installation : chaque skill a une version « prompt », `PROMPT.md` dans son dossier, à coller
+dans n'importe quel outil IA. Elle porte le modèle, la méthode et le format dans un seul texte,
+ne demande ni script ni accès réseau, et donne les mêmes fichiers ; la page y est un squelette
+HTML que l'assistant remplit.
+
 ### Garde-fous
 
 - **Rien n'est écrit sans votre accord** : chaque écriture suit une validation, et la proposition
@@ -359,7 +404,9 @@ en installant le plugin : deux skills au même nom et aux mêmes déclencheurs s
 │       ├── ts-general-os-place/                     # RPT : donner sa place dans l'OS à un contenu produit
 │       ├── ts-general-deslop-writing/               # deslop : marques de texte généré (FR, EN)
 │       ├── ts-general-deslop-ui/                    # deslop : marques d'interface générée
-│       └── ts-general-deslop-slides/                # deslop : marques de deck généré
+│       ├── ts-general-deslop-slides/                # deslop : marques de deck généré
+│       ├── ts-general-challenge-process-breakdown/  # processus : tâche, processus ou rôle ? puis découper
+│       └── ts-general-generate-process-dashboard/   # processus : page de suivi d'un déroulement
 ├── chatgpt/                            # le marketplace pour ChatGPT : même plugin sans .mcp.json, écrit par --sync
 └── scripts/check_plugins.py            # vérifier, synchroniser les fichiers partagés et chatgpt/, empaqueter
 ```
@@ -399,9 +446,9 @@ téléverse un zip) et `dist/skills/<skill>.zip` (chaque skill seul, pour claude
    sans `.mcp.json` ; puis `python3 scripts/check_plugins.py` doit répondre `OK`. Ne jamais
    modifier `chatgpt/` à la main.
 
-### Mettre à jour les skills RPT et deslop
+### Mettre à jour les skills RPT, deslop et de processus
 
-Les skills RPT et les skills deslop ne s'écrivent pas ici. Leur source est dans le dépôt `teamstarter`,
+Les skills RPT, les skills deslop et les skills de processus ne s'écrivent pas ici. Leur source est dans le dépôt `teamstarter`,
 `teamstarter-os/skills/<skill>/`, et `teamstarter-os/tools/package_rpt_skill.py` y ajoute leurs
 scripts et catalogues génériques ; leur version et leur source sont dans le `metadata` de leur
 frontmatter. Une modification faite ici serait écrasée à la copie suivante. Pour les mettre à
