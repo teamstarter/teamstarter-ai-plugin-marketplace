@@ -307,6 +307,14 @@ mutation($project: projectInput!) { projectCreate(project: $project) { id title 
 variables : `{"project": {"title": "<tâche>", "projectTypeId": <id>, "objectiveId": <id>, "language": "fr", "status": "DRAFT", "isParticipatingEnabled": true}}`
 (+ `"sourceIdeaId": <id>` si l'on part d'une idée)
 
+   **`projectCreate` en erreur, ou qui répond `null`** : ne pas le relancer, suivre
+   `references/regles-api.md` (« `projectCreate` ne se relance jamais »). Le skill est retrouvé
+   sans aucune question : s'arrêter là, sans `projectUpdate`. Dire en deux phrases que le skill
+   *<tâche>* (id <id>) est créé dans Teamstarter mais sans ses questions de structuration, que la
+   suite reprendra une fois le problème corrigé (« reprends mon skill <id> »), et qu'il faut le
+   signaler à l'administrateur Teamstarter de l'organisation. L'étape B ne s'applique pas : un
+   blocage ne se déclare que sur un skill validé.
+
 ```graphql
 mutation($project: projectInput!) { projectUpdate(project: $project) { project { id shortDescription decisionMode isBeingStructured } } }
 ```
@@ -664,17 +672,19 @@ l'utilisateur nomme, parmi `mine` et `skills` du préambule (`d_organizerIds` co
 retrouvé sans le lui demander). Lire :
 
 ```graphql
-query($where: SequelizeJSON) {
+query($where: SequelizeJSON, $q: SequelizeJSON) {
   project(where: $where) {
     id title status isBeingStructured underReviewAt d_factoryCompletionRate d_draftCompletionRate skillFileId
     projectDeliveryActions { id type doneAt skippedAt }
   }
+  AIprojectQuestion(where: $q) { id }
 }
 ```
-variables : `{"where": {"id": <id>}}`
+variables : `{"where": {"id": <id>}, "q": {"projectId": <id>}}`
 
 | État | Reprendre à |
 |---|---|
+| `EMPTY` ou `DRAFT`, **aucune question** (`AIprojectQuestion` vide) | la création du skill n'est pas allée au bout dans Teamstarter : le dire comme à l'étape 2 (`projectCreate` en erreur), sans structurer, recréer ni supprimer le skill |
 | `EMPTY`, ou `DRAFT` avec une question obligatoire sans réponse | étape 2 (questions sans réponse seulement) |
 | `DRAFT`, réponses complètes, fiche incomplète ou sans audit | étape 3 |
 | `DRAFT`, tout fait | étape 4 |
@@ -723,6 +733,7 @@ category, description})`.
   version, étapes « Créer mon agent IA » et « Tester l'agent » cochées, ligne du registre des
   agents IA quand l'organisation en a un. Toute autre écriture (co-porteurs, blocage) suit
   l'accord de l'utilisateur.
+- **Un seul `projectCreate` par skill**, même quand il répond une erreur.
 - **Pendant une création, rien n'est déposé ni coché avant le « Oui » de la revue** (étape 6).
 - **Aucune réponse de structuration écrite que l'utilisateur n'a ni donnée ni validée**, et
   aucune question reposée quand il y a déjà répondu.

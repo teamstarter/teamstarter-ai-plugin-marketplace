@@ -34,6 +34,17 @@ organisation : ne rien passer.
 - L'erreur générique « Désolé, une erreur est apparue » / « Sorry, an error happened » vient d'un
   resolver ou d'un hook. **Relire** avant de réécrire : l'écriture a pu réussir, ou être
   enregistrée vide.
+- **`projectCreate` ne se relance jamais** après l'erreur générique ou une réponse
+  `projectCreate: null` : le projet a pu être créé quand même, et chaque nouvel essai en crée un
+  autre. Le chercher, puis lire ses questions :
+  `project(where: {"projectTypeId": <id>, "title": "<titre envoyé>"}, scopeForMe: true, order: "reverse:createdAt", limit: 5) { id title status createdAt }`
+  et `AIprojectQuestion(where: {"projectId": <id>}) { id }`.
+
+  | Relu | Suite |
+  |---|---|
+  | le projet, avec ses questions | continuer avec lui, comme si `projectCreate` avait répondu |
+  | le projet, sans aucune question | la création n'est pas allée au bout : s'arrêter là. Ne pas le structurer, ne pas le recréer, ne pas le supprimer. Donner son id à l'utilisateur, dire que la suite reprendra une fois le problème corrigé dans Teamstarter, et qu'il le signale à l'administrateur Teamstarter de son organisation |
+  | rien | ne pas relancer dans cette conversation : dire que la création a échoué. Une liste vide ne prouve pas l'absence ; si le projet existe, la prochaine conversation le retrouvera parmi ses brouillons |
 - Les objets imbriqués dans un input (`spendings`, `wordings` dans `projectInput` ou
   `projectSectionAnswerInput`) sont **ignorés sans erreur**. N'écrire que par les mutations
   dédiées.
