@@ -310,9 +310,9 @@ variables : `{"project": {"title": "<tâche>", "projectTypeId": <id>, "objective
    **`projectCreate` en erreur, ou qui répond `null`** : ne pas le relancer, suivre
    `references/regles-api.md` (« `projectCreate` ne se relance jamais »). Le skill est retrouvé
    sans aucune question : s'arrêter là, sans `projectUpdate`. Dire en deux phrases que le skill
-   *<tâche>* (id <id>) est créé dans Teamstarter mais sans ses questions de structuration, que la
-   suite reprendra une fois le problème corrigé (« reprends mon skill <id> »), et qu'il faut le
-   signaler à l'administrateur Teamstarter de l'organisation. L'étape B ne s'applique pas : un
+   *<tâche>* (id <id>) est créé dans Teamstarter mais sans ses questions de structuration, qu'il
+   ne peut pas être structuré pour l'instant, et qu'il faut le signaler à l'administrateur
+   Teamstarter de l'organisation. L'étape B ne s'applique pas : un
    blocage ne se déclare que sur un skill validé.
 
 ```graphql
@@ -684,7 +684,7 @@ variables : `{"where": {"id": <id>}, "q": {"projectId": <id>}}`
 
 | État | Reprendre à |
 |---|---|
-| `EMPTY` ou `DRAFT`, **aucune question** (`AIprojectQuestion` vide) | la création du skill n'est pas allée au bout dans Teamstarter : le dire comme à l'étape 2 (`projectCreate` en erreur), sans structurer, recréer ni supprimer le skill |
+| `DRAFT`, **aucune question** (`AIprojectQuestion` vide) | la création du skill n'est pas allée au bout dans Teamstarter : le dire comme à l'étape 2 (`projectCreate` en erreur), sans structurer, recréer ni supprimer le skill |
 | `EMPTY`, ou `DRAFT` avec une question obligatoire sans réponse | étape 2 (questions sans réponse seulement) |
 | `DRAFT`, réponses complètes, fiche incomplète ou sans audit | étape 3 |
 | `DRAFT`, tout fait | étape 4 |

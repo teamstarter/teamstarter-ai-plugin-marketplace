@@ -36,14 +36,15 @@ organisation : ne rien passer.
   enregistrée vide.
 - **`projectCreate` ne se relance jamais** après l'erreur générique ou une réponse
   `projectCreate: null` : le projet a pu être créé quand même, et chaque nouvel essai en crée un
-  autre. Le chercher, puis lire ses questions :
-  `project(where: {"projectTypeId": <id>, "title": "<titre envoyé>"}, scopeForMe: true, order: "reverse:createdAt", limit: 5) { id title status createdAt }`
-  et `AIprojectQuestion(where: {"projectId": <id>}) { id }`.
+  autre. Le chercher parmi les projets créés depuis l'appel, puis lire ses questions :
+  `project(where: {"projectTypeId": <id>, "title": "<titre envoyé>", "createdAt": {"gt": "<10 minutes avant l'appel, ISO>"}}, scopeForMe: true, order: "reverse:createdAt", limit: 5) { id title status createdAt authorId }`
+  et `AIprojectQuestion(where: {"projectId": <id>}) { id }`. Un projet plus ancien du même
+  titre n'est pas celui-là.
 
   | Relu | Suite |
   |---|---|
   | le projet, avec ses questions | continuer avec lui, comme si `projectCreate` avait répondu |
-  | le projet, sans aucune question | la création n'est pas allée au bout : s'arrêter là. Ne pas le structurer, ne pas le recréer, ne pas le supprimer. Donner son id à l'utilisateur, dire que la suite reprendra une fois le problème corrigé dans Teamstarter, et qu'il le signale à l'administrateur Teamstarter de son organisation |
+  | le projet, sans aucune question | la création n'est pas allée au bout : s'arrêter là. Ne pas le structurer, ne pas le recréer, ne pas le supprimer. Donner son id à l'utilisateur, dire qu'il ne peut pas être structuré pour l'instant, et qu'il le signale à l'administrateur Teamstarter de son organisation |
   | rien | ne pas relancer dans cette conversation : dire que la création a échoué. Une liste vide ne prouve pas l'absence ; si le projet existe, la prochaine conversation le retrouvera parmi ses brouillons |
 - Les objets imbriqués dans un input (`spendings`, `wordings` dans `projectInput` ou
   `projectSectionAnswerInput`) sont **ignorés sans erreur**. N'écrire que par les mutations
