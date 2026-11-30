@@ -33,6 +33,8 @@ tâches de votre organisation, avec ce qui en est automatisé ou peut être conf
 | `ts-general-deslop-writing` | Deslop : retirer d'un texte, en français ou en anglais, les marques de texte généré par IA, en gardant la voix de son auteur ; ou les lister sans réécrire | « Enlève le slop de ce texte », « Ça fait IA ? » |
 | `ts-general-deslop-ui` | Deslop : retirer d'une page, d'un écran ou d'un artefact HTML les marques d'interface générée ; le design system de l'organisation l'emporte | « Cette page fait template », « Deslop cet artefact » |
 | `ts-general-deslop-slides` | Deslop : retirer d'un deck les marques de deck généré (titres-sujets, mêmes puces partout, trios d'icônes, chiffres inventés) | « Ce deck fait IA », « Relis ma présentation » |
+| `ts-general-challenge-process-breakdown` | Processus : dire si ce que vous décrivez est une tâche, un processus ou un rôle, puis le découper à une échelle qu'on peut suivre, déléguer ou confier à une IA ; challenger un découpage qui existe | « Découpe ce processus en tâches », « Est-ce une tâche ou un processus ? » |
+| `ts-general-generate-process-dashboard` | Processus : construire et tenir à jour la page de suivi d'un déroulement d'un processus (l'étape en cours, ce qui est attendu, les preuves, les blocages, les questions ouvertes) | « Suis ce processus », « Où en est la clôture de novembre ? », « Mets à jour le suivi » |
 
 **Créer un projet** suit le parcours de l'app : choix du type et de l'objectif, recherche des
 projets et idées proches, création du brouillon, questions de structuration, fiche du projet
@@ -84,6 +86,15 @@ par une IA : tirets cadratins, libellés en gras, « un véritable levier », d�
 en icônes, titre et puces sur chaque slide, chiffres et témoignages inventés. Ils corrigent en
 gardant la voix de l'auteur et la typographie française, ou listent les marques sans réécrire. Le
 guide de rédaction et le design system de l'organisation l'emportent sur eux.
+
+**Les skills de processus** servent à découper un travail, puis à suivre son déroulement.
+`ts-general-challenge-process-breakdown` dit si ce que vous décrivez est une tâche, un processus
+ou un rôle, vous questionne sur la dernière fois réelle et donne un découpage contrôlé par un
+script. `ts-general-generate-process-dashboard` en fait la page de suivi d'un déroulement : une
+section par étape, l'étape en cours et ce qui est attendu en tête, la preuve de ce qui est fait,
+et un questionnaire des points à compléter à envoyer aux personnes qui savent. Ils n'ont besoin
+ni du connecteur Teamstarter ni d'un référentiel RPT. Chacun a une version « prompt »
+(`PROMPT.md`), à coller dans un outil IA où rien ne s'installe.
 
 ## Ce dont vous avez besoin
 
@@ -157,7 +168,11 @@ guide de rédaction et le design system de l'organisation l'emportent sur eux.
     `rpt_i18n.py` porte leurs messages. Ils demandent Python 3 et PyYAML ;
   - dans les skills deslop, `check_writing.py`, `check_ui.py` et `check_slides.py` listent les
     marques d'un texte, d'une page ou d'un deck (.pptx, HTML, markdown), avec leur ligne ou leur
-    slide (bibliothèque standard).
+    slide (bibliothèque standard) ;
+  - dans les skills de processus, `check_breakdown.py` vérifie un découpage, et
+    `build_dashboard.py` vérifie un fichier de suivi puis écrit sa page HTML et son document
+    Markdown dans le dossier de travail. Ils demandent Python 3 et PyYAML, et ne contactent
+    aucun service.
 - **Fichiers locaux** : sans connecteur ou en lecture seule, la création livre un fichier
   `fiche-projet-<titre>.md` dans la conversation ; la création d'un skill livre le dossier du
   skill et son fichier `.skill`, prêts à installer.
