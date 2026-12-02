@@ -187,6 +187,9 @@ variables : `{"project": {"id": <id>, "shortDescription": "…", "decisionMode":
 longue : d'où les deux appels. Il génère les questions et les sections du projet.
 `isBeingStructured: true` met le projet en phase « Structuration ».
 
+`projectCreate` en erreur, ou qui répond `null` : ne pas le relancer, suivre
+`references/regles-api.md` (« `projectCreate` ne se relance jamais »).
+
 Dire à l'utilisateur l'id du projet créé : c'est avec lui qu'il le retrouvera.
 
 ## Étape 4 — Questions de structuration
@@ -299,6 +302,7 @@ Confirmer avec l'id, le statut relu et la date. Retour en arrière, sur demande 
 - **Ne jamais proposer un projet sans la validation 4**, ni le repasser en brouillon sans demande.
 - **Ne jamais réécrire une réponse ou une section sans le dire**, et seulement celle demandée.
 - **7 mutations au plus par appel** ; relire après toute erreur générique avant de réécrire.
+- **Un seul `projectCreate` par projet**, même quand il répond une erreur.
 - Pas de donnée personnelle ni de nom de client dans la fiche d'un projet d'automatisation.
 
 ## Tags de sécurité
