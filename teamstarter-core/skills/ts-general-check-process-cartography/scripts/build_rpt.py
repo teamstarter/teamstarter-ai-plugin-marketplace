@@ -174,8 +174,8 @@ KEYS = {
     # (people.yaml, README_operations.md §1.16).
     # `teams` and `external`: a person a map names as doing work of a team (the answer « someone
     # else does it » at step 4 of the cartography), before they send a map themselves.
-    "person": ["id", "name", "aliases", "state", "teams", "external", "os_access", "ai_plan",
-               "maps", "notes", "sources"],
+    "person": ["id", "name", "email", "aliases", "state", "teams", "external", "os_access",
+               "ai_plan", "maps", "notes", "sources"],
     # An agent that runs recurring tasks without being launched by hand: a managed agent, a
     # Routine, a scheduled task of a person's Claude, a worker (agents.yaml, §1.16).
     "agent": ["id", "name", "kind", "platform", "state", "stage", "schedule", "owner", "people",
@@ -3993,6 +3993,48 @@ def link_blockers(ref, idx):
             t["blocker"] = " ; ".join(str(b.get("text")) for b in open_)
             t["blocker_type"] = open_[0].get("type")
             t["_blocker_derived"] = True
+    infer_blocker_owners(ref, tasks)
+
+
+# The types of blocker an AI access lifts: the person in charge of the AI policy (rpt-config.yaml
+# `owners.ai_policy`) connects the tool, gives the access or the licence, or settles the rule.
+AI_ACCESS_BLOCKERS = ("connector", "access", "licence", "security", "tool")
+
+
+def policy_owner_role(ref):
+    """The role of the person in charge of the AI policy: `owners.ai_policy.role` of the
+    configuration, else the first role (by id) one of whose holders is its `first_name`."""
+    owner = ((load_config() or {}).get("owners") or {}).get("ai_policy") or {}
+    roles = {r["id"]: r for r in ref["roles"] if r.get("state") != "retired"}
+    if owner.get("role") in roles:
+        return owner["role"]
+    name = str(owner.get("first_name") or "").strip().lower()
+    if not name:
+        return None
+    for rid in sorted(roles):
+        if any(human_name(h).lower() == name for h in roles[rid].get("holders") or []):
+            return rid
+    return None
+
+
+def infer_blocker_owners(ref, tasks):
+    """An open blocker without `owner` (the maps rarely write one: 21 of 26 at Diffly, 7 of 12
+    at Make the Grade on 2026-12-02) gets the role that can most likely lift it
+    (`_owner_inferred`, never written in blockers.yaml): for an AI access, the role of the person
+    in charge of the AI policy; otherwise, or when that person holds no role, the role of most of
+    the tasks it holds back, whose people wrote it in their map. Without it « Mon travail »
+    said « Personne n'est nommé » for every waiting task of a person (Vincent, 2026-12-02)."""
+    policy = policy_owner_role(ref)
+    for b in ref["blockers"]:
+        b.pop("_owner_inferred", None)
+        if b.get("owner") or b.get("state") not in ("open", "in_progress"):
+            continue
+        if b.get("type") in AI_ACCESS_BLOCKERS and policy:
+            b["_owner_inferred"] = policy
+            continue
+        held = [tasks[x]["role"] for x in b.get("_active_tasks") or [] if tasks[x].get("role")]
+        if held:
+            b["_owner_inferred"] = max(sorted(set(held)), key=held.count)
 
 
 def ai_view(t, sources, policy, idx=None):
@@ -4758,7 +4800,7 @@ def public(item):
                 "_documents", "_feeds", "_insights", "_upstream", "_data", "_reach", "_roles",
                 "_teams", "_agents", "_access", "_cost", "_progress", "_maturity", "_used_by",
                 "_shared_by", "_decides", "_decisions", "_artifacts", "_freshness", "_os", "_scope",
-                "_writers", "_readers", "_owners", "_holders", "_candidates", "_age", "_fresh",
+                "_writers", "_readers", "_owners", "_holders", "_candidates", "_age", "_fresh", "_owner_inferred",
                 "_containers", "_files", "_crud"):
         if key in item:
             out[key[1:]] = item[key]
@@ -4799,6 +4841,7 @@ CONFIG_FORMAT = "rpt-config/v1"
 CONTEXT_MAX = 2500
 EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
 TEAM_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+PLATFORM_RE = re.compile(r"^https://[^/\s]+/[^/\s]+/?$")
 CONFIG_KEYS = ["format", "updated", "organization", "referential", "intake", "owners", "teams",
                "catalogues", "skills", "privacy", "global_context"]
 
@@ -4837,10 +4880,15 @@ def check_config(cfg, where="rpt-config.yaml"):
         errors.append(tr("config.explorer_url", where=where))
     if ref.get("config_url") and not str(ref["config_url"]).startswith("https://"):
         errors.append(tr("config.config_url", where=where, value=repr(ref["config_url"])))
-    if not (intake.get("drive_folder") or intake.get("email")):
+    if not (intake.get("drive_folder") or intake.get("email") or intake.get("platform")):
         errors.append(tr("config.intake_where", where=where))
     if intake.get("email") and not EMAIL_RE.match(str(intake["email"])):
         errors.append(tr("config.email", where=where, value=repr(intake["email"])))
+    # Optional: the address of the organization in the platform (https://<instance>/<tag>),
+    # where the skills deposit maps and observations through the connector (« Cartographie dans
+    # Teamstarter », story 6.2). Absent, they keep drive_folder and email.
+    if intake.get("platform") and not PLATFORM_RE.match(str(intake["platform"])):
+        errors.append(tr("config.platform", where=where, value=repr(intake["platform"])))
     return errors + check_config_lists(cfg, where)
 
 
@@ -4992,7 +5040,8 @@ def explorer_data(ref):
     return {"format": FORMAT, "updated": last_updated(ref), "stats": stats(ref),
             "prompt": mapping_prompt(), "context": claude_context(),
             "skill_files": skill_downloads(),
-            "config": public_config(load_config()),
+            "config": dict(public_config(load_config()) or {},
+                           ai_policy_owner=policy_owner_role(ref)),
             "coverage": map_coverage(ref, load_config()),
             "relevance_max": RELEVANCE_MAX,
             "history": history_data(ref), "library": library(ref),

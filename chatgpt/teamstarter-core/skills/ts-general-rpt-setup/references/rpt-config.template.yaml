@@ -36,13 +36,17 @@ referential:
   explorer: null
   archive_drive_folder: <Organization>/OS/documents-processed/Operations/
 
-# Where the maps and the observations arrive. At least drive_folder or email.
+# Where the maps and the observations arrive. At least drive_folder, email or platform.
 intake:
   drive_folder: <Organization>/OS/to-process/
   drive_folder_id: <folder id, at the end of its Drive link>
   email: <intake address>
   visibility: "<who can read this folder, for example 'readable by the whole company'>"
   merged_by: "<who merges the maps, for example 'the product team'>"
+  # Optional, only for an organization whose Cartography is in the platform: its address there,
+  # https://<instance>/<tag>. Set, the skills deposit maps and observations through the
+  # Teamstarter connector instead of the intake folder; absent, they keep drive_folder and email.
+  # platform: https://<instance>/<tag>
 
 # Who is responsible for what: a role of the referential, or the person's first and last name. No other data.
 owners:

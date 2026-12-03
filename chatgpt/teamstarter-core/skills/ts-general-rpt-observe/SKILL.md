@@ -1,8 +1,8 @@
 ---
 name: ts-general-rpt-observe
-description: "Propose the diff of a task of the organization's RPT referential when a work session with Claude learned something its entry does not say: duration, frequency, tools, data and AI access, method, where the deliverable goes, template, status, a missing task, or a blocker (a new problem that keeps the task from progressing, a known blocker in progress, resolved or dropped). Finds the task, compares the session with the entry, shows the diff and, after the person's approval, writes an observation (rpt-observation/v1): in the session's PR with Claude Code, in the intake folder (read from the organization's rpt-config.yaml) from claude.ai. Use at the end of a work task done with Claude, after a skill, a scheduled task, an agent or a connector of a task was created or changed (the agent's own entry included), when the global context asks for it, or when someone says 'update this task's entry', « mets à jour la fiche de cette tâche » or « ce bloqueur est levé »."
+description: "Propose the diff of a task of the organization's RPT referential when a work session with Claude learned something its entry does not say: duration, frequency, tools, data and AI access, method, where the deliverable goes, template, status, a missing task, or a blocker (a new problem that keeps the task from progressing, a known blocker in progress, resolved or dropped). Finds the task, compares the session with the entry, shows the diff and, after the person's approval, sends an observation (rpt-observation/v1): deposited through the Teamstarter connector when rpt-config.yaml has intake.platform, else in the session's PR (Claude Code) or the intake folder (claude.ai). Use at the end of a work task done with Claude, after a skill, a scheduled task, an agent or a connector of a task was created or changed (the agent's own entry included), when the global context asks for it, or when someone says 'update this task's entry', « mets à jour la fiche de cette tâche » or « ce bloqueur est levé »."
 metadata:
-  version: "1.18 (2026-11-18)"
+  version: "1.19 (2026-12-03)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-rpt-observe; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -24,9 +24,15 @@ blocker; a session that sees a known blocker move (someone works on it, it was l
 longer matters) proposes its new state.
 
 It never writes in the referential. It writes an **observation**: a file that proposes changes,
-field by field, with the value before, the value after and the sentence that proves them. The
-person or team that maintains the referential (`intake.merged_by`) merges them in batches, after a
-GO (skill `ts-general-rpt-merge`).
+field by field, with the value before, the value after and the sentence that proves them. Where it
+goes depends on the organization's configuration:
+
+- **`intake.platform` is set** (the organization's Cartography is in the Teamstarter platform):
+  the observation is deposited there through the Teamstarter connector (`kind: OBSERVATION`) and
+  waits, pending, in the organization's Cartography. Nothing is written in a folder or a PR.
+- **`intake.platform` is absent** (today's gesture): the file goes to the intake folder or to the
+  session's PR, and the person or team that maintains the referential (`intake.merged_by`) merges
+  it in batches, after a GO (skill `ts-general-rpt-merge`).
 
 The person sees everything that is sent and gives their approval before it is sent.
 
@@ -37,9 +43,11 @@ the file, or of the folder at whose root it is (or its link in a repository). Th
 and the index are (`referential`: `drive_folder` on Drive, `repository` and `repository_path` in a
 repository, `tools_path` for `build_rpt.py`, `explorer` for the explorer), and where observations
 go (`intake`: the intake folder `drive_folder`, with Drive id `drive_folder_id`, the intake address
-`email`, `observations_repository_path` in a repository, and `merged_by`, who merges them). Read it
-first; this text says "the intake folder", "the intake address", "the referential folder" for these
-values. An `rpt-config.yaml` that the person adds to the conversation replaces the one at the
+`email`, `observations_repository_path` in a repository, `merged_by`, who merges them, and, optional,
+`platform`, the address of the organization in the platform, `https://<instance>/<tag>`). Read it
+first; this text says "the intake folder", "the intake address", "the referential folder", "the
+platform address" for these values. The organization tag is the last segment of the platform
+address. An `rpt-config.yaml` that the person adds to the conversation replaces the one at the
 address.
 
 **Without organization instructions** (ChatGPT, or any AI tool without a global context), the
@@ -119,6 +127,7 @@ hyphens (`CSM-T6.19` → `…-csm-t6-19.yaml`):
 | Claude Code, in the organization's repository | `python3 <referential.tools_path>build_rpt.py --observations --validate-only --task <id>` (without `--validate-only`, the script also rewrites the referential's views, which the session's PR must not carry); with the Google Drive connector, also the intake folder (next row) |
 | claude.ai, with the Google Drive connector | List the files of the intake folder (query `parentId = '<intake.drive_folder_id>'`) and those of the referential's `observations` folder, next to `index-taches.json`; keep those whose name ends with `-<task>.yaml` and read them. Compare the end of the names yourself: Drive's title search only matches the start of words |
 | claude.ai, without the Drive connector | Nothing to read: the merge will group duplicates |
+| With the platform address and the Teamstarter connector, wherever you work | Also read the observations pending in the platform: connector tool `run-query`, `organizationTag` = the organization tag, query `query rpt($w: SequelizeJSON) { cartographyObservation(where: $w) { fileName observedOn content } }` with `$w` = `{"targetKey": "<task>", "state": "PENDING"}`; `content` is the observation file |
 
 A change on a known blocker is in a file of its own, whose name ends with the blocker's id
 (`BLK-12` → `…-blk-12.yaml`): for each blocker of the task, read those too
@@ -256,6 +265,31 @@ The script prints its messages in the organization's language. Fix each error be
 
 ## Step 6 — Send
 
+**The platform address is set** (`intake.platform`), wherever you work: deposit the file through
+the Teamstarter connector, and nowhere else.
+
+1. Check that the session has the connector's tools (`run-mutation`). Without them, write the
+   file anyway, give it to the person (in Claude Code: its path, not committed; in claude.ai: to
+   download), and say that the observation is not sent: the organization receives observations
+   through the connector only, which the person authorizes from their profile in the platform
+   (Claude connector). Then stop: neither the intake folder nor the e-mail, which nobody merges
+   any more, nor the repository's observations folder.
+2. Call `run-mutation` with `organizationTag` = the organization tag and
+   `mutation rpt($d: cartographyDepositInput!) { cartographyDepositCreate(cartographyDeposit: $d) { id status errors warnings } }`,
+   `$d` = `{"fileName": "<file name>", "content": "<the YAML text>", "kind": "OBSERVATION"}`.
+   The account of the connector is the observer: an observation is deposited by the person it
+   names in `meta.observer` (an admin of the Cartography may deposit for someone else).
+3. Read the answer. `RECEIVED`: the observation is kept, pending, in the organization's
+   Cartography. `DUPLICATE`: the same file was already deposited, nothing changes. `REFUSED`:
+   show each error (`path`, `code`) to the person, fix the file, show the table again (step 4)
+   and deposit again after their approval. An error without a row (the Cartography not open to
+   the organization, a deposit for someone else without being admin): say it as it is, and give
+   the file to the person as in point 1.
+
+Never write in the referential nor in the repository's observations folder in this case.
+
+**The platform address is absent** (today's gesture), in the order below.
+
 **In Claude Code** (organization's repository): write the file in
 `intake.observations_repository_path`. Remote session: commit it on the session's branch, in the
 PR of the work done (`docs(no-ref): observation RPT <task>` if it is a separate commit). Local
@@ -286,7 +320,11 @@ Tell the person what was done (file path, Drive link, e-mail or upload left to d
 
 ## What happens next
 
-`python3 <referential.tools_path>build_rpt.py --observations --validate-only` lists the pending changes, with
+**With the platform address**: the observation waits, pending, in the organization's Cartography,
+with the other observations of the task. This version of the platform keeps it and never applies
+it by itself; nothing is merged in a PR.
+
+**Without it**: `python3 <referential.tools_path>build_rpt.py --observations --validate-only` lists the pending changes, with
 identical proposals together. `intake.merged_by` merges them in batches with
 `ts-general-rpt-merge` (section on merging observations): plan, GO, then
 `build_rpt.py --apply-observation` writes the accepted changes into the entries, marks each

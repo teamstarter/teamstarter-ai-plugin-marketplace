@@ -1283,8 +1283,15 @@ MESSAGES = {
         "fr": "{where} : `global_context` doit citer `referential.config_url` ({value}) : les "
               "skills trouvent la configuration par les instructions de l'organisation"},
     "config.intake_where": {
-        "en": "{where}: `intake` says where the maps arrive (`drive_folder` or `email`)",
-        "fr": "{where} : `intake` dit où arrivent les cartes (`drive_folder` ou `email`)"},
+        "en": "{where}: `intake` says where the maps arrive (`drive_folder`, `email` or "
+              "`platform`)",
+        "fr": "{where} : `intake` dit où arrivent les cartes (`drive_folder`, `email` ou "
+              "`platform`)"},
+    "config.platform": {
+        "en": "{where}: `intake.platform` = {value} must be the address of the organization in "
+              "the platform, https://<instance>/<tag>",
+        "fr": "{where} : `intake.platform` = {value} doit être l'adresse de l'organisation dans "
+              "la plateforme, https://<instance>/<tag>"},
     "config.email": {
         "en": "{where}: `intake.email` = {value} is not an address",
         "fr": "{where} : `intake.email` = {value} n'est pas une adresse"},
