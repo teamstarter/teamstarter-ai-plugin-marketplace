@@ -2,7 +2,7 @@
 name: ts-general-check-process-cartography
 description: "Map the roles, processes and tasks (RPT) of a person or a team, with the automation level of each task, the data it uses and what blocks it; have the person review a preview, then, after their approval, deposit the map (one rpt/v1 file per job held) in their organization's Cartography in Teamstarter through the Teamstarter connector, which also gives the organization's settings and catalogues. Also updates one task and follows the prompts copied from the Cartography page: checks the work done, shows what changes, deposits a map that carries only that task. Use when someone wants to map their work or their team's, know what they could automate or which connectors to activate, update an RPT map or one task of it, or pastes a prompt ending with « dépose-la dans Teamstarter ». Triggers: 'map my roles', 'update my card', 'which tasks could I automate', « fais la carte de mes rôles », « mets ma carte à jour », « cartographie mon équipe »."
 metadata:
-  version: "2.30 (2026-12-04)"
+  version: "2.31 (2026-12-04)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-check-process-cartography; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -1223,7 +1223,10 @@ have:
    script deposits each file, waits up to a minute for its integration and prints the same
    answer, with the counts. With a token and no connector, the queries of this text go to
    `<instance>/api/token/read-write` with the same token; `organizationTag` is not needed there.
-   Exit code 2: it could not deposit (no token, the platform unreachable); go to point 3.
+   Exit code 2: it could not deposit (no token, the platform unreachable); go to point 3. The
+   address must be `https` (`http` for localhost only), and the script does not follow a
+   redirection: with « HTTP 301 … redirected to », give `--url` the address it names, once you
+   have checked it is the platform of the organization.
 3. **Neither**: give the files to download (if you cannot create a file, their content in YAML
    code blocks) and tell the person to deposit them in Teamstarter, in the Cartography, « Ma
    carte », « Déposer un fichier » (`<the platform address>/cartography/my-work/card` when you

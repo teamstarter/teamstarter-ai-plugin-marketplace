@@ -7,7 +7,9 @@
     python3 deposit_rpt.py <map>.rpt.yaml --config rpt-config.yaml --json   # the answers as JSON
 
 The address of the platform is `intake.platform` of the organization's configuration
-(`https://<instance>/<tag>`); `--url` or the variable TS_URL replace it. The token is the person's
+(`https://<instance>/<tag>`); `--url` or the variable TS_URL replace it. It must be `https`
+(`http` for localhost only), and the script does not follow a redirection: the token goes to that
+host and to no other (TEA-3627). The token is the person's
 token for the Teamstarter connector, read from TS_TOKEN: the deposit is made in their name, with
 the origin « Connecteur » (`channel: CONNECTOR`). Each file is one call of `cartographyDepositCreate`
 on `/api/token/read-write`, then the script waits for its integration (`--wait`, 60 s by default;
@@ -49,6 +51,57 @@ class DepositError(Exception):
     """The script could not deposit: exit code 2, with this message."""
 
 
+LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
+
+
+def checked_instance(address, error=DepositError):
+    """`https://<instance>` from `https://<instance>[/<tag>]`. Refuses `http` outside localhost:
+    the token would travel in clear text. Also used by teamstarter-os/tools/rpt_push.py."""
+    parts = urllib.parse.urlsplit(address.strip())
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        raise error(f"« {address} » is not an address of the platform "
+                    "(https://<instance>/<tag>).")
+    if parts.scheme == "http" and parts.hostname not in LOCAL_HOSTS:
+        raise error(f"« {address} »: the token is only sent over https (http is accepted for "
+                    "localhost only).")
+    return f"{parts.scheme}://{parts.netloc}"
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A 3xx answer is an error: urllib would send the headers of the request, the token
+    included, to the host of the `Location`."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+# localhost in http: never through a proxy of the environment, which would read the token.
+_LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
+
+
+def post_json(endpoint, token, body, timeout):
+    """POST `body` (bytes) to `endpoint` with the token, without following a redirection.
+    Raises urllib's HTTPError (a 3xx included) or URLError. Also used by rpt_push.py."""
+    request = urllib.request.Request(endpoint, data=body, method="POST", headers={
+        "Content-Type": "application/json",
+        # The CSRF guard of Apollo refuses a request without one of these.
+        "Apollo-Require-Preflight": "true", "x-apollo-operation-name": "rpt"})
+    # Never copied to a redirected request, should a handler follow one.
+    request.add_unredirected_header("Authorization", f"Bearer {token}")
+    local = urllib.parse.urlsplit(endpoint).hostname in LOCAL_HOSTS
+    with (_LOCAL_OPENER if local else _OPENER).open(request, timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def http_error_text(endpoint, error):
+    """The message of an HTTPError: a redirection names where it went, and why it stops."""
+    if 300 <= error.code < 400:
+        return (f"{endpoint}: HTTP {error.code}, redirected to {error.headers.get('Location')}. "
+                "The token is not sent there: give the final address of the platform.")
+    return f"{endpoint}: HTTP {error.code} {error.read().decode('utf-8', 'replace')[:500]}"
+
+
 class Client:
     """The private API of the platform, with a token: `/api/token/read-write`."""
 
@@ -58,16 +111,10 @@ class Client:
 
     def query(self, query, variables=None):
         body = json.dumps({"query": query, "variables": variables or {}}).encode("utf-8")
-        request = urllib.request.Request(self.endpoint, data=body, method="POST", headers={
-            "Authorization": f"Bearer {self.token}", "Content-Type": "application/json",
-            # The CSRF guard of Apollo refuses a request without one of these.
-            "Apollo-Require-Preflight": "true", "x-apollo-operation-name": "rpt"})
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                data = json.loads(response.read().decode("utf-8"))
+            data = post_json(self.endpoint, self.token, body, self.timeout)
         except urllib.error.HTTPError as e:
-            raise DepositError(f"{self.endpoint}: HTTP {e.code} "
-                               f"{e.read().decode('utf-8', 'replace')[:500]}")
+            raise DepositError(http_error_text(self.endpoint, e))
         except urllib.error.URLError as e:
             raise DepositError(f"{self.endpoint}: {e.reason}")
         if data.get("errors"):
@@ -91,15 +138,6 @@ def platform_of(config_path):
     return platform if isinstance(platform, str) and platform.strip() else None
 
 
-def instance_of(address):
-    """`https://<instance>` from `https://<instance>/<tag>` (or from the instance itself)."""
-    parts = urllib.parse.urlsplit(address.strip())
-    if parts.scheme not in ("http", "https") or not parts.netloc:
-        raise DepositError(f"« {address} » is not an address of the platform "
-                           "(https://<instance>/<tag>).")
-    return f"{parts.scheme}://{parts.netloc}"
-
-
 def client_from(args, environ=os.environ):
     address = args.url or environ.get("TS_URL") or platform_of(args.config)
     if not address:
@@ -109,7 +147,7 @@ def client_from(args, environ=os.environ):
     if not token:
         raise DepositError("No token: set TS_TOKEN to the person's token for the Teamstarter "
                            "connector (never in a file nor on the command line).")
-    return Client(instance_of(address), token)
+    return Client(checked_instance(address), token)
 
 
 def deposit(client, path):
