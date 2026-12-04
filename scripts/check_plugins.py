@@ -16,13 +16,16 @@ Vérifie :
     ts-domaine-verbe-objet, 64 caractères au plus, description de 1024 caractères au plus et sans
     chevron, fichiers references/ et scripts/ cités qui existent ;
   - les copies des fichiers partagés (SHARED) identiques à leur source ;
-  - chatgpt/ identique au marketplace, sans les fichiers MCP (voir CHATGPT_DIR).
+  - chatgpt/ identique au marketplace, sans les fichiers MCP (voir CHATGPT_DIR) ;
+  - un nom de skill dans un seul plugin, sauf les variantes des deux plugins de cartographie
+    (VARIANT_PLUGINS), qui ne s'installent pas ensemble.
 
 --package écrit dans dist/ :
   - <plugin>.zip : le plugin, à téléverser dans claude.ai (Personnaliser > Plugins > Ajouter) ;
   - chatgpt/<plugin>.zip : le plugin sans .mcp.json, à téléverser dans un workspace ChatGPT ;
-  - skills/<skill>.zip : chaque skill seul, dossier du skill à la racine du zip, à téléverser
-    comme skill dans claude.ai ou ChatGPT.
+  - skills/<plugin>/<skill>.zip : chaque skill seul, dossier du skill à la racine du zip, à
+    téléverser comme skill dans claude.ai ou ChatGPT ; rangé par plugin, parce que les deux
+    plugins de cartographie ont des skills de même nom.
 
 Stdlib uniquement.
 """
@@ -69,6 +72,12 @@ SHARED = {
         "teamstarter-core/skills/ts-general-deslop-slides/references/en.md",
     ],
 }
+
+# Les deux plugins de cartographie portent les mêmes skills, chacun dans sa variante : en fichiers
+# (standalone) ou dans la Cartographie de la plateforme, par le connecteur (saas). Leur source est
+# dans le dépôt teamstarter (package_rpt_skill.py, PLUGINS). Une organisation installe l'un ou
+# l'autre ; un autre plugin ne reprend aucun de leurs skills.
+VARIANT_PLUGINS = {"teamstarter-cartography-standalone", "teamstarter-cartography-saas"}
 
 # ChatGPT marque « Desktop only » un plugin importé qui déclare un serveur MCP (.mcp.json,
 # mcp.json), même distant, et ce plugin ne tourne ni sur le web ni dans l'app mobile (aide OpenAI
@@ -179,6 +188,20 @@ def check_plugin(entry, marketplace_dir, errors):
     return plugin_dir
 
 
+def check_unique_skills(plugin_dirs, errors):
+    """Un nom de skill dans un seul plugin, sauf entre les variantes de VARIANT_PLUGINS."""
+    owners = {}
+    for plugin_dir in plugin_dirs:
+        for skill_dir in sorted(p for p in (plugin_dir / "skills").iterdir() if p.is_dir()):
+            owners.setdefault(skill_dir.name, set()).add(plugin_dir.name)
+    for skill, plugins in sorted(owners.items()):
+        if len(plugins) > 1 and not plugins <= VARIANT_PLUGINS:
+            errors.append(
+                f"{skill} : dans plusieurs plugins ({', '.join(sorted(plugins))}) ; deux plugins"
+                " installés ensemble livreraient deux skills de même nom"
+            )
+
+
 def check_shared(errors, sync):
     for source, copies in SHARED.items():
         source_path = ROOT / source
@@ -257,14 +280,15 @@ def zip_dir(directory, target, prefix):
 def package(plugin_dirs):
     dist = ROOT / "dist"
     shutil.rmtree(dist, ignore_errors=True)
-    (dist / "skills").mkdir(parents=True)
-    (dist / "chatgpt").mkdir()
+    (dist / "chatgpt").mkdir(parents=True)
     for plugin_dir in plugin_dirs:
         zip_dir(plugin_dir, dist / f"{plugin_dir.name}.zip", "")
         chatgpt_dir = CHATGPT_DIR / plugin_dir.relative_to(ROOT)
         zip_dir(chatgpt_dir, dist / "chatgpt" / f"{plugin_dir.name}.zip", "")
+        skills_dist = dist / "skills" / plugin_dir.name
+        skills_dist.mkdir(parents=True)
         for skill_dir in sorted(p for p in (plugin_dir / "skills").iterdir() if p.is_dir()):
-            zip_dir(skill_dir, dist / "skills" / f"{skill_dir.name}.zip", skill_dir.name)
+            zip_dir(skill_dir, skills_dist / f"{skill_dir.name}.zip", skill_dir.name)
     for built in sorted(dist.rglob("*.zip")):
         print(f"écrit : {built.relative_to(ROOT)}")
 
@@ -282,6 +306,7 @@ def main(argv):
         for entry in marketplace.get("plugins", [])
         if (plugin_dir := check_plugin(entry, ROOT, errors)) is not None
     ]
+    check_unique_skills(plugin_dirs, errors)
     check_chatgpt(chatgpt_expected(marketplace, plugin_dirs), errors, sync)
     if errors:
         print("\n".join(f"ERREUR {error}" for error in errors))

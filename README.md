@@ -1,13 +1,21 @@
 # Plugins Teamstarter pour les outils IA
 
-Ce dépôt est un marketplace de plugins pour les outils IA. Il contient le plugin
-**`teamstarter-core`**, qui permet à tout collaborateur d'une organisation Teamstarter de créer
-un projet, de le mener jusqu'à sa proposition et de suivre où en sont ses projets, sans quitter
-sa conversation avec Claude ou ChatGPT. Il contient aussi les skills RPT côté utilisateur, qui
-décrivent les rôles, processus et tâches de l'organisation et ce qui peut en être confié à l'IA.
+Ce dépôt est un marketplace de plugins pour les outils IA. Il contient trois plugins :
 
-Le plugin est au format des plugins Claude, que ChatGPT sait aussi lire ; ChatGPT importe sa
-copie du dossier [`chatgpt/`](chatgpt/README.md), sans déclaration de serveur MCP. Il réunit :
+| Plugin | Pour qui | Connecteur Teamstarter |
+|---|---|---|
+| **`teamstarter-core`** | Tout collaborateur d'une organisation Teamstarter : créer un projet, le mener jusqu'à sa proposition, suivre où en sont ses projets, créer un skill ; les skills deslop et de processus | oui |
+| **`teamstarter-cartography-standalone`** | Une organisation dont le référentiel des rôles, processus et tâches (RPT) est tenu en fichiers YAML : `rpt-config.yaml`, cartes déposées dans un dossier de réception et fusionnées par l'équipe qui tient le référentiel | non |
+| **`teamstarter-cartography-saas`** | Une organisation dont la Cartographie est dans la plateforme Teamstarter : réglages et catalogues lus, cartes et observations déposées par le connecteur | oui |
+
+Une organisation installe `teamstarter-core` et, si elle cartographie son travail, un des deux
+plugins de cartographie : ils portent les mêmes skills, chacun dans sa variante, et ne
+s'installent pas ensemble ([Cartographier ses rôles, processus et
+tâches](#cartographier-ses-rôles-processus-et-tâches-rpt)).
+
+Les plugins sont au format des plugins Claude, que ChatGPT sait aussi lire ; ChatGPT importe leur
+copie du dossier [`chatgpt/`](chatgpt/README.md), sans déclaration de serveur MCP. Un plugin
+réunit :
 
 - des **skills** : la méthode, écrite en Markdown, que l'outil IA suit étape par étape ;
 - le **connecteur MCP Teamstarter** : l'accès à vos données Teamstarter, avec votre propre compte.
@@ -28,18 +36,6 @@ dans ChatGPT et dans l'app.
 | `ts-general-declarer-execution-skill` | Déclarer à Teamstarter chaque utilisation d'un skill rattaché à un projet, pour ses statistiques | se déclenche seul, à la fin de l'exécution d'un tel skill |
 | `ts-general-declarer-blocage` | Remonter les blocages d'un projet en réalisation : proposé dès qu'un problème bloque (par exemple l'échec d'un skill de projet), rédigé, validé, déclaré ; lister, commenter, résoudre | « Je suis bloqué sur mon projet », « Déclare un blocage », « Le blocage est levé », « Quels sont les blocages de mon projet ? » ; proposé seul quand un skill de projet échoue |
 | `ts-general-lister-idees-automatisation` | Voir les idées d'automatisation déposées dans la boîte à idées et les ateliers : celles à prendre, celles déjà lancées en projet ; créer le skill de l'une d'elles | « Quelles idées d'automatisation ont été proposées ? », « Trouve-moi une idée de skill », « Qu'est-ce que les collègues veulent automatiser ? » |
-
-Les skills RPT (voir [Cartographier ses rôles, processus et tâches](#cartographier-ses-rôles-processus-et-tâches-rpt)) :
-
-| Skill | Pour | Exemples de demandes |
-|---|---|---|
-| `ts-general-rpt-setup` | Mettre en place RPT dans l'organisation : écrire son fichier `rpt-config.yaml` et le texte à coller dans les instructions de Claude. Une fois par organisation | « Configure RPT pour ma boîte », « Mets en place RPT » |
-| `ts-general-check-process-cartography` | Cartographier ses rôles, processus et tâches, ou ceux de son équipe, avec le niveau d'automatisation de chaque tâche, puis déposer la carte dans le dossier de réception de l'organisation | « Fais la carte de mes rôles », « Cartographie mon équipe », « Qu'est-ce que je pourrais automatiser ? » |
-| `ts-general-data-crawl` | Décrire où sont les données de l'organisation, outil par outil (Drive, Notion, HubSpot, Slack, Gmail, Linear, Jira), sans lire leur contenu | « Cartographie nos données », « Où est notre donnée ? » |
-| `ts-general-rpt-observe` | À la fin d'une tâche faite avec Claude, proposer la mise à jour de sa fiche (durée, outils, méthode, blocage) | « Mets à jour la fiche de cette tâche », « Ce bloqueur est levé » |
-| `ts-general-rpt-file` | Ranger le livrable d'une tâche là où sa fiche le dit, sous le bon nom | « Où je range ça ? », « Range ce fichier au bon endroit » |
-| `ts-general-os-place` | À la fin d'une conversation qui a produit un contenu à garder (document, deck, tableur, page, artefact publié), lui donner sa place dans l'OS : son entrée avec les données dont il est fait et son cycle de mise à jour, son dossier du Drive partagé, ce dossier décrit dans la carte des données ; jamais un contenu privé (paie, RH, santé, finance confidentielle, juridique, capital) | « Ça a sa place dans l'OS ? », « Inscris ça dans l'OS », « Range ce document dans le Drive » |
-| `ts-general-rpt-context` | Générer, depuis le `rpt-config.yaml` de l'organisation, son skill de contexte RPT (`<organisation>-rpt-context`), pour un outil IA sans instructions d'organisation comme ChatGPT : les skills RPT y lisent où déposer et où lire. Une fois, puis à chaque changement du fichier | « Génère le skill de contexte RPT », « La carto ne sait pas où déposer » |
 
 Les skills deslop (voir [Retirer les marques de contenu généré](#retirer-les-marques-de-contenu-généré-deslop)) :
 
@@ -209,45 +205,6 @@ que vos brouillons et vos projets en attente de modération, et dit ce qu'elle n
 
 Ce skill est en lecture seule : il ne modifie rien.
 
-### Cartographier ses rôles, processus et tâches (RPT)
-
-Le référentiel RPT d'une organisation décrit ses **rôles**, ses **processus** et ses **tâches**.
-Pour chaque tâche, il dit si elle est automatisée, assistée par une IA, faite à la main ou
-décidée par une personne, quelles données elle utilise et ce qui la bloque. Il sert à choisir ce
-qui peut être confié ensuite à un agent IA, et les connecteurs à activer pour qu'il ait ces
-données.
-
-Les skills RPT ne passent pas par le connecteur Teamstarter. Ils ne contiennent aucune donnée
-d'une organisation : ils lisent son fichier `rpt-config.yaml` (nom, langue, dossiers du
-référentiel et de réception, équipes, responsables, ce qui n'est jamais envoyé), dont l'adresse
-est dans les instructions de Claude de l'organisation.
-Dans un outil IA sans instructions d'organisation (ChatGPT), `ts-general-rpt-context` génère
-depuis ce fichier le skill de contexte de l'organisation, `<organisation>-rpt-context`, à
-installer à côté des skills RPT : il porte ces informations et une copie du fichier.
-
-1. **Mise en place, une fois** : `ts-general-rpt-setup` écrit `rpt-config.yaml` avec la personne
-   qui met RPT en place, le dépose à la racine du dossier de l'OS de l'organisation, et donne le
-   texte à coller dans les instructions de Claude (le contexte global de l'organisation).
-2. **Cartographie** : `ts-general-check-process-cartography` lit, avec votre accord, ce que vos
-   connecteurs montrent de votre travail (agenda, e-mails envoyés, documents, tickets), vous
-   interroge, vous fait valider la carte, la vérifie avec un script, vous montre un aperçu de tout
-   ce qui sera envoyé, puis, après votre accord, la dépose dans le dossier de réception (Google
-   Drive) ou l'envoie à l'adresse de réception. `ts-general-data-crawl` fait de même pour la
-   carte des données : noms de dossiers, fichiers, tables, canaux, leur taille et leur date de
-   mise à jour, jamais leur contenu.
-3. **Au fil du travail** : à la fin d'une tâche faite avec Claude, `ts-general-rpt-file` range le
-   livrable à l'endroit que dit la fiche de la tâche, et `ts-general-rpt-observe` propose la mise
-   à jour de la fiche quand la session a appris ce qu'elle ne dit pas. Un contenu qui n'est le
-   livrable d'aucune tâche (une étude, un deck, un tableau de bord) passe par
-   `ts-general-os-place` : son entrée dans l'OS avec ses données et son cycle de mise à jour, son
-   dossier du Drive partagé, et ce dossier décrit dans la carte des données par
-   `ts-general-data-crawl`.
-
-La personne ou l'équipe qui tient le référentiel fusionne ensuite les cartes et les observations
-reçues ; cette fusion ne se fait pas avec le plugin. Les consignes des skills RPT sont écrites en
-anglais ; l'IA vous parle dans votre langue, et la carte est écrite dans la langue de
-l'organisation.
-
 ### Retirer les marques de contenu généré (deslop)
 
 Un lecteur reconnaît un texte, une page ou un deck produit par une IA à ses marques avant d'en
@@ -316,16 +273,69 @@ HTML que l'assistant remplit.
   celle que vous avez demandée. Pour un skill, aucune réponse n'est écrite sans votre
   validation.
 - Un projet proposé n'est jamais repassé en brouillon sans votre demande.
-- **RPT : rien ne part sans aperçu ni accord.** Une carte, une observation ou un fichier rangé
-  n'est envoyé, créé ou déplacé qu'après votre validation de ce qui sera envoyé. La carte des
-  données ne lit que des noms et des métadonnées : aucun contenu de document, aucun message, aucun
-  nom de client, aucun montant.
 
 ### Ce qui se fait dans l'app
 
 Pour un projet autre qu'un skill, le plugin s'arrête à la proposition. Le suivi d'un projet déjà
 proposé (vote, financement, réalisation, mise en place) et le dépôt d'idées se font dans l'app
 Teamstarter.
+
+## Cartographier ses rôles, processus et tâches (RPT)
+
+Le référentiel RPT d'une organisation décrit ses **rôles**, ses **processus** et ses **tâches**.
+Pour chaque tâche, il dit si elle est automatisée, assistée par une IA, faite à la main ou
+décidée par une personne, quelles données elle utilise et ce qui la bloque. Il sert à choisir ce
+qui peut être confié ensuite à un agent IA, et les connecteurs à activer pour qu'il ait ces
+données.
+
+Deux plugins portent la cartographie, un par façon de tenir le référentiel (décision du
+2026-12-04). Ils ont les mêmes skills, chacun dans sa variante : une organisation installe l'un
+ou l'autre, jamais les deux.
+
+| | `teamstarter-cartography-standalone` | `teamstarter-cartography-saas` |
+|---|---|---|
+| Le référentiel | des fichiers YAML dans le dossier de l'OS de l'organisation (Google Drive ou dépôt) | la Cartographie de la plateforme Teamstarter (`/<tag>/cartography`) |
+| La configuration | `rpt-config.yaml`, dont l'adresse est dans les instructions de Claude ; écrit par `ts-general-rpt-setup` | les réglages de la Cartographie, lus par le connecteur ; mis en place dans son administration |
+| Une carte, une carte des données, une observation | déposée dans le dossier de réception (Drive) ou envoyée à l'adresse de réception, puis fusionnée par l'équipe qui tient le référentiel | déposée par le connecteur, intégrée par la plateforme dans la minute, lue dans « Ma carte » |
+| Les catalogues (départements, outils, données, objectifs, politique IA) | lus dans le dossier du référentiel | lus par le connecteur |
+| Mettre une tâche à jour | relancer la carte du rôle | une carte qui ne porte que cette tâche, ou un prompt copié depuis la page |
+| ChatGPT | `ts-general-rpt-context` génère le skill de contexte de l'organisation | sans objet : le connecteur porte le contexte |
+| Connecteur Teamstarter | aucun | déclaré dans `.mcp.json` |
+
+Les skills des deux plugins :
+
+| Skill | standalone | saas | Pour | Exemples de demandes |
+|---|---|---|---|---|
+| `ts-general-rpt-setup` | oui | — | Mettre RPT en place : écrire `rpt-config.yaml` et le texte à coller dans les instructions de Claude. Une fois par organisation | « Configure RPT pour ma boîte », « Mets en place RPT » |
+| `ts-general-check-process-cartography` | oui | oui | Cartographier ses rôles, processus et tâches, ou ceux de son équipe, avec le niveau d'automatisation de chaque tâche, puis envoyer la carte après un aperçu et votre accord | « Fais la carte de mes rôles », « Cartographie mon équipe », « Qu'est-ce que je pourrais automatiser ? » |
+| `ts-general-data-crawl` | oui | oui | Décrire où sont les données de l'organisation, outil par outil (Drive, Notion, HubSpot, Slack, Gmail, Linear, Jira), sans lire leur contenu | « Cartographie nos données », « Où est notre donnée ? » |
+| `ts-general-rpt-observe` | oui | oui | À la fin d'une tâche faite avec Claude, proposer la mise à jour de sa fiche (durée, outils, méthode, blocage) | « Mets à jour la fiche de cette tâche », « Ce bloqueur est levé » |
+| `ts-general-rpt-file` | oui | oui | Ranger le livrable d'une tâche là où sa fiche le dit, sous le bon nom | « Où je range ça ? », « Range ce fichier au bon endroit » |
+| `ts-general-os-place` | oui | oui | Donner sa place à un contenu produit avec Claude (document, deck, tableur, page, artefact publié) : son dossier, son entrée et ses données | « Ça a sa place dans l'OS ? », « Inscris ça dans l'OS » |
+| `ts-general-rpt-context` | oui | — | Générer le skill de contexte de l'organisation pour ChatGPT, depuis son `rpt-config.yaml` | « Génère le skill de contexte RPT » |
+
+Le déroulé est le même dans les deux modes : la cartographie lit, avec votre accord, ce que vos
+connecteurs montrent de votre travail (agenda, e-mails envoyés, documents, tickets), vous
+interroge, vous fait valider la carte, la vérifie avec un script, vous montre un aperçu de tout ce
+qui sera envoyé, puis l'envoie après votre accord. La carte des données ne lit que des noms et
+des métadonnées : dossiers, fichiers, tables, canaux, leur taille et leur date de mise à jour,
+jamais leur contenu. À la fin d'une tâche, `ts-general-rpt-file` range le livrable et
+`ts-general-rpt-observe` propose la mise à jour de la fiche ; un contenu qui n'est le livrable
+d'aucune tâche passe par `ts-general-os-place`.
+
+Les consignes des skills sont écrites en anglais ; l'IA vous parle dans votre langue, et la carte
+est écrite dans la langue de l'organisation. Chaque plugin a son README :
+[standalone](teamstarter-cartography-standalone/README.md),
+[saas](teamstarter-cartography-saas/README.md).
+
+**Rien ne part sans aperçu ni accord.** Une carte, une observation ou un fichier rangé n'est
+envoyé, déposé, créé ou déplacé qu'après votre validation de ce qui sera envoyé.
+
+**Jusqu'à la version 0.10 de `teamstarter-core`**, les skills RPT étaient dans ce plugin, en une
+version qui choisissait son mode avec la clé `intake.platform` de `rpt-config.yaml`. Une
+organisation qui met `teamstarter-core` à jour en 0.11.0 installe aussi le plugin de
+cartographie de son mode : `teamstarter-cartography-standalone` tant que son référentiel est en
+fichiers, `teamstarter-cartography-saas` une fois la Cartographie ouverte dans la plateforme.
 
 ## Installer
 
@@ -337,28 +347,31 @@ Teamstarter.
 - **Créer un projet demande l'accès en écriture**, que l'administrateur de votre organisation
   doit avoir ouvert. En lecture seule, la liste des projets fonctionne, et la création produit une
   fiche Markdown à recopier dans l'app.
-- **Les skills RPT** demandent que RPT soit mis en place dans l'organisation
-  (`ts-general-rpt-setup`, puis le texte qu'il donne collé dans les instructions de Claude), les
-  connecteurs des outils où vous travaillez (Google Drive pour déposer la carte ; Gmail, Slack,
-  Notion, HubSpot, Jira selon les cas), et l'exécution de code avec Python 3 et PyYAML pour leurs
-  scripts de vérification. Sans connecteur Google Drive ni outil d'envoi d'e-mail, la carte vous
-  est donnée en fichier, à déposer vous-même.
+- **Les plugins de cartographie** demandent les connecteurs des outils où vous travaillez
+  (Gmail, Slack, Notion, HubSpot, Jira selon les cas) et l'exécution de code avec Python 3 et
+  PyYAML pour leurs scripts de vérification. En **standalone** : RPT mis en place dans
+  l'organisation (`ts-general-rpt-setup`, puis le texte qu'il donne collé dans les instructions de
+  Claude), et Google Drive pour lire `rpt-config.yaml` et déposer la carte ; sans Drive ni outil
+  d'envoi d'e-mail, la carte vous est donnée en fichier, à déposer vous-même. En **saas** : la
+  Cartographie ouverte à l'organisation et le connecteur Teamstarter ouvert aux membres, en
+  lecture et écriture ; sans connecteur, la carte vous est donnée en fichier, à déposer dans « Ma
+  carte ».
 
 ### Selon l'outil
 
 | Outil | Comment |
 |---|---|
-| Claude Code | `/plugin marketplace add teamstarter/teamstarter-ai-plugin-marketplace`, puis `/plugin install teamstarter-core@teamstarter`. Depuis une copie locale du dépôt : `/plugin marketplace add <chemin du dépôt>`. Puis `/mcp` pour autoriser le connecteur. |
-| claude.ai, Cowork (compte individuel) | Personnaliser → Plugins → Ajouter → téléverser `teamstarter-core.zip` (voir [Empaqueter](#empaqueter)), puis connecter le connecteur depuis l'onglet Connecteurs du plugin. |
+| Claude Code | `/plugin marketplace add teamstarter/teamstarter-ai-plugin-marketplace`, puis `/plugin install teamstarter-core@teamstarter`, et, pour la cartographie, `/plugin install teamstarter-cartography-standalone@teamstarter` ou `/plugin install teamstarter-cartography-saas@teamstarter`. Depuis une copie locale du dépôt : `/plugin marketplace add <chemin du dépôt>`. Puis `/mcp` pour autoriser le connecteur. |
+| claude.ai, Cowork (compte individuel) | Personnaliser → Plugins → Ajouter → téléverser `teamstarter-core.zip`, et le zip du plugin de cartographie de votre mode (voir [Empaqueter](#empaqueter)), puis connecter le connecteur depuis l'onglet Connecteurs du plugin. |
 | claude.ai (Team, Enterprise) | Paramètres de l'organisation → Plugins et skills : le propriétaire téléverse le zip, ou synchronise un dépôt GitHub qu'il contrôle (une copie de celui-ci), et choisit qui a le plugin (disponible, installé par défaut, obligatoire). |
-| ChatGPT (Business, Enterprise, Edu) | Un administrateur du workspace ajoute le connecteur comme app du workspace (serveur MCP personnalisé `https://app.teamstarter.co/mcp`, OAuth), puis importe le marketplace depuis GitHub avec le **chemin `chatgpt`** : le plugin y est sans `.mcp.json` et tourne sur le web, dans l'app mobile et dans l'app de bureau. Chaque membre connecte l'app Teamstarter une fois. Importé avec le chemin vide, le plugin déclare le connecteur dans `.mcp.json`, et ChatGPT le marque « Desktop only » : il ne tourne ni sur le web ni dans l'app mobile. Étapes : [chatgpt/README.md](chatgpt/README.md). Les skills seuls se téléversent depuis `dist/skills/`. |
+| ChatGPT (Business, Enterprise, Edu) | Un administrateur du workspace ajoute le connecteur comme app du workspace (serveur MCP personnalisé `https://app.teamstarter.co/mcp`, OAuth), puis importe le marketplace depuis GitHub avec le **chemin `chatgpt`** : le plugin y est sans `.mcp.json` et tourne sur le web, dans l'app mobile et dans l'app de bureau. Chaque membre connecte l'app Teamstarter une fois. Importé avec le chemin vide, le plugin déclare le connecteur dans `.mcp.json`, et ChatGPT le marque « Desktop only » : il ne tourne ni sur le web ni dans l'app mobile. Étapes : [chatgpt/README.md](chatgpt/README.md). Les skills seuls se téléversent depuis `dist/skills/<plugin>/`. |
 
 ### Adresse du connecteur
 
 `https://app.teamstarter.co/mcp` vaut pour les organisations hébergées sur
 `app.teamstarter.co`. Une instance Teamstarter sur une autre adresse a son propre connecteur :
-remplacer l'adresse dans `teamstarter-core/.mcp.json` avant d'installer ou d'empaqueter le plugin
-pour Claude ; dans ChatGPT, c'est l'adresse de l'app ajoutée au workspace.
+remplacer l'adresse dans `teamstarter-core/.mcp.json` et `teamstarter-cartography-saas/.mcp.json`
+avant d'installer ou d'empaqueter le plugin pour Claude ; dans ChatGPT, c'est l'adresse de l'app ajoutée au workspace.
 
 ### Si vous aviez déjà le skill `ts-general-creer-projet`
 
@@ -374,7 +387,8 @@ en installant le plugin : deux skills au même nom et aux mêmes déclencheurs s
 | Génération de fiche ou audit absents de votre accès | Rédige la fiche elle-même, et passe l'audit en vous le disant. |
 | Génération ou audit qui dépasse 5 minutes | Arrête d'attendre, dit où en est le projet ; reprenez plus tard avec « reprends mon projet <numéro> ». |
 | Plusieurs connecteurs Teamstarter, ou un accès à plusieurs organisations | Vous demande lequel ou laquelle utiliser. |
-| Skill RPT sans adresse de `rpt-config.yaml` dans les instructions de Claude | Cherche le fichier dans Google Drive et vous le fait confirmer ; sinon vous demande de l'ajouter à la conversation. Sans ce fichier nulle part, RPT n'est pas encore mis en place : `ts-general-rpt-setup`. |
+| Cartographie en standalone sans adresse de `rpt-config.yaml` dans les instructions de Claude | Cherche le fichier dans Google Drive et vous le fait confirmer ; sinon vous demande de l'ajouter à la conversation. Sans ce fichier nulle part, RPT n'est pas encore mis en place : `ts-general-rpt-setup`. |
+| Cartographie en saas sans connecteur, ou la Cartographie fermée à l'organisation | Le dit, explique comment connecter le connecteur (profil de la plateforme, panneau « Claude »), et vous donne la carte en fichier, à déposer dans « Ma carte ». |
 
 ## Pour les mainteneurs
 
@@ -396,18 +410,23 @@ en installant le plugin : deux skills au même nom et aux mêmes déclencheurs s
 │       ├── ts-general-declarer-execution-skill/  # déclarer chaque utilisation d'un skill de projet
 │       ├── ts-general-declarer-blocage/  # blocages d'un projet en réalisation : déclarer, suivre, résoudre
 │       ├── ts-general-lister-idees-automatisation/  # idées d'automatisation : à prendre, lancées
-│       ├── ts-general-rpt-setup/                    # RPT : écrire le rpt-config.yaml de l'organisation
-│       ├── ts-general-check-process-cartography/   # RPT : carte des rôles, processus et tâches
-│       ├── ts-general-data-crawl/                   # RPT : carte des données, outil par outil
-│       ├── ts-general-rpt-observe/                  # RPT : proposer la mise à jour d'une fiche de tâche
-│       ├── ts-general-rpt-file/                     # RPT : ranger le livrable d'une tâche
-│       ├── ts-general-os-place/                     # RPT : donner sa place dans l'OS à un contenu produit
 │       ├── ts-general-deslop-writing/               # deslop : marques de texte généré (FR, EN)
 │       ├── ts-general-deslop-ui/                    # deslop : marques d'interface générée
 │       ├── ts-general-deslop-slides/                # deslop : marques de deck généré
 │       ├── ts-general-challenge-process-breakdown/  # processus : tâche, processus ou rôle ? puis découper
 │       └── ts-general-generate-process-dashboard/   # processus : page de suivi d'un déroulement
-├── chatgpt/                            # le marketplace pour ChatGPT : même plugin sans .mcp.json, écrit par --sync
+├── teamstarter-cartography-standalone/ # la cartographie en fichiers (pas de .mcp.json)
+│   ├── .claude-plugin/plugin.json
+│   ├── README.md, LICENSE
+│   └── skills/                         # rpt-setup, check-process-cartography, data-crawl,
+│                                       # rpt-observe, rpt-file, os-place, rpt-context (variante standalone)
+├── teamstarter-cartography-saas/       # la Cartographie dans la plateforme, par le connecteur
+│   ├── .claude-plugin/plugin.json
+│   ├── .mcp.json                       # connecteur Teamstarter : https://app.teamstarter.co/mcp
+│   ├── README.md, LICENSE
+│   └── skills/                         # check-process-cartography, data-crawl, rpt-observe,
+│                                       # rpt-file, os-place (variante saas)
+├── chatgpt/                            # le marketplace pour ChatGPT : mêmes plugins sans .mcp.json, écrit par --sync
 └── scripts/check_plugins.py            # vérifier, synchroniser les fichiers partagés et chatgpt/, empaqueter
 ```
 
@@ -417,9 +436,10 @@ en installant le plugin : deux skills au même nom et aux mêmes déclencheurs s
 python3 scripts/check_plugins.py --package
 ```
 
-Écrit `dist/teamstarter-core.zip` (le plugin, pour claude.ai et Cowork),
-`dist/chatgpt/teamstarter-core.zip` (le plugin sans `.mcp.json`, pour un workspace ChatGPT qui
-téléverse un zip) et `dist/skills/<skill>.zip` (chaque skill seul, pour claude.ai ou ChatGPT).
+Écrit, pour chaque plugin, `dist/<plugin>.zip` (le plugin, pour claude.ai et Cowork),
+`dist/chatgpt/<plugin>.zip` (le plugin sans `.mcp.json`, pour un workspace ChatGPT qui téléverse
+un zip) et `dist/skills/<plugin>/<skill>.zip` (chaque skill seul, pour claude.ai ou ChatGPT ;
+rangé par plugin, parce que les deux plugins de cartographie ont des skills de même nom).
 `dist/` n'est pas versionné.
 
 ### Modifier un skill
@@ -446,22 +466,37 @@ téléverse un zip) et `dist/skills/<skill>.zip` (chaque skill seul, pour claude
    sans `.mcp.json` ; puis `python3 scripts/check_plugins.py` doit répondre `OK`. Ne jamais
    modifier `chatgpt/` à la main.
 
-### Mettre à jour les skills RPT, deslop et de processus
+### Mettre à jour les skills de cartographie, deslop et de processus
 
-Les skills RPT, les skills deslop et les skills de processus ne s'écrivent pas ici. Leur source est dans le dépôt `teamstarter`,
-`teamstarter-os/skills/<skill>/`, et `teamstarter-os/tools/package_rpt_skill.py` y ajoute leurs
-scripts et catalogues génériques ; leur version et leur source sont dans le `metadata` de leur
-frontmatter. Une modification faite ici serait écrasée à la copie suivante. Pour les mettre à
-jour :
+Les skills de cartographie, les skills deslop et les skills de processus ne s'écrivent pas ici.
+Leur source est dans le dépôt `teamstarter`, `teamstarter-os/skills/<skill>/`, et
+`teamstarter-os/tools/package_rpt_skill.py` y ajoute leurs scripts et catalogues génériques ; leur
+version et leur source sont dans le `metadata` de leur frontmatter. Une modification faite ici
+serait écrasée à la copie suivante.
+
+Un skill de cartographie a une seule source pour ses deux variantes : le texte propre à un mode
+y est entre deux lignes `<!-- mode: standalone -->` (ou `saas`) et `<!-- /mode -->`, et
+`modes.yaml` donne à chaque variante sa description et les fichiers qu'elle laisse de côté. Le
+script écrit dans chaque plugin la variante de son mode (`PLUGINS` du script) et refuse une
+variante qui nomme encore les lieux de l'autre mode (`LEAKS`).
+
+| Plugin | Skills, variante |
+|---|---|
+| `teamstarter-core` | deslop (3), processus (2), tels quels |
+| `teamstarter-cartography-standalone` | `ts-general-rpt-setup`, `ts-general-check-process-cartography`, `ts-general-data-crawl`, `ts-general-rpt-observe`, `ts-general-rpt-file`, `ts-general-os-place`, `ts-general-rpt-context`, variante standalone |
+| `teamstarter-cartography-saas` | `ts-general-check-process-cartography`, `ts-general-data-crawl`, `ts-general-rpt-observe`, `ts-general-rpt-file`, `ts-general-os-place`, variante saas |
+
+Pour les mettre à jour :
 
 1. Dans le dépôt `teamstarter` :
    `python3 teamstarter-os/tools/package_rpt_skill.py --marketplace <clone de ce dépôt>`
-   remplace chaque `teamstarter-core/skills/<skill>/` déjà présent ici par le dossier empaqueté,
-   et laisse de côté un skill que le plugin ne déclare pas encore (l'ajouter est une
-   décision prise ici, avec le tableau des skills de ce README).
-2. Monter la version du plugin (dernier chiffre pour de nouvelles versions de skills déjà
-   déclarés) dans `plugin.json` et `marketplace.json`, puis
-   `python3 scripts/check_plugins.py --sync`, qui recopie aussi le plugin dans `chatgpt/`.
+   remplace chaque `<plugin>/skills/<skill>/` déjà présent ici par la variante de son plugin, et
+   laisse de côté un skill qu'un plugin ne déclare pas encore (l'ajouter est une décision prise
+   ici, avec le tableau des skills de ce README). Pour relire une variante avant :
+   `package_rpt_skill.py --skill <skill> --variant saas --stage <dossier>`.
+2. Monter la version de chaque plugin qui a changé (dernier chiffre pour de nouvelles versions de
+   skills déjà déclarés) dans son `plugin.json` et dans `marketplace.json`, puis
+   `python3 scripts/check_plugins.py --sync`, qui recopie aussi les plugins dans `chatgpt/`.
 
 Les sources publiques dont s'inspirent les skills deslop, avec la révision lue de chacune, sont
 dans `teamstarter-os/skills/deslop-inspirations.yaml` du dépôt `teamstarter` ;
