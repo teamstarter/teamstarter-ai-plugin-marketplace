@@ -5,25 +5,51 @@
     "email": "product@teamstarter.co"
   },
   "metadata": {
-    "description": "Plugins Teamstarter pour les outils IA (Claude, ChatGPT) : faire avancer ses projets Teamstarter depuis sa conversation, par le connecteur MCP Teamstarter. Version pour ChatGPT : sans déclaration de serveur MCP, pour que le plugin tourne aussi sur le web et dans l'app mobile ; le connecteur Teamstarter s'ajoute comme app du workspace.",
-    "version": "0.10.2"
+    "description": "Plugins Teamstarter pour les outils IA (Claude, ChatGPT) : faire avancer ses projets Teamstarter depuis sa conversation, par le connecteur MCP Teamstarter ; cartographier les rôles, processus et tâches de l'organisation, en fichiers ou dans la Cartographie de la plateforme. Version pour ChatGPT : sans déclaration de serveur MCP, pour que le plugin tourne aussi sur le web et dans l'app mobile ; le connecteur Teamstarter s'ajoute comme app du workspace.",
+    "version": "0.11.0"
   },
   "plugins": [
     {
       "name": "teamstarter-core",
       "source": "./teamstarter-core",
-      "description": "Pour tous les collaborateurs : créer un projet jusqu'à sa proposition, reprendre un brouillon, lister ses projets par statut, créer un skill avec Teamstarter et suivre son utilisation, remonter les blocages d'un projet en réalisation, sans quitter l'outil IA ; et les skills RPT pour cartographier ses rôles, processus et tâches ; et les skills deslop, qui retirent d'un texte, d'une page ou d'un deck les marques de contenu généré par IA ; et les skills de processus, qui disent si un travail est une tâche, un processus ou un rôle, le découpent, et tiennent la page de suivi de son déroulement.",
-      "version": "0.10.2",
+      "description": "Pour tous les collaborateurs : créer un projet jusqu'à sa proposition, reprendre un brouillon, lister ses projets par statut, créer un skill avec Teamstarter et suivre son utilisation, remonter les blocages d'un projet en réalisation, sans quitter l'outil IA ; et les skills deslop, qui retirent d'un texte, d'une page ou d'un deck les marques de contenu généré par IA ; et les skills de processus, qui disent si un travail est une tâche, un processus ou un rôle, le découpent, et tiennent la page de suivi de son déroulement.",
+      "version": "0.11.0",
       "category": "productivity",
       "keywords": [
         "teamstarter",
         "projet",
         "skill",
         "mcp",
+        "processus",
+        "deslop"
+      ]
+    },
+    {
+      "name": "teamstarter-cartography-standalone",
+      "source": "./teamstarter-cartography-standalone",
+      "description": "La cartographie IA en fichiers : rpt-config.yaml, cartes de travail et carte des données déposées dans le dossier de réception de l'organisation (Drive, dépôt, e-mail), fusionnées par l'équipe qui tient le référentiel. Sans connecteur Teamstarter.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "teamstarter",
         "rpt",
         "cartographie",
         "processus",
-        "deslop"
+        "yaml"
+      ]
+    },
+    {
+      "name": "teamstarter-cartography-saas",
+      "source": "./teamstarter-cartography-saas",
+      "description": "La Cartographie dans Teamstarter : réglages et catalogues lus, cartes de travail, carte des données et observations déposées par le connecteur MCP Teamstarter, intégrées par la plateforme dans la minute. Sans fichier de configuration ni dossier de réception.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": [
+        "teamstarter",
+        "rpt",
+        "cartographie",
+        "processus",
+        "mcp"
       ]
     }
   ]

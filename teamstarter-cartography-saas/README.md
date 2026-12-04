@@ -10,9 +10,11 @@ MCP Teamstarter, jamais par un Drive :
 
 - les réglages de l'organisation et ses catalogues (départements, outils, sources de données,
   objectifs, politique IA) sont lus dans la plateforme ;
-- une carte de travail, une carte des données ou une observation est déposée dans la
-  Cartographie, en votre nom : la plateforme l'intègre dans la minute, et vous la lisez dans
-  « Ma carte » ;
+- une carte de travail ou une carte des données est déposée dans la Cartographie, en votre
+  nom : la plateforme l'intègre dans la minute, et vous la lisez dans « Ma carte » ; ce qu'elle
+  ne peut pas trancher seule attend un administrateur de la Cartographie ;
+- une observation sur une tâche est déposée de la même façon et attend la décision d'un
+  administrateur ;
 - la mise à jour d'une tâche part de vos dépôts, lus dans la plateforme.
 
 Ce qui n'existe plus dans ce mode : le fichier `rpt-config.yaml` sur un Drive et le skill qui
@@ -32,7 +34,7 @@ nom : ils ne s'installent pas ensemble.
 | `ts-general-data-crawl` | Décrire où sont les données de l'organisation, outil par outil (Drive, Notion, HubSpot, Slack, Gmail, Linear, Jira), sans lire leur contenu, puis déposer la carte des données dans la Cartographie | « Cartographie nos données », « Où est notre donnée ? » |
 | `ts-general-rpt-observe` | À la fin d'une tâche faite avec Claude, proposer la mise à jour de sa fiche, déposée dans la Cartographie après votre accord | « Mets à jour la fiche de cette tâche », « Ce bloqueur est levé » |
 | `ts-general-rpt-file` | Ranger le livrable d'une tâche là où sa fiche le dit, la fiche étant lue dans la Cartographie | « Où je range ça ? », « Range ce fichier au bon endroit » |
-| `ts-general-os-place` | Donner sa place à un contenu produit avec Claude : son dossier, trouvé dans la carte des données de la Cartographie, et son emplacement déposé dans la plateforme | « Ça a sa place dans l'OS ? », « Range ce fichier » |
+| `ts-general-os-place` | Donner sa place à un contenu produit avec Claude : son dossier, trouvé dans la carte des données de la Cartographie, et ce dossier déposé dans la carte des données ; pour un artefact publié, l'entrée du registre des artefacts, écrite et remise au responsable de la Cartographie, seul à pouvoir la déposer | « Ça a sa place dans l'OS ? », « Range ce fichier » |
 
 ## Ce dont vous avez besoin
 
@@ -45,8 +47,9 @@ nom : ils ne s'installent pas ensemble.
 - L'exécution de code avec Python 3 et PyYAML, pour les scripts de vérification. Sans elle, la
   plateforme vérifie la carte au dépôt et rend ses erreurs.
 
-Sans le connecteur, la carte vous est donnée en fichier, à déposer vous-même dans « Ma carte »
-(« Déposer un fichier »).
+Sans le connecteur, une carte de travail ou une carte des données vous est donnée en fichier, à
+déposer vous-même dans « Ma carte » (« Déposer un fichier ») ; une observation n'est pas envoyée,
+et le skill dit comment connecter le connecteur.
 
 ## Ce que le plugin lit, écrit et exécute
 

@@ -296,7 +296,7 @@ ou l'autre, jamais les deux.
 |---|---|---|
 | Le référentiel | des fichiers YAML dans le dossier de l'OS de l'organisation (Google Drive ou dépôt) | la Cartographie de la plateforme Teamstarter (`/<tag>/cartography`) |
 | La configuration | `rpt-config.yaml`, dont l'adresse est dans les instructions de Claude ; écrit par `ts-general-rpt-setup` | les réglages de la Cartographie, lus par le connecteur ; mis en place dans son administration |
-| Une carte, une carte des données, une observation | déposée dans le dossier de réception (Drive) ou envoyée à l'adresse de réception, puis fusionnée par l'équipe qui tient le référentiel | déposée par le connecteur, intégrée par la plateforme dans la minute, lue dans « Ma carte » |
+| Une carte, une carte des données, une observation | déposée dans le dossier de réception (Drive) ou envoyée à l'adresse de réception, puis fusionnée par l'équipe qui tient le référentiel | déposée par le connecteur ; une carte est intégrée par la plateforme dans la minute et lue dans « Ma carte », une observation attend la décision d'un administrateur de la Cartographie |
 | Les catalogues (départements, outils, données, objectifs, politique IA) | lus dans le dossier du référentiel | lus par le connecteur |
 | Mettre une tâche à jour | relancer la carte du rôle | une carte qui ne porte que cette tâche, ou un prompt copié depuis la page |
 | ChatGPT | `ts-general-rpt-context` génère le skill de contexte de l'organisation | sans objet : le connecteur porte le contexte |
