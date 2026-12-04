@@ -4825,6 +4825,11 @@ def fill_prompt(text, cfg, lang="en"):
     where = [tr("prompt.drive", lang, folder=intake["drive_folder"])
              if intake.get("drive_folder") else "",
              tr("prompt.email", lang, email=intake["email"]) if intake.get("email") else ""]
+    if intake.get("platform"):
+        # The Cartography of the organization is in the platform: a map is deposited in « Ma
+        # carte », and nobody merges the intake folder any more (story 6.3).
+        where = [tr("prompt.platform", lang,
+                    page=intake["platform"].rstrip("/") + "/cartography/my-work/card")]
     values = {"organization": (cfg.get("organization") or {}).get("name")
               or tr("prompt.organization", lang),
               "intake": tr("prompt.or", lang).join(w for w in where if w)

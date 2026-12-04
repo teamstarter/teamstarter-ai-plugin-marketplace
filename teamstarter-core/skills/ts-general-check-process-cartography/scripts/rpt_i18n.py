@@ -1378,6 +1378,9 @@ MESSAGES = {
     "prompt.email": {
         "en": "to send to {email}",
         "fr": "à envoyer à {email}"},
+    "prompt.platform": {
+        "en": "to deposit in « Ma carte » of the Cartography, {page}",
+        "fr": "à déposer dans « Ma carte » de la Cartographie, {page}"},
     "prompt.or": {"en": ", or ", "fr": ", ou "},
     "prompt.organization": {"en": "your organization", "fr": "votre organisation"},
     "prompt.back": {"en": "to send back to this person", "fr": "à renvoyer à cette personne"},

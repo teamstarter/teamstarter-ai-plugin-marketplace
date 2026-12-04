@@ -2,7 +2,7 @@
 name: ts-general-os-place
 description: "When a member of the organization has produced a content with Claude (a document, a deck, a sheet, a page, a published artifact, an export, any generated file), ask whether it has a place in the organization's OS; if it does, give it one with its chain of data: declare it in the OS with the data it is made from and when it must be updated (or the process that updates it), store the file in the right folder of the shared Drive under the right name, and have that place described in the data layer of the OS (the data map). Leaves out private contents (payroll, HR files, health, confidential finance and legal files, capital, the board, credentials). Proposes everything and moves, renames or sends nothing without the person's approval. Use at the end of a conversation that produced a content, when the organization's global context asks for it, or when someone asks 'does this belong in the OS?', 'where should this go?', « ça a sa place dans l'OS ? », « range ce fichier », « inscris ça dans l'OS »."
 metadata:
-  version: "1.2 (2026-11-18)"
+  version: "1.3 (2026-12-04)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-os-place; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -152,6 +152,16 @@ only, writes the container in the format of the data map, shows the preview and,
 drops the file in the intake folder. With the organization's repository (Claude Code), write the
 container in `OS/Operations/data-map.yaml` in the session's PR instead, and run
 `python3 tools/build_rpt.py --dir OS/Operations --validate-only --warnings`.
+
+**When the configuration sets `intake.platform`** (the organization's Cartography is in the
+Teamstarter platform), wherever you work: the platform holds the data map, and `data-map.yaml` is
+written from its export, so a PR that changes it is refused. Write the container in an rpt/v1
+file that has only a `containers` section, show it, and after the person's approval deposit it
+through the Teamstarter connector, like an observation (`ts-general-rpt-observe`, step 6):
+`run-mutation` with `cartographyDepositCreate`, `$d` = `{"fileName": "datamap-<first
+name>-<YYYY-MM-DD>.yaml", "content": "<the YAML text>", "kind": "CARD"}`. The platform merges
+its containers into the data map (deposit kind `data-map`). Without the connector's tools, give
+the file to the person and say that it is not sent; never write `data-map.yaml` in this case.
 
 A container describes the place, never the content: no client name, no amount, no person (the
 rules of `ts-general-data-crawl`).
