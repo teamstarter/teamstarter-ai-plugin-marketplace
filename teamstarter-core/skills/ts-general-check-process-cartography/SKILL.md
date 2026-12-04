@@ -1,8 +1,8 @@
 ---
 name: ts-general-check-process-cartography
-description: "Map the roles, processes and tasks (RPT) of a person or of a team of their organization, with the automation level of each task (automated, skilled, conversational, manual, human judgment), the data it uses and what blocks it, have the person review a preview of what will be sent, then drop the map (one rpt/v1 file per job held) in the organization's intake folder, or send it to its intake address (read from the organization's rpt-config.yaml). Use whenever someone wants to map their work or their team's, list their roles, processes or recurring tasks, know what they could automate or hand over to AI or which connectors to activate, answer the product team's request to map their RPT, update an RPT map, or turn a procedure or a job description into an RPT map, even without saying role, process or mapping. Triggers: 'map my roles', 'process mapping', 'which tasks could I automate', « fais la carte de mes rôles », « cartographie mon équipe », « qu'est-ce que je pourrais automatiser »."
+description: "Map the roles, processes and tasks (RPT) of a person or a team, with the automation level of each task, the data it uses and what blocks it; have the person review a preview, then, after their approval, deposit the map (one rpt/v1 file per job held) in their organization's Cartography in Teamstarter through the connector, or drop it in the intake folder (read from rpt-config.yaml). Also updates one task and follows the prompts copied from the Cartography page: checks the work done, shows what changes, deposits a map that carries only that task. Use when someone wants to map their work or their team's, know what they could automate or which connectors to activate, update an RPT map or one task of it, or pastes a prompt ending with « dépose-la dans Teamstarter ». Triggers: 'map my roles', 'update my card', 'which tasks could I automate', « fais la carte de mes rôles », « mets ma carte à jour », « cartographie mon équipe »."
 metadata:
-  version: "2.28 (2026-11-18)"
+  version: "2.30 (2026-12-04)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-check-process-cartography; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -22,8 +22,11 @@ This skill produces the map of a person or of a team, and one map per job when t
 several (section "One map per hat"). It reads what you can read about their work (with their
 approval), interviews them, has them validate the map, writes a file in the rpt/v1 format,
 checks it with a script, shows them in a preview everything that will be sent, then, after their
-approval, drops it in the organization's intake folder. The person or team that maintains the
-referential then merges it; the person has nothing else to do.
+approval, sends it. When the organization's Cartography is in the Teamstarter platform, the map is
+deposited there through the Teamstarter connector: the platform integrates it within a minute,
+and the person reads it in « Ma carte ». Otherwise it goes to the organization's intake folder,
+and the person or team that maintains the referential merges it. In both cases the person has
+nothing else to do.
 
 **The organization's configuration.** The skill carries no data of any organization. The organization's
 instructions (the global context Claude receives in every conversation) give the address of its
@@ -37,6 +40,10 @@ specific to the organization; read it before your first message, with the catalo
 - "the intake folder" is `intake.drive_folder`, with Drive id `intake.drive_folder_id`; "the
   intake address" is `intake.email`; `intake.visibility` says who can read what is dropped
   there, `intake.merged_by` who merges it;
+- "the platform address" is `intake.platform`, the address of the organization in the
+  Teamstarter platform (`https://<instance>/<tag>`); when it is set, the maps are deposited in the
+  organization's Cartography (step 7) and nothing goes to the intake folder or address; the
+  organization tag is its last segment;
 - "the folder of merged maps" is `referential.archive_drive_folder` (in a repository,
   `referential.archive_repository_path`);
 - `privacy` lists what is never sent, in addition to the rules of the section "Privacy and
@@ -117,6 +124,10 @@ Two variants:
 
 - The person has **already sent a map**: it is an update (section "Updating a map already
   sent"); you start from their map and ask only for what is missing or has changed.
+- The person wants **one task** of their map updated: they paste a prompt copied from the
+  Cartography page, they ask for it, or a task of their map changed in the conversation you just
+  had. It is the update of a task (section "Updating one task"): a short course, which deposits a
+  map that carries only that task.
 - They bring a **document** (procedure, job description, export of a ticketing tool, Notion
   page): it is the conversion mode. The document replaces step 2; statuses are deduced from the
   tools it cites; what the document does not say becomes a question.
@@ -186,6 +197,7 @@ If so, they give it to you in one of these ways:
 | kept the file sent | They add it to the conversation. |
 | has the organization's OS on their computer: the Drive folder synchronized by Google Drive for desktop, or the repository | The maps already merged are in the folder of merged maps. In Cowork or Claude Code, they point you to this folder and you read only their maps there; in claude.ai, they add their maps to the conversation. |
 | cannot find the file, and you have the Google Drive connector | With their approval, search for the file by its name: in the folder of merged maps if it was merged, in the intake folder otherwise. |
+| deposited it in the organization's Cartography (the platform address is set), and you have the Teamstarter connector | Read their deposits (section "Updating one task", point 2): the starting map is their most recent map that carries every role of the hat; the maps deposited since then, which carry only some tasks, are cited in `meta.sources` with it (point 6). |
 
 Their maps are recognized by their name, `<code>-<first name>-<YYYY-MM-DD>.rpt.yaml`
 (`csm-alex-2026-09-24.rpt.yaml`), one per hat; for the same code, take the most recent (the
@@ -255,6 +267,115 @@ maps; with several hats, one starting map and one updated map per hat.
    (`--depuis` is accepted in place of `--since`.) The script flags each element of the starting
    map that disappeared (to put back, or to set `retired`) and sums up what changed; reuse this
    summary at step 6.
+
+## Updating one task
+
+A map that carries only some tasks of a map already deposited updates those tasks, and nothing
+else: the Cartography of the platform leaves unchanged what a deposited map does not carry. This
+course needs the platform address. Without it, an update goes through the section "Updating a
+map already sent".
+
+**When.** Three cases:
+
+1. The person pastes a **prompt copied from the Cartography page**. It names the task, « <name> »
+   (<KEY>), and ends with « Montre-moi ce qui change dans ma carte, puis dépose-la dans Teamstarter
+   quand je suis d'accord. » ("Show me what changes in my card, then deposit it in Teamstarter
+   when I agree."). Its first sentence says which correction it asks for (table below). Follow it
+   without asking for more context: the prompt carries the task, the field and the value the
+   page shows.
+2. The person asks to update their map for a task ("update my card for the FAQ task").
+3. At the end of a conversation where the work of a task of their map changed (a skill written,
+   a connector enabled, a step handed over to an agent), propose it once with the question tool:
+   "Update <task> in your card?", answers "Yes" and "Not now". Never deposit without their
+   approval, and never propose it twice in the same conversation.
+
+| The prompt starts with… (button of the page) | What you check, and what changes in the map |
+|---|---|
+| « Mets ma carte à jour pour la tâche… Ma carte dit qu'elle est faite « … » » (« C'est déjà fait ») | How the task is done today: the skill (in your list of skills, its `SKILL.md`), the agent, the workflow or the tool, and what you can read of it (the runs of the skill in past conversations, the journal of the agent). Write `status` by the section "The model", and cite in `tools` and in `method` the skill, the agent or the routine that does the task: without it, the platform does not raise the status. Declare it in `tools` when the catalogue does not have it. |
+| « Vérifie si le bloqueur « … » (BLK-n) de la tâche… est levé » (« C'est levé ») | Whether you now have the access, the tool or the answer the blocker waited for: call the connector, list the folder, read the decision. Lifted: the blocker with `state: resolved`, `resolved` (today), `resolution`, and `sources: ["blockers.yaml BLK-n"]` (BLK-n is the key the prompt gives; the platform updates that blocker). Not lifted: say so, change nothing, deposit nothing. |
+| « Ajoute un bloqueur à la tâche… » (« Signaler un bloqueur ») | Ask what blocks the task, its type (an access, a tool, a piece of data, a decision) and who can lift it; look for its signals (section "Blockers"). A new entry of `blockers`, `tasks: [<KEY>]`, `state: open`, `opened` today, `basis: declared`, with the next free `BLK-<n>` of the map. |
+| « Corrige ma carte pour la tâche… » (« Corriger avec mon assistant ») | Ask what is wrong: the text, the times per month or the duration; check in their tools how the work is done today. `name`, `job`, `input`, `output`, `frequency` or `measure`, with `basis: declared` for what they say and `observed` for what you read. |
+| « Vérifie un fait de ma carte pour la tâche… » (« Corriger » a fact) | The field the prompt names: check it in their tools, ask what is right, write it with its `basis`. |
+| « Complète ma carte pour la tâche… Il manque : … » (« Préciser ») | Ask the questions for what is missing, check what you can read. |
+| « La cartographie me propose une amélioration pour la tâche… Elle n'est pas juste. » (« Corriger » an improvement) | Ask what is wrong (the level aimed at, the method, the work to do), then propose `target` and `build` from the tools of the task, its data sources and the organization's AI policy (`catalogues/ai-policy.yaml`: a source under a `forbidden` rule gets no `target`). Never `C` as `target`. Integrated, the map replaces the proposal. |
+
+The prompt says what the page displays, in the person's language: a status in words (« À la
+main », « Avec l'IA », « Par un skill », « Automatisée », « Décision humaine » are M, C, S, A, J).
+Something you cannot check (a skill of their account you cannot open, a tool you cannot reach):
+ask the person what shows it, and write what they say with `basis: declared`; that is enough to
+change the status. Nothing shows it: the field stays as it is, and you say so.
+
+Three rules of the platform decide what a deposit changes at once:
+
+- A task that reaches the level its improvement aims at keeps its `target` and its `build` as
+  they are: the platform then sets that improvement to « faite » (DONE). Propose the next level
+  only if the person wants one.
+- A duration (`measure.minutes`) that changes by more than a factor of two, with the same
+  `basis` as the value in the platform, is a question for an admin of the Cartography, and the
+  whole task waits with it, status included. A duration you read (the journal of a skill or an
+  agent) is `basis: observed` and replaces a declared one without waiting. Otherwise, before the
+  deposit, tell the person and let them choose: deposit the new duration (the task waits for an
+  admin), or keep the old duration in this map so that the status changes now.
+- A value of the map with a less sure `basis` than the platform's (`inferred` against
+  `declared`, `declared` against `observed`) is not written; it goes in the notes of the task.
+
+**The course.**
+
+1. Read the configuration (section "Reading the configuration").
+2. Read the task and the maps of the person in the platform, with the connector tool `run-query`,
+   `organizationTag` = the organization tag:
+   - the task: `query rpt($w: SequelizeJSON) { cartographyTask(where: $w) { key name status
+     frequency measureMinutes measureRuns input output improvements { state targetStatus origin
+     reason buildKind buildSize } } }` with `$w` = `{"key": "<KEY>"}`; its blockers:
+     `cartographyBlocker(where: $w) { key text type state openedOn }` with `$w` =
+     `{"state": ["open", "in_progress"]}`, keeping those whose text or key the prompt names;
+   - their maps: `cartographyDeposit(where: $w, order: "reverse:id", limit: 20) { id fileName
+     createdAt content }` with `$w` = `{"kind": "CARD", "status": ["INTEGRATED",
+     "PARTIALLY_INTEGRATED"]}`; a member reads only their own deposits, an admin reads every
+     deposit, so keep those whose `meta.authors[0]` is the person. The hat of a map is its
+     `meta.team`. The **starting map** is the most recent one that carries the task; note the
+     name of each map of the same hat deposited after the most recent map that carries every
+     role of the hat.
+   Without the connector, ask the person for their last map, as in "Updating a map already sent".
+3. Check the work, as the table says, and ask with the question tool what you cannot read.
+4. **The proposed improvements.** In the answer of point 2, an improvement `PROPOSED` of origin
+   `RULE` is a level aimed at that the Cartography proposes. Show it with its reason and ask:
+   keep it (write its `targetStatus` in `target` and its `buildKind`, `buildSize` in `build`),
+   change it (write what the person says), or leave it (nothing is written; « Écarter » in the
+   page sets it aside). Never `C` as `target`: a conversation with the AI is not an improvement.
+5. Write the map with the script, then change the task in the file:
+
+   ```bash
+   python3 <skill folder>/scripts/partial_rpt.py <starting map> --tasks <KEY> \
+     --out <code>-<first name>-<YYYY-MM-DD>.rpt.yaml [--source <map deposited since> …]
+   ```
+
+   The script keeps the task, its role, its processes reduced to its steps, the routing cases,
+   blockers and declared tools that concern it: the platform checks a map on its own and refuses
+   a step or a routing case that names a task the map does not hold. `meta.sources` starts with
+   the starting map, then each map given with `--source`: cite every map of the hat deposited
+   since its last complete map, or the platform does not recognize the elements of the maps it
+   does not find cited, and asks an admin about them; the script adds the sources the starting
+   map already had. A map of the same hat already deposited
+   today: add `-v2` (then `-v3`) before `.rpt.yaml`. Write `meta.notes` ("Update of the task
+   <KEY>", in the person's language: « Mise à jour de la tâche <KEY> ») and `meta.detector`
+   (step 5). Several tasks: give them all to `--tasks`; a new task is added by hand, with the next
+   number of its process. Change only the task: the role, the processes, the tools and the data
+   sources stay as the script copied them (do not recompute the `automation` of a process
+   reduced to one step).
+6. Check it with `validate_rpt.py` (step 5, point 4), **without** `--since`: the tasks the map
+   leaves out are not removed. Fix the errors and the warnings on the task. The warnings on what
+   the script copied unchanged from the starting map do not apply to this map: a process with a
+   single step, a process without `next` (the script removes a `next` to a process the map does
+   not hold), a role without `reference`, the hours of work per month, and the personal data
+   alerts on the role and the processes, already deposited; say these alerts to the person, as
+   point 7 says, without changing those elements.
+7. Show what changes, in the message tool when you have one: a table with, for each field
+   changed, the value in the platform (point 2) and the value of the map, then the tool or the
+   blocker added. Then the question tool asks "Deposit the update of <task> in Teamstarter?",
+   with "Deposit" and "Change something". The table replaces the preview of step 6; an alert of
+   the script on personal data is said before the question.
+8. After the approval, deposit as step 7 says, and give the link of « Ma carte ».
 
 ## Privacy and personal data
 
@@ -819,7 +940,9 @@ In quick mode, skip this step and start from the answers of step 1, typical week
    they launch, or the project they open, for this task), data sources (`data`, point 6), who does it today (`by`), status
    A/S/C/M/J, and its relevance (`relevance`: rate the axes you can estimate, keep the others for
    step 4). A task belongs to a single role, the one that holds it; it can be the step of
-   several processes, or of none. Put `target` when an automation is conceivable, and write in
+   several processes, or of none. Put `target` when an automation is conceivable (the next level:
+   `S` for an M or C task, `A` for an S task; never `C`: a conversation with the AI is not an
+   improvement), and write in
    the `blockers` list what is missing to get there (written rules, a trigger, an access, a
    tool), with the signals of step 2 (section "Blockers"); `build` when you know how to estimate
    the work. For each task, A and J included, write `measure` with
@@ -949,7 +1072,10 @@ person corrects or completes. The links to the OKRs make a single question: a ta
 linked to a KR, with the KR and the deliverable that moves it, and of the tasks whose link is
 doubtful; the person removes, adds or confirms (a confirmed link becomes `declared`). A person
 who does not know the OKRs answers "I don't know": the links stay `inferred`, the merge will
-reread them. The blockers make a single question: a table of the blockers of the draft, the
+reread them. The level aimed at makes a single question: a table of the M and C tasks with the
+`target` of the draft (`S` by default, or none when nothing can be automated), and of the S tasks
+with `A` when an automation is conceivable; the person confirms, changes or removes each one, and
+`C` is never offered. The blockers make a single question: a table of the blockers of the draft, the
 inferred ones first with where and when you saw them, then the M and S tasks that have a
 `target` and no blocker; the person confirms or rejects each inferred blocker, corrects the
 state and gives the date (section "Blockers"). The sensitivity of the sources you declare is
@@ -1070,7 +1196,60 @@ step 7, after the approval, in the version the preview showed.
 
 ## Step 7 — Have the preview reviewed, then send
 
-**Choose the destination first**, the first that exists in this list: the intake folder (found
+**The platform address is set** (`intake.platform`): the destination is the organization's
+Cartography in the Teamstarter platform, and nothing else: neither the intake folder nor the
+intake address, which nobody merges any more. Run the preview of step 6 with
+`--destination "Teamstarter, « Ma carte »"`. The message before the question says, in the
+person's language: "The artifact shows everything that will be sent, and nothing else. Review
+it, in particular the people named and the alerts. The map will be deposited in your
+Cartography in Teamstarter, in your name; it is integrated within a minute." Then the question
+tool asks "Shall I deposit the map in Teamstarter as is?", with "Deposit as is" and "Change
+something"; the rules of approval below apply. After the approval, deposit each file, by the
+first means you have:
+
+1. **The Teamstarter connector** (its tool `run-mutation` is in your list): call it with
+   `organizationTag` = the organization tag and
+   `mutation rpt($d: cartographyDepositInput!) { cartographyDepositCreate(cartographyDeposit: $d) { id status channel errors warnings pageUrl } }`,
+   `$d` = `{"fileName": "<file name>", "content": "<the YAML text>"}`. The connector acts as the
+   person: the map is deposited in their name.
+2. **The script, with a token** (Claude Code, Cowork, a terminal where `TS_TOKEN` holds the
+   person's token for the connector; never ask for a token in the conversation):
+
+   ```bash
+   python3 <skill folder>/scripts/deposit_rpt.py <file> [<other file> …] --config rpt-config.yaml
+   ```
+
+   It deposits each file, waits up to a minute for its integration and prints the same answer,
+   with the counts. With a token and no connector, the queries of this text go to
+   `<instance>/api/token/read-write` with the same token; `organizationTag` is not needed there. Exit code 2: it could not deposit (no token, the platform unreachable); go
+   to point 3. The address must be `https` (`http` for localhost only), and the script does not
+   follow a redirection: with « HTTP 301 … redirected to », give `--url` the address it names,
+   once you have checked it is the platform of the organization.
+3. **Neither**: give the files to download and tell the person to deposit them in « Ma carte »:
+   `<the platform address>/cartography/my-work/card`, « Déposer un fichier ». Say that their
+   assistant deposits it for them once they connect it to Teamstarter: their profile in the
+   platform, `<instance>/<tag>/person/me/connection`, panel « Claude », copy the address of the
+   connector into their assistant.
+
+Read the answer of each deposit and tell the person:
+
+- `RECEIVED` or `INTEGRATED`: "Your map is received, it will be integrated within a minute."
+  (« Votre carte est reçue, elle sera intégrée dans la minute. »), then `pageUrl` as it is: the
+  link opens « Ma carte » on this deposit. Do not build the address yourself.
+- `PARTIALLY_INTEGRATED`: the map is received, and an element waits for an admin of the
+  Cartography; nothing of that element is written until then. Read which one and why:
+  `run-query` `cartographyDepositElement(where: $w) { localKey outcome reason }` with `$w` =
+  `{"depositId": <id>, "outcome": "PENDING"}`, and tell the person, with `pageUrl` (the page
+  names the admins).
+- `warnings`: say each one (`path`, `code`, `message`), for example a task without `job`; the map
+  is accepted. Propose to complete it in the next update.
+- `REFUSED`: show each error (`path`, `code`, `message`), correct the map, run `validate_rpt.py`
+  and the preview again, and ask for the approval again before depositing the corrected file.
+- `DUPLICATE`: the same file was already deposited; nothing changes.
+- An error without an answer (the Cartography not open to the organization, the connector closed
+  to members): say it as it is, and go to point 3.
+
+**The platform address is absent.** **Choose the destination first**, the first that exists in this list: the intake folder (found
 by its id `intake.drive_folder_id`, or, without an id, by its name, the last part of
 `intake.drive_folder` (`to-process` for `Acme/OS/to-process/`), searched in the folder of the
 configuration and in its parent); the intake address `intake.email`;
@@ -1165,4 +1344,6 @@ the new version of this file with the suffix `-v2` before `.rpt.yaml`.
 | `catalogues/ai-policy.yaml` | When the person asks what an AI may receive: the rule of each data category. |
 | `scripts/validate_rpt.py` | To run at step 5; with `--since <starting map>` for an update. |
 | `scripts/preview_rpt.py` | To run at step 6: the sending preview. |
+| `scripts/deposit_rpt.py` | At step 7, when the platform address is set and you have a token instead of the connector: deposits the maps, prints `pageUrl`, the errors, the warnings and the counts of the integration. |
+| `scripts/partial_rpt.py` | To update one task (section "Updating one task"): writes the map that carries only that task, with what the platform needs to check it alone. |
 | `scripts/build_rpt.py`, `scripts/rpt_i18n.py` | The referential's tool, called by `validate_rpt.py`, and the messages of the scripts in each language; no need to read them. |
