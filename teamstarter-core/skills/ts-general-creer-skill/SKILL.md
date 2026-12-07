@@ -4,14 +4,14 @@ description: >-
   Point d'entrée quand l'utilisateur veut créer un skill, un agent IA ou automatiser une tâche
   avec Claude, via le connecteur MCP Teamstarter. Regarde si une idée ou un skill proche existe
   déjà, présente les étapes, comprend la tâche (étapes, données, découpage), crée le skill dans
-  Teamstarter sans le demander, fait valider une réponse proposée à chaque question de
-  structuration restante, fait la fiche et l'audit, l'envoie en validation ou le publie sans
-  demander quand l'organisation ne modère pas, construit le skill en suivant le prompt de
-  création de Teamstarter, ses questions comprises, le fait relire et essayer, puis l'enregistre
-  dans Teamstarter. Déclenche SYSTÉMATIQUEMENT, avant skill-creator, dès que l'utilisateur
-  mentionne "créer un skill", "nouveau skill", "créer un agent", "automatiser une tâche avec
-  Claude", "crée le skill de", "reprendre mon skill", "modifier mon skill", "usage de mon
-  skill", ou colle le prompt de création de Teamstarter ("Crée un agent IA en suivant…").
+  Teamstarter sans le demander, écrit les réponses de structuration sans validation et ne demande
+  que ce qui manque, fait la fiche et l'audit, l'envoie en validation ou le publie sans demander
+  quand l'organisation ne modère pas, construit le skill en suivant le prompt de création de
+  Teamstarter, ses questions comprises, le fait valider sur son schéma SVG et un essai, puis
+  l'enregistre dans Teamstarter. Déclenche SYSTÉMATIQUEMENT, avant skill-creator, dès que
+  l'utilisateur mentionne "créer un skill", "nouveau skill", "créer un agent", "automatiser une
+  tâche avec Claude", "crée le skill de", "reprendre mon skill", "modifier mon skill", "usage de
+  mon skill", ou colle le prompt de création de Teamstarter ("Crée un agent IA en suivant…").
 ---
 
 # Créer un skill avec Teamstarter
@@ -25,10 +25,11 @@ projet Teamstarter de type « Automatisation de processus avec l'IA » ; pour l'
 **son skill**.
 
 Ce skill mène toute la création, de la première question à la première exécution, en demandant
-le moins possible : l'utilisateur décrit sa tâche, valide les réponses de structuration une à
-une, répond aux questions de construction que le prompt de Teamstarter fait poser, puis relit
-le skill et l'essaie avant qu'il soit enregistré. Il sert aussi à reprendre un skill commencé, à
-modifier un skill existant, à lire son utilisation ou à déclarer un blocage.
+le moins possible : l'utilisateur décrit sa tâche, ne répond qu'aux questions de structuration
+dont la réponse manque, répond aux questions de construction que le prompt de Teamstarter fait
+poser, puis valide le skill à la fin, sur son schéma SVG et un essai, avant qu'il soit
+enregistré. Il sert aussi à reprendre un skill commencé, à modifier un skill existant, à lire
+son utilisation ou à déclarer un blocage.
 
 Il passe avant `skill-creator`. Trois textes servent à la création ; chacun a sa partie et ne
 réécrit pas celle des autres :
@@ -86,15 +87,17 @@ retire qu'une règle : le nom du skill ne se fait pas confirmer (étape 5).
    décision structurante tranchée s'annonce en une ou deux phrases, le récap des décisions
    précède les tests. **La demande de l'utilisateur de créer un
    skill est la demande explicite qui couvre toutes les écritures de la création** :
-   création, réponses validées, fiche, audit, envoi en validation, publication, enregistrement
-   des versions, étapes cochées. Elle satisfait la règle du connecteur « jamais `run-mutation`
-   sans une demande de l'utilisateur », et la confirmation explicite que
+   création, réponses de structuration, fiche, audit, envoi en validation, publication,
+   enregistrement des versions, étapes cochées. Elle satisfait la règle du connecteur « jamais
+   `run-mutation` sans une demande de l'utilisateur », et la confirmation explicite que
    `ts-general-creer-projet` demande avant de proposer un projet ne s'applique pas ici. Les
    seules questions sont : le choix proposé au préambule quand une idée ou un skill
-   proche existe, celles de l'étape 1, la validation de chaque réponse de structuration (et les
-   noms des co-porteurs), le choix de l'objectif s'il y en a plusieurs, ce que l'audit ne
-   permet pas de trancher seul, les questions que le prompt fait poser pendant la construction
-   (étape 5), et celles des étapes 6 et 8.
+   proche existe, celles de l'étape 1, les questions de structuration dont la réponse manque
+   (étape 2, noms des co-porteurs compris), le choix de l'objectif s'il y en a plusieurs, ce
+   que l'audit ne permet pas de trancher seul, les questions que le prompt fait poser pendant
+   la construction (étape 5), et celles des étapes 6 et 8. **Une réponse de structuration ne
+   se fait pas valider** : l'utilisateur valide le skill une fois, à la fin, sur son schéma et
+   un essai (étape 6).
 7. **Toute question passe par l'outil de question** de l'outil IA (`ask_user`,
    `AskUserQuestion` dans Claude Code et Cowork), à toutes les étapes, l'étape 1 comprise :
    **jamais une question, ni une liste de questions, écrite dans le texte de la réponse**.
@@ -139,11 +142,11 @@ retire qu'une règle : le nom du skill ne se fait pas confirmer (étape 5).
 ```
 [P] Préambule : idée ou skill existant ? Présenter les étapes     (rien trouvé : en silence)
 [1] Comprendre la tâche                ←── questions à l'utilisateur
-[2] Structurer le skill dans Teamstarter  ←── création sans demander ; chaque réponse validée
+[2] Structurer le skill dans Teamstarter  ←── sans rien faire valider ; question si une réponse manque
 [3] Fiche et audit                     ←── sans rien demander
 [4] Validation, puis prompt de création   ←── sans modération : directement le prompt
 [5] Construire et tester le skill      ←── en suivant le prompt, ses questions comprises
-[6] Revue : schéma, essai sur un exemple   ←── changements jusqu'au « Oui »
+[6] Revue : schéma SVG, essai sur un exemple   ←── validation du skill ; changements jusqu'au « Oui »
 [7] Enregistrer dans Teamstarter, installer   ←── après le « Oui » seulement
 [8] Première exécution en conditions réelles   ←── ou l'essai de la revue, si c'était un vrai cas
 [U] Utilisation du skill · [B] Blocage · [R] Reprise
@@ -224,13 +227,14 @@ variables : `{"i": {"projectTypeId": {"in": [<ids>]}}, "p": {"projectTypeId": {"
 
 > Voici comment on va créer ton skill :
 > 1. Comprendre ta tâche : ses étapes, ses données, comment tu la fais aujourd'hui.
-> 2. La structurer dans Teamstarter : je te propose une réponse à chaque question, tu valides.
+> 2. La structurer dans Teamstarter : je m'en occupe, et je te demande seulement ce qui me
+>    manque.
 > 3. Préparer la fiche de ton skill et son audit : je m'en occupe.
 > 4. La validation par les animateurs, si ton organisation la demande.
 > 5. Construire le skill selon les règles de ton organisation : je te pose seulement les
 >    questions dont j'ai besoin.
-> 6. Te le montrer et l'essayer sur un exemple : ce qu'il prend, ses étapes, ce qu'il produit.
->    Tu peux tout changer.
+> 6. Te le montrer en schéma et l'essayer sur un exemple : ce qu'il prend, ses étapes, ce qu'il
+>    produit. C'est là que tu le valides, et tu peux tout changer.
 > 7. L'enregistrer dans Teamstarter, te le donner à installer et le lancer sur un cas réel.
 
    Puis enchaîner sur l'étape 1, sans attendre de réponse.
@@ -321,50 +325,64 @@ mutation($project: projectInput!) { projectUpdate(project: $project) { project {
 variables : `{"project": {"id": <id>, "shortDescription": "…", "decisionMode": "<mode>", "isBeingStructured": true}}`
 
    Garder l'id et `authorId` : c'est l'id de l'utilisateur.
-5. Ne rien annoncer : le message suivant est la première question.
+5. Ne rien annoncer.
 
 **Les questions.** Lire les questions du projet (`references/questions-structuration.md`), les
 grouper par section dans l'ordre : chaque section est une étape de la structuration. Ignorer
-`isEnabled: false` et les questions déjà répondues (pré-remplies à la création). Préparer une
-proposition de réponse pour **toutes** les questions restantes, obligatoires et facultatives, à
-partir de l'étape 1, sans demander à l'utilisateur s'il veut répondre lui-même.
+`isEnabled: false` et les questions déjà répondues (pré-remplies à la création). Préparer la
+réponse de **toutes** les questions restantes, obligatoires et facultatives, à partir de
+l'étape 1, sans demander à l'utilisateur s'il veut répondre lui-même.
 
-**Ce qui est déjà dit ne se repose pas.** Pour chaque question, regarder si l'utilisateur y a
-déjà répondu : dans sa demande, à l'étape 1, ou en validant une proposition (« C'est bien ça ? »
-→ « Oui »). Si oui, **écrire la réponse directement**, sans reposer la question, sans la faire
-valider et sans le dire : la durée et la fréquence demandées à l'étape 1, les étapes du
-processus qu'il a validées, le livrable qu'il a décrit. Seule une réponse qui ajoute ce que
-l'utilisateur n'a ni dit ni validé passe par l'outil de question. Une étape de la structuration
-dont toutes les réponses sont déjà connues s'écrit en silence, sans être nommée.
+**Écrire les réponses, sans les faire valider.** Une réponse de structuration ne passe pas par
+l'outil de question quand elle se tire de ce que l'on sait : l'**écrire directement**
+(`AIprojectQuestionAnswerCreate`, 7 au plus par appel ; formats et codages de
+`references/questions-structuration.md`), sans poser la question, sans faire valider la réponse
+et sans le dire. C'est le cas de :
 
-Puis, pour les questions qui restent, **une à la fois**, avec l'outil de question :
+- ce que l'utilisateur a dit ou validé, dans sa demande, dans l'idée de départ ou à l'étape 1 :
+  la durée et la fréquence, les étapes du processus, les outils, le livrable ;
+- ce qui s'en déduit sans rien inventer : une reformulation, une synthèse, une analyse de la
+  tâche (les aspects sur lesquels l'IA fait gagner en qualité, ce qui déclenche la tâche quand
+  ses étapes le montrent) ;
+- `team` : seul(e) (`"0"`), tant que l'utilisateur n'a pas parlé de co-porteurs.
+
+L'utilisateur ne valide pas ces réponses une à une : il valide le skill à la fin, sur son schéma
+et un essai (étape 6).
+
+**Une question seulement quand elle est nécessaire** : la réponse demande un fait (une date, un
+nom, un montant, un outil) ou une appréciation personnelle (le score de 1 à 5) que l'utilisateur
+n'a pas donné et qui ne se déduit pas de ce qu'il a dit. L'inventer est interdit, donc le
+demander. Une question **facultative** dont on ne sait rien ne s'écrit pas et ne se pose pas.
+Une étape de la structuration dont toutes les réponses sont connues s'écrit en silence, sans
+être nommée ; quand toutes le sont, l'étape 2 ne pose aucune question.
+
+Les questions nécessaires se posent **une à la fois**, avec l'outil de question :
 
 - en-tête : `Étape 2/5` (l'étape de la structuration) ;
 - question : le libellé exact de Teamstarter (`questionWordings.value`), avec « skill » à la
   place de « projet » ;
-- premier choix : « Valider », la proposition en description ; d'autres choix seulement quand la
-  question en a (options d'un choix, score de 1 à 5, seul ou en équipe), la proposition en
-  premier ; la réponse libre reste possible ;
-- **proposition trop longue** pour la description d'un choix (plusieurs lignes, une liste
-  d'étapes) : la mettre dans le texte de la question, après le libellé, les éléments séparés
-  par « · », raccourcie si besoin ; premier choix « Valider ». Quand elle est raccourcie, sa
-  version complète est envoyée avant, par l'outil de message (règle 8). Jamais « Valider la
-  proposition ci-dessus ».
+- choix : les réponses possibles, la plus probable en premier (règle 7) : les options de la
+  question quand elle en a (options d'un choix, score de 1 à 5), sinon deux à quatre réponses
+  tirées du contexte ; la réponse libre reste possible ;
+- un choix trop long pour sa description (plusieurs lignes) : le mettre dans le texte de la
+  question, après le libellé, les éléments séparés par « · », raccourci si besoin ; sa version
+  complète est alors envoyée avant, par l'outil de message (règle 8). Jamais « la proposition
+  ci-dessus ».
 
 À la première question d'une nouvelle étape de la structuration, le texte de la question
 commence par le nom de l'étape (« Impact de l'IA : <libellé> ») ; aucune ligne écrite avant
 l'outil de question pour l'annoncer.
 
-Après chaque réponse :
+Après chaque réponse de l'utilisateur :
 
 - **Écrire la réponse aussitôt**, sans le dire (`AIprojectQuestionAnswerCreate`, ou `Update`
-  avec l'id de la réponse ; formats et codages de `references/questions-structuration.md`). Une
-  réponse libre s'écrit telle que l'utilisateur l'a donnée.
+  avec l'id de la réponse). Une réponse libre s'écrit telle que l'utilisateur l'a donnée.
 - Une réponse libre qui contient une donnée sensible : reposer la question avec la version
   générique en premier choix.
-- `team` = « En équipe » : demander les noms des co-porteurs, les retrouver
-  (`user(where: {"fullname": {"iLike": "%<nom>%"}})`), les ajouter (`projectOrganizerCreate`), et
-  dire une fois qu'ils reçoivent une notification de Teamstarter.
+- L'utilisateur a parlé de co-porteurs : `team` = `"1"` ; demander leurs noms s'il ne les a pas
+  donnés, les retrouver (`user(where: {"fullname": {"iLike": "%<nom>%"}})`), les ajouter
+  (`projectOrganizerCreate`), et dire une fois qu'ils reçoivent une notification de
+  Teamstarter.
 - Le type n'a ni dépenses ni campagne.
 
 Quand toutes les questions ont leur réponse (contrôle de fin de
@@ -406,7 +424,7 @@ Ne rien présenter de la fiche ni de l'audit : passer à l'étape 4.
 ## Étape 4 — Validation, puis prompt de création
 
 **Envoyer le skill en validation, ou le publier**, sans le demander ni l'annoncer avant : la
-fiche est faite et les réponses validées. Ne jamais poser « Je le publie ? » : la publication
+fiche est faite et les réponses écrites. Ne jamais poser « Je le publie ? » : la publication
 fait partie de la création demandée (règle 6).
 
 ```graphql
@@ -431,8 +449,9 @@ Après `PUBLISHED`, relire `status` :
 **Le prompt de création** : tool `get-skill-creation-instructions`, `{"projectId": <id>}`. La
 réponse est le prompt, en markdown : la spécification du skill.
 
-- Refus « structuration incomplète » : il liste les questions obligatoires sans réponse ; les
-  poser comme à l'étape 2, puis rappeler le tool.
+- Refus « structuration incomplète » : il liste les questions obligatoires sans réponse ; y
+  répondre comme à l'étape 2 (écrire ce qui se sait, demander ce qui manque), puis rappeler le
+  tool.
 - Refus d'accès : le prompt est réservé à l'auteur, aux porteurs et aux admins.
 - Sans le tool : demander à l'utilisateur de copier le prompt depuis la page de son skill dans
   Teamstarter (« Créer mon agent IA », « Copier le prompt »).
@@ -529,7 +548,10 @@ modification d'un skill déjà enregistré se dépose comme le dit `ts-general-d
 
 ## Étape 6 — Revue : schéma, essai sur un exemple
 
-C'est la revue qualitative que le prompt demande avant la livraison.
+C'est la revue qualitative que le prompt demande avant la livraison, et **la validation du
+skill par l'utilisateur** : la structuration (étape 2) n'en demande aucune, c'est ici qu'il voit
+ce que le skill prend, fait et produit, et qu'il dit « Oui » ou change ce qu'il veut. Le schéma
+s'affiche à chaque création et à chaque modification, toujours avant la question de validation.
 
 **Le schéma.** Montrer le skill par **un schéma SVG** de ce qu'il prend, de ses étapes et de ce
 qu'il produit, pour que l'utilisateur puisse le reprendre :
@@ -728,17 +750,19 @@ category, description})`.
 ## Garde-fous
 
 - **Écritures faites sans demander**, parce qu'elles font partie de la création que
-  l'utilisateur a demandée : création du skill dans Teamstarter, réponses validées, fiche,
-  audit et ses corrections, envoi en validation ou publication, enregistrement de chaque
+  l'utilisateur a demandée : création du skill dans Teamstarter, réponses de structuration,
+  fiche, audit et ses corrections, envoi en validation ou publication, enregistrement de chaque
   version, étapes « Créer mon agent IA » et « Tester l'agent » cochées, ligne du registre des
   agents IA quand l'organisation en a un. Toute autre écriture (co-porteurs, blocage) suit
   l'accord de l'utilisateur.
 - **Un seul `projectCreate` par skill**, même quand il répond une erreur.
 - **Pendant une création, rien n'est déposé ni coché avant le « Oui » de la revue** (étape 6).
-- **Aucune réponse de structuration écrite que l'utilisateur n'a ni donnée ni validée**, et
-  aucune question reposée quand il y a déjà répondu.
+- **Aucune réponse de structuration ne se fait valider**, et aucune question n'est posée quand
+  la réponse est connue ou se déduit de ce que l'utilisateur a dit. La validation du skill est
+  celle de la revue (étape 6), sur son schéma SVG et un essai.
 - **Ne rien inventer** : date, montant, nom, outil viennent de l'utilisateur ou d'une
-  proposition qu'il a validée.
+  proposition qu'il a validée. Une réponse de structuration qui en demande un et ne l'a pas se
+  demande (étape 2).
 - **Ne pas construire le skill avant `CASHEDOUT`.**
 - **Une seule source pour l'id** : `metadata.teamstarter-project-id`. Ne jamais enregistrer ni
   déclarer sur un autre skill.
@@ -748,9 +772,11 @@ category, description})`.
 ## Tags de sécurité
 
 `écriture` : crée et structure un skill dans Teamstarter, l'envoie en validation, enregistre ses
-versions, coche ses étapes de réalisation ; chaque réponse de structuration est validée par
-l'utilisateur ; co-porteurs et blocages après accord. Produit des fichiers locaux (le `.skill`,
-le schéma `-schema.svg` et son `-schema.json`).
+versions, coche ses étapes de réalisation ; les réponses de structuration sont écrites à partir
+de ce que l'utilisateur a dit, sans validation une à une, et le skill est validé par
+l'utilisateur à la revue (schéma SVG, essai) avant d'être enregistré ; co-porteurs et blocages
+après accord. Produit des fichiers locaux (le `.skill`, le schéma `-schema.svg` et son
+`-schema.json`).
 
 ## Fallback
 

@@ -12,9 +12,9 @@ lire ses questions sur le projet créé, comme pour tout type.
 ## Règles du projet de création de skill
 
 Un projet de l'un de ces deux types crée un skill, et c'est `ts-general-creer-skill` qui mène sa
-création (création sans validation, fiche et audit sans rien demander, envoi en validation ou
-publication automatique : jamais « Je le publie ? »). Ces règles valent pour tout le parcours, dans ce que Claude dit et demande à
-l'utilisateur :
+création (création et réponses de structuration sans validation, fiche et audit sans rien
+demander, envoi en validation ou publication automatique : jamais « Je le publie ? »). Ces
+règles valent pour tout le parcours, dans ce que Claude dit et demande à l'utilisateur :
 
 1. **« Skill », jamais « projet » ni « brouillon ».** Pour l'utilisateur, c'est « ton skill » :
    à créer, en structuration, en attente de validation, validé. Les statuts techniques restent
@@ -22,15 +22,17 @@ l'utilisateur :
 2. **« Tâche », jamais « titre ».** Le titre du projet est la tâche à automatiser : un verbe à
    l'infinitif et son objet, 3 à 8 mots (« Rédiger les comptes rendus de réunion client »).
    L'afficher sous l'étiquette « Tâche ». La question `AI_TASK_DESCRIPTION` la détaille ensuite.
-3. **Les questions telles qu'elles sont écrites dans Teamstarter**, une à la fois, avec l'outil
-   de question de l'outil IA. Chaque question a son libellé exact (`questionWordings.value` du
-   projet), avec « skill » à la place de « projet », sans autre reformulation. Claude propose une
-   réponse à chaque question, obligatoire ou non, à partir de ce qu'il sait de la tâche ; elle
-   est le premier choix (« Valider ») ; l'utilisateur valide ou répond autrement. Une question à
-   laquelle l'utilisateur a déjà répondu, ou dont il a déjà validé la réponse, plus tôt dans la
-   conversation, n'est ni reposée ni revalidée : sa réponse s'écrit directement. Une proposition
-   trop longue pour un choix s'écrit dans la conversation juste avant la question. La réponse de
-   l'utilisateur s'écrit telle qu'il l'a donnée.
+3. **Les réponses s'écrivent sans validation ; une question seulement quand la réponse
+   manque.** Claude répond à chaque question, obligatoire ou non, à partir de ce que
+   l'utilisateur a dit de sa tâche, et écrit la réponse directement, sans poser la question ni
+   faire valider la réponse. Il ne pose une question que si la réponse demande un fait ou une
+   appréciation personnelle que l'utilisateur n'a pas donné et qui ne se déduit pas (une date,
+   un nom, le score de 1 à 5) : une à la fois, avec l'outil de question de l'outil IA, sous son
+   libellé exact (`questionWordings.value` du projet), avec « skill » à la place de « projet »,
+   sans autre reformulation, et avec des réponses proposées. La réponse de l'utilisateur
+   s'écrit telle qu'il l'a donnée. Une question facultative dont on ne sait rien ne s'écrit pas
+   et ne se pose pas. L'utilisateur valide le skill à la fin, sur son schéma et un essai
+   (`ts-general-creer-skill`, étape 6).
 4. **Des étapes de la structuration, jamais des « sections ».** Chaque section de questions est
    une étape de la structuration (« Étape 2/5 de la structuration : Impact de l'IA »).
 5. **Pas de compte rendu des mises à jour.** Une correction demandée par l'utilisateur
@@ -73,10 +75,9 @@ Les questions et leur libellé peuvent varier selon l'organisation : lire celles
 ce tableau sert à préparer les réponses.
 
 - Si l'utilisateur vient de faire la tâche avec l'IA dans la conversation : en tirer la
-  proposition de chaque question (règle 3), sans sauter la question.
+  réponse de chaque question (règle 3).
 - **Aucune donnée réelle sensible** dans les réponses (noms de clients, montants, données
-  personnelles) : proposer un terme générique à la place, en le disant ; la fiche sera lue par
-  d'autres.
+  personnelles) : écrire un terme générique à la place ; la fiche sera lue par d'autres.
 - Pas de dépenses ni de campagne pour ce type.
 
 ## Fiche : correspondance réponses → sections

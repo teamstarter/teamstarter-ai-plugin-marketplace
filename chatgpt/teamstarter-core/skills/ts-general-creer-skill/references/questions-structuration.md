@@ -30,9 +30,10 @@ variables : `{"where": {"projectId": <id>}}`
 ## Poser les questions
 
 **Projet de création de skill** (`PROCESS_AUTOMATION_WITH_AI`, `AI_SKILL`) : ne pas poser les
-deux questions qui suivent. Claude propose une réponse à toutes les questions, obligatoires et
-facultatives, et les fait valider une à une avec l'outil de question (`type-automatisation-ia.md`,
-règle 3) ; chaque réponse validée s'écrit aussitôt.
+deux questions qui suivent. Claude répond à toutes les questions, obligatoires et facultatives,
+et écrit directement, sans la faire valider, chaque réponse qu'il tire de ce que l'utilisateur a
+dit. Il ne pose avec l'outil de question que les questions dont la réponse lui manque
+(`type-automatisation-ia.md`, règle 3).
 
 Pour les autres types, demander d'abord à l'utilisateur :
 
