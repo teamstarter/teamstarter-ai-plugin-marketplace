@@ -25,6 +25,12 @@ matter most on a page:
   it (« Une ligne par objet », "Here's an overview of…"), a kicker that repeats the title, a
   header paragraph that lists what the page contains. The title names the section; the content
   starts below it. A legend that decodes a color or a glyph is content and stays.
+- Remove: text that explains the product's choices instead of helping the person act. A
+  sentence that says how the data is modeled, stored or computed (« Les équipes sont des groupes
+  d'utilisateurs de type « Équipe » », "Teams are user groups of type Team", « calculé depuis la
+  table… », "synced from the API") justifies the build; the person wants to know what to do here
+  and what their action changes. Rewrite it as the action and its effect (« Ouvrez une équipe pour
+  voir son travail. Pour en rejoindre une, demandez à un admin. »), or remove it `[self-justify]`.
 - Remove: process text left on the page (« Option A », "generated from", « à remplir »,
   "Lorem ipsum", `[Nom du client]`, 2025-XX-XX, example.com).
 - Earn it: an arrow in a call to action. Fine on the one primary action, a mark when every
