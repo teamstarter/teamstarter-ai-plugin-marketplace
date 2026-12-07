@@ -29,8 +29,8 @@ Ne pas utiliser pour lister ses projets ou voir leur statut (`ts-general-lister-
 un projet déjà proposé ou en réalisation.
 
 L'utilisateur veut créer un skill, un agent ou un assistant IA : c'est `ts-general-creer-skill`
-qui mène toute la création, avec ses propres règles (création, fiche, audit et envoi en
-validation sans les validations de ce skill). Ne pas utiliser ce skill pour un projet
+qui mène toute la création, avec ses propres règles (création, structuration, fiche, audit et
+envoi en validation sans les validations de ce skill). Ne pas utiliser ce skill pour un projet
 `PROCESS_AUTOMATION_WITH_AI` ou `AI_SKILL` : passer la main à `ts-general-creer-skill`.
 
 ## Sortie attendue
