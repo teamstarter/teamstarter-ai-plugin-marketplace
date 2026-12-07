@@ -5191,7 +5191,18 @@ def releve(ref):
         tasks[t["id"]] = releve_task(t, names, idx)
         for link in t.get("_data_links") or []:
             links[f"{link['data']} {link['tool']}"] = link["connector"]
-    return {"format": RELEVE_FORMAT, "date": last_updated(ref), "tasks": tasks, "links": links}
+    # Since 2026-12-06, the status of each skill an active task uses (the catalogue borrowed from
+    # another folder holds skills the organization does not use), and the people whose map was
+    # received, for the company and per team: the explorer draws them week by week. An earlier
+    # relevé has neither, and its point stays absent.
+    used = {x for e in tasks.values() for x in e.get("tools") or []}
+    skills = {t["id"]: t.get("status") for t in ref.get("tools") or []
+              if t.get("type") == "skill" and t.get("id") in used}
+    cov = map_coverage(ref, load_config()) or {}
+    maps = {"all": cov.get("mapped", 0),
+            "teams": {t["code"]: t["mapped"] for t in cov.get("teams") or []}}
+    return {"format": RELEVE_FORMAT, "date": last_updated(ref), "tasks": tasks, "links": links,
+            "skills": skills, "maps": maps}
 
 
 def json_lines(entries):
@@ -5205,7 +5216,9 @@ def render_releve(ref):
     r = releve(ref)
     return (f'{{\n "format": "{r["format"]}",\n "date": "{r["date"]}",\n'
             f' "tasks": {{\n{json_lines(r["tasks"])}\n }},\n'
-            f' "links": {{\n{json_lines(r["links"])}\n }}\n}}\n')
+            f' "links": {{\n{json_lines(r["links"])}\n }},\n'
+            f' "skills": {{\n{json_lines(r["skills"])}\n }},\n'
+            f' "maps": {json.dumps(r["maps"], ensure_ascii=False, sort_keys=True)}\n}}\n')
 
 
 def read_releves(folder):
@@ -5254,7 +5267,12 @@ def current_ids(r, idx):
         tasks[resolve(idx, key)] = entry
     links = {" ".join(resolve(idx, x) for x in k.split(" ", 1)): v
              for k, v in (r.get("links") or {}).items()}
-    return {"format": r["format"], "tasks": tasks, "links": links}
+    out = {"format": r["format"], "tasks": tasks, "links": links}
+    if isinstance(r.get("skills"), dict):
+        out["skills"] = {resolve(idx, k): v for k, v in r["skills"].items()}
+    if isinstance(r.get("maps"), dict):
+        out["maps"] = r["maps"]
+    return out
 
 
 def changes_between(prev, date, cur, types, now):
@@ -5364,11 +5382,52 @@ def compare(hist, base, date):
                            and ends[k][1] in CONNECTED and ends[k][0] not in CONNECTED]}
 
 
+TASK_ID = re.compile(r"^(.+)-T(\d+)\.\d+$")
+
+
+def task_teams(ref, ids):
+    """The team of each task id of the history: that of its role today; for a task no longer in
+    the referential, that of the role its id names (CSM-T6.19: CSM-R6), else none."""
+    roles = {r["id"]: r.get("team") for r in ref["roles"]}
+    now = {t["id"]: roles.get(t.get("role")) for t in ref["tasks"]}
+    out = {}
+    for i in sorted(ids):  # a set: sorted, or each build orders the explorer differently
+        m = TASK_ID.match(i)
+        team = now.get(i) or (roles.get(f"{m.group(1)}-R{m.group(2)}") if m else None)
+        if team:
+            out[i] = team
+    return out
+
+
+def releve_trends(r, teams):
+    """What the week-by-week curves read in one relevé: the counts of each team, the skills in
+    service its tasks use (the company, each team) and the maps received. A figure the relevé does not keep (skills, maps before 2026-12-06) is left out."""
+    per = {}
+    for i, entry in r["tasks"].items():
+        per.setdefault(teams.get(i), []).append(entry)
+    out = {"teams": {code: counts(tasks) for code, tasks in per.items() if code}}
+    if "skills" in r:
+        live = {k for k, v in r["skills"].items() if v == "live"}
+        used = {}
+        for i, entry in r["tasks"].items():
+            for tool in entry.get("tools") or []:
+                if tool in live and teams.get(i):
+                    used.setdefault(teams[i], set()).add(tool)
+        out["skills"] = {"all": len(set().union(*used.values())),
+                         "teams": {k: len(v) for k, v in used.items()}}
+    if "maps" in r:
+        out["maps"] = r["maps"]
+    return out
+
+
 def history_data(ref):
-    """For the explorer: each relevé with its counts, and the table of changes."""
+    """For the explorer: each relevé with its counts and what the week-by-week curves read
+    (releve_trends), the team of each task of the history, and the table of changes."""
     h = history(ref)
-    return {"releves": [{"date": d, **counts(list(r["tasks"].values()))} for d, r in h["releves"]],
-            "changes": h["changes"]}
+    teams = task_teams(ref, {i for _, r in h["releves"] for i in r["tasks"]})
+    return {"releves": [{"date": d, **counts(list(r["tasks"].values())), **releve_trends(r, teams)}
+                        for d, r in h["releves"]],
+            "task_teams": teams, "changes": h["changes"]}
 
 
 # The tools the library ranks by task type: those that do the work (README_operations.md §1.11).

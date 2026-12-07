@@ -40,6 +40,13 @@ MARKS = [
      re.compile("[\u2014\u2015]")),
     ("separator", "FAIL", "« · » or « • » as a separator: spacing, a comma or a second line",
      re.compile(r"[ \t\u00a0][\u00b7\u2022][ \t\u00a0]")),
+    ("self-justify", "WARN", "text that explains how the product is built (data model, storage, sync): say what to do and what it changes",
+     re.compile(r"\bde type\s*[«\"]|\bof type\s+[\"'A-Z]"
+                r"|\b(?:est|sont)\s+(?:un|une|des)\s+(?:groupes?|tables?|objets?|enregistrements?|entités?)\s+d[e']"
+                r"|\b(?:is|are)\s+(?:an?\s+)?(?:user\s+)?(?:groups?|tables?|objects?|records?|entit(?:y|ies))\s+(?:of|with)\b"
+                r"|\b(?:stockée?s?|enregistrée?s?|calculée?s?|synchronisée?s?)\s+(?:dans|depuis|par)\s+(?:la|le|les|l')\s*(?:table|base|API|serveur|job)"
+                r"|\b(?:stored|computed|synced|synchronized)\s+(?:in|from|by)\s+the\s+(?:table|database|API|server|job)"
+                r"|\ben base de données\b", re.I)),
     ("emoji", "FAIL", "emoji as an icon or a decoration: an icon of the system, or nothing",
      EMOJI),
     ("bold-label", "FAIL", "bold label followed by a colon: plain text, or rewrite",
