@@ -385,8 +385,9 @@ Après chaque réponse de l'utilisateur :
   Teamstarter.
 - Le type n'a ni dépenses ni campagne.
 
-Quand toutes les questions ont leur réponse (contrôle de fin de
-`references/questions-structuration.md`), passer à l'étape 3 sans l'annoncer.
+Quand toutes les questions obligatoires ont leur réponse (contrôle de fin de
+`references/questions-structuration.md` ; une question facultative laissée sans réponse ne le
+bloque pas), passer à l'étape 3 sans l'annoncer.
 
 ## Étape 3 — Fiche et audit, sans rien demander
 
