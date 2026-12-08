@@ -102,8 +102,8 @@ BLOCKERS_FILE = "blockers.yaml"
 # The structure of the company's OS and its insights (README_operations.md §1.15).
 OS_STRUCTURE_FILE = "os-structure.yaml"
 INSIGHTS_FILE = "insights.yaml"
-# Who reaches the OS and how, and the agents that run recurring tasks (README_operations.md §1.16).
-PEOPLE_FILE = "people.yaml"
+# The agents that run recurring tasks (README_operations.md §1.16). The people are the accounts
+# of the platform: there is no people.yaml register any more (TEA-3618).
 AGENTS_FILE = "agents.yaml"
 # The products, the business decisions and the artifacts of the OS (README_operations.md §1.17).
 DECISIONS_FILE = "decisions.yaml"
@@ -171,8 +171,9 @@ KEYS = {
     "insight": ["id", "kind", "text", "zone", "state", "count", "accounts", "first_seen",
                 "last_seen", "file", "action", "owner", "tasks", "okrs", "basis", "evidence",
                 "notes", "sources"],
-    # A person of the organization, first and last name, and the ways their AI reaches the OS
-    # (people.yaml, README_operations.md §1.16).
+    # A person of the organization, first and last name, and the ways their AI reaches the OS:
+    # the `people` section of a map, which fills the profile of an account (README_operations.md
+    # §1.16).
     # `teams` and `external`: a person a map names as doing work of a team (the answer « someone
     # else does it » at step 4 of the cartography), before they send a map themselves.
     "person": ["id", "name", "email", "aliases", "state", "teams", "external", "os_access",
@@ -525,8 +526,8 @@ POLICY_KEYS = ["name", "source", "version", "decided_by", "tools", "rules", "not
 # The budget policy of the organization (README_operations.md §1.18, `ai_investment` in
 # ai-investment.yaml): what the AI may cost for some minutes of human work it does
 # (`cost_ratio`), whether that ratio is enforced, the monthly amount the AI may spend
-# (`budget`). Never borrowed. The licence of each person is in `ai_plan` (people.yaml or the
-# person's map).
+# (`budget`). Never borrowed. The licence of each person is in `ai_plan` (the `people` section
+# of the person's map).
 INVESTMENT_KEYS = ["cost_ratio", "enforced", "budget", "decided_by", "checked", "basis",
                    "evidence", "notes"]
 # The modes a licence gives: `thinking` (the AI reasons before it answers), `work` (it works
@@ -1799,10 +1800,12 @@ def check_agent(a, idx, criteria=True):
     for field, kinds in (("platform", ["tool"]), ("owner", ["role"])):
         if a.get(field) is not None:
             errors += check_ref(where, field, a[field], idx, expected=kinds)
-    for field, kinds in (("tasks", ["task"]), ("skills", ["tool"]), ("people", ["person"]),
+    for field, kinds in (("tasks", ["task"]), ("skills", ["tool"]),
                          ("data", ["data_source"]), ("zones", ["os_zone"])):
         for x in a.get(field) or []:
             errors += check_ref(where, field, x, idx, expected=kinds)
+    for x in a.get("people") or []:
+        errors += check_person_address(where, "people", x)
     c = a.get("cost")
     if c is not None and not isinstance(c, dict):
         errors.append(tr("check.cost_shape", where=where))
@@ -1914,7 +1917,7 @@ def check_artifact(a, idx):
         errors.append(tr("check.blocker_date", where=where, field="updated",
                          value=repr(a["updated"])))
     if a.get("owner") is not None:
-        errors += check_ref(where, "owner", a["owner"], idx, expected=["person"])
+        errors += check_person_address(where, "owner", a["owner"])
     # Every artifact in use says who answers for it and when it is made again, in its entry, so
     # that the build checks it without reading anything else (Vincent, 2026-10-26, TODO-137).
     if a.get("state") != "retired":
@@ -1975,11 +1978,28 @@ def check_artifact_refresh(a, idx, where):
         errors += check_enum(where, "notify.when", n.get("when"), "artifact_notify_when")
         to = str(n["to"])
         if n.get("channel") == "slack":
-            if to.startswith("person:"):
-                errors += check_ref(where, "notify.to", to, idx, expected=["person"])
+            if to.startswith("person:") or ADDRESS_RE.match(to):
+                errors += check_person_address(where, "notify.to", to)
             elif not re.match(r"^#[a-z0-9][a-z0-9._-]*$", to):
                 errors.append(tr("check.artifact_slack_to", where=where, value=repr(to)))
     return errors
+
+
+# The address of an account: a person of the organization is an account of the platform, named by
+# its address wherever a file names a person (`agents[].people`, an artifact's `owner`, a Slack
+# `notify.to`); people.yaml is no longer a register (TEA-3618).
+ADDRESS_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def check_person_address(where, field, value):
+    """A person named by the address of their account; an id `person:` is refused with what to
+    write instead (TEA-3618)."""
+    value = str(value)
+    if value.startswith("person:"):
+        return [tr("check.person_ref", where=where, field=field, value=value)]
+    if not ADDRESS_RE.match(value):
+        return [tr("check.person_address", where=where, field=field, value=value)]
+    return []
 
 
 def refresh_missing(a):
@@ -3291,7 +3311,7 @@ def resolve(idx, value):
 def enrich(ref):
     """Add computed fields: effective departments, processes of each task, step statuses. The
     people who left the company or are out of the scope of the mapping (`state: left`,
-    `excluded`, §1.16) leave every computation and view: they stay in people.yaml only."""
+    `excluded`, §1.16) leave every computation and view: they stay in the file that names them only."""
     ref["people_out"] = ref.get("people_out", []) + [
         x for x in ref["people"] if x.get("state") in ("left", "excluded")]
     ref["people"] = [x for x in ref["people"] if x.get("state") not in ("left", "excluded")]
@@ -3628,7 +3648,7 @@ def first_name(name):
 
 
 def names_person(people, x, name):
-    """Whether `name` (a holder, a `by`) names the person `x` of people.yaml: their name (first and
+    """Whether `name` (a holder, a `by`) names the person `x` of the referential: their name (first and
     last name), one of their aliases, or their first name alone when no one else has it."""
     n = str(name or "").strip().lower()
     if n in {str(a).lower() for a in [x.get("name")] + all_aliases(x) if a}:
@@ -3638,7 +3658,7 @@ def names_person(people, x, name):
 
 
 def shared_first_names(ref):
-    """The first names that two people of people.yaml share: written alone in `holders` or `by`,
+    """The first names that two people of the referential share: written alone in `holders` or `by`,
     they cannot say which person is meant (README_operations.md §1.16)."""
     seen = {}
     for x in ref["people"]:
@@ -3676,7 +3696,10 @@ def link_people(ref):
             if human_name(h))]
         x["_teams"] = sorted({r["team"] for r in ref["roles"] if r["id"] in x["_roles"]}
                              | {str(c) for c in x.get("teams") or []})
-        x["_agents"] = [a["id"] for a in ref["agents"] if x.get("id") in (a.get("people") or [])]
+        # An agent names its people by the address of their account (TEA-3618).
+        keys = {str(k).lower() for k in (x.get("id"), x.get("email")) if k}
+        x["_agents"] = [a["id"] for a in ref["agents"]
+                        if keys & {str(p).lower() for p in a.get("people") or []}]
         access = [a for a in x.get("os_access") or [] if isinstance(a, dict)]
         states = [a.get("state") for a in access if a.get("mode") != "none" and a.get("state")]
         x["_access"] = min(states, key=lambda k: ACCESS_RANK.get(k, 9)) if states else \

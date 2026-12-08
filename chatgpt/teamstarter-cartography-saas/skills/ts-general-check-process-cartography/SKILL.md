@@ -2,7 +2,7 @@
 name: ts-general-check-process-cartography
 description: "Map the roles, processes and tasks (RPT) of a person or a team, with the automation level of each task, the data it uses and what blocks it; have the person review a preview, then, after their approval, deposit the map (one rpt/v1 file per job held) in their organization's Cartography in Teamstarter through the Teamstarter connector, which also gives the organization's settings and catalogues. Also updates one task and follows the prompts copied from the Cartography page: checks the work done, shows what changes, deposits a map that carries only that task. Use when someone wants to map their work or their team's, know what they could automate or which connectors to activate, update an RPT map or one task of it, or pastes a prompt ending with « dépose-la dans Teamstarter ». Triggers: 'map my roles', 'update my card', 'which tasks could I automate', « fais la carte de mes rôles », « mets ma carte à jour », « cartographie mon équipe »."
 metadata:
-  version: "2.31 (2026-12-04)"
+  version: "2.33 (2026-12-08)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-check-process-cartography; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -776,8 +776,10 @@ Claude Code Routines, the agents they keep (Claude Managed Agents, a worker, an 
 Zapier or Make that calls an AI). For each one, write an `agents` entry: what it does (`name`),
 its `kind` (`scheduled-task`, `routine`, `managed-agent`, `worker`), when it runs (`schedule`),
 its `state` (`live`, `construction`, `paused`), the tasks of the map it does (`tasks`, usually A
-or S), the skills it runs (`skills`) and the data it reads (`data`). Its `people` is the person.
-Ask who it tells and how (`notify`: a Slack message, a mail recap, an alert when it fails), and
+or S), the skills it runs (`skills`) and the data it reads (`data`). Its `people` is the person,
+by the address of their account (`helene@acme.fr`), never a `person:` id: a person is an account
+of the platform. Ask who it tells and how (`notify`: a Slack message or a mail to the address of
+an account or a `#channel`, a mail recap, an alert when it fails), and
 whether its last runs gave the expected result without repair: when they did, write `stage`
 (`level: functional`, with that answer as `evidence`); the referential takes it from there
 (`references/format-rpt-v1.md` §12). Never the prompt of the task, nor what it produced: its
@@ -1178,6 +1180,25 @@ only way for the person to see what will be sent. It starts with the people and 
 with the alerts of the automatic check. Without artifacts, present the `apercu.md` file and paste
 its content in your answer. Do not give the `.rpt.yaml` files to download yet: they are given at
 step 7, after the approval, in the version the preview showed.
+
+**One preview per person, at one address.** The preview is a series: each run, and each
+correction, republishes the same artifact; never create a second one for the same person. Its
+title is fixed, in the person's language: « Aperçu de l'envoi — carte RPT de <first name> »
+(« … de l'équipe <team> » for a team map), never the file name `apercu.md`. To find it, in this
+order:
+
+1. this conversation already has the preview's artifact (a correction, a second map): update it;
+2. your artifact tool can list the person's artifacts and publish at an address (`list`, then
+   publish with `url`): look for the artifact of this title, or of a former title of the same
+   preview (« Aperçu de l'envoi », `apercu-envoi-carto-rpt.md`), and republish at its address,
+   the most recent one when there are several;
+3. the person pasted the address of their preview: republish there;
+4. otherwise create it, and give its address with the summary, saying that the next run will
+   republish there.
+
+The new content replaces the old one: the preview shows only what the next sending carries. Never
+delete an old preview; when you found several, give their addresses and say the person can
+archive all but the one you republished.
 
 ## Step 7 — Have the preview reviewed, then send
 

@@ -2,7 +2,7 @@
 name: ts-general-data-crawl
 description: "Describe where an organization's data is kept and how it is laid out, tool by tool (Google Drive, Notion, HubSpot, Slack, Gmail, Linear, Jira), from the connectors of the person who runs it: the folders, files, sheets, databases, CRM objects and pipelines, channels, labels and projects, nested as in the tool, with their size, the date of their last change and their column names. Never reads or sends a value of the data: no document content, no message, no record, no client name, no amount. Shows a preview of what will be sent, then, after the person's approval, drops the data map (rpt/v1 file with containers) in the organization's intake folder, where it is merged into the data tree of the RPT referential. Use when someone wants to know or map where the company's data is, which tool holds what, or whether it is up to date. Triggers: 'map our data', 'where is our data', 'crawl my Drive structure', « cartographie nos données », « où est notre donnée », « fais la carte des données »."
 metadata:
-  version: "1.7 (2026-12-04)"
+  version: "1.8 (2026-12-07)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-data-crawl; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -271,6 +271,17 @@ When the file will not go to the intake folder or address of the configuration, 
 exist. Create an artifact (Markdown document)
 whose content is **exactly** `apercu.md`, without rewriting or adding anything. Without
 artifacts, paste its content in your answer.
+
+**One preview per person, at one address.** Each run, and each correction, republishes the same
+artifact; never create a second one for the same person. Its title is fixed, in the person's
+language: « Aperçu de l'envoi — carte des données de <first name> », never the file name
+`apercu.md`. To find it, in this order: the preview's artifact of this conversation; with an
+artifact tool that lists the person's artifacts and publishes at an address (`list`, then
+publish with `url`), the artifact of this title or of a former title of the same preview
+(`apercu-carte-des-donnees.md`), the most recent one; the address the person pasted; otherwise
+create it and give its address, saying that the next run will republish there. The new content
+replaces the old one. Never delete an old preview; when you found several, give their addresses
+and say the person can archive all but the one you republished.
 
 ## Step 5 — Have the preview reviewed, then send
 

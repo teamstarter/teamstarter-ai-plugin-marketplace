@@ -466,8 +466,11 @@ Rules:
 
 ## 12. Access to the OS and recurring agents
 
-Two lists, written once, at the top level of the person's first map (`people`, `agents`). The
-merge adds them to the organization's `people.yaml` and `agents.yaml`.
+Two lists, written once, at the top level of the person's first map (`people`, `agents`). A
+person of the organization is an account of the platform: there is no `people.yaml`. The
+`people` entry of the person fills the profile of their account; the merge adds the agents to
+`agents.yaml`. Outside the `people` list, a person is named by the address of their account
+(`helene@acme.fr`), never by a `person:` id.
 
 `people`: one entry for the person who is mapped (their first map only), and one entry per
 colleague the person named at step 4 as doing work the map does not cover (any map). A colleague's
@@ -496,12 +499,12 @@ outside the organization; never `os_access`, `ai_plan` or `maps`, which their ow
 | `platform` | | The tool id where it runs (`saas:claude`, `saas:claude-routines`, `saas:claude-managed-agents`). |
 | `schedule` | | When it runs, in words: "every Monday", "every 2 hours". |
 | `owner` | | The id of the role it works for. |
-| `people` | | The `person:` ids of who set it up or keeps it. |
+| `people` | | The addresses of the accounts of who set it up or keeps it (`helene@acme.fr`). A `person:` id is refused. |
 | `tasks` | | The ids of the tasks of the map it does. |
 | `skills` | | The ids of the skills, routines and scripts it runs (tool ids). |
 | `data` | | The data sources it reads. |
 | `stage` | | The stage it reached: `{level, checked, basis, evidence}`, `level` among `functional` (it does the work: running, tasks of the referential, last three runs without repair), `efficient` (measured cost, versioned configuration, run journal) and `refined` (Slack message, mail recap, failure alert). A stage needs the ones before it; `evidence` says what proves it. Omit when not yet functional. |
 | `config`, `log` | | Where its configuration is versioned and where its runs are journaled: a path in the organization's repository or an https:// link. |
-| `notify` | | Who it tells: a list of `{channel, to, when}`, `channel` `slack` or `email`, `to` a channel or a `person:` id, `when` `run`, `result`, `failure`, `daily`, `weekly` or `monthly`. |
+| `notify` | | Who it tells: a list of `{channel, to, when}`, `channel` `slack` or `email`, `to` a channel (`#name`) or the address of an account, `when` `run`, `result`, `failure`, `daily`, `weekly` or `monthly`. |
 | `basis`, `notes`, `sources` | | As for a role. Never the prompt of the task, nor what it produced. |
 

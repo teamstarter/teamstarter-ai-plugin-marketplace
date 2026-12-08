@@ -2,7 +2,7 @@
 name: ts-general-rpt-observe
 description: "Propose the diff of a task of the organization's Cartography in Teamstarter when a work session with Claude learned something its entry does not say: duration, frequency, tools, data and AI access, method, where the deliverable goes, template, status, a missing task, or a blocker (a new problem that keeps the task from progressing, a known blocker in progress, resolved or dropped). Reads the task through the Teamstarter connector, compares the session with its entry and the observations already pending, shows the diff and, after the person's approval, deposits an observation (rpt-observation/v1) in the Cartography, where it waits pending. Use at the end of a work task done with Claude, after a skill, a scheduled task, an agent or a connector of a task was created or changed (the agent's own entry included), when the organization's instructions ask for it, or when someone says 'update this task's entry', « mets à jour la fiche de cette tâche » or « ce bloqueur est levé »."
 metadata:
-  version: "1.20 (2026-12-04)"
+  version: "1.21 (2026-12-08)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-rpt-observe; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---

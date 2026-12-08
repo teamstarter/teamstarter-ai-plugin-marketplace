@@ -963,10 +963,18 @@ MESSAGES = {
         "fr": "{where} : `generated_with.commit` est le hash du commit dont la version publiée a "
               "été construite, entre guillemets (7 à 40 caractères hexadécimaux), pas {value}"},
     "check.artifact_slack_to": {
-        "en": "{where}: a Slack notification goes to a person (`person:` id, sent as a direct "
-              "message) or to a channel (`#name`), not {value}",
-        "fr": "{where} : une notification Slack va à une personne (id `person:`, envoyée en "
-              "message privé) ou à un canal (`#nom`), pas {value}"},
+        "en": "{where}: a Slack notification goes to a person (the address of their account, "
+              "sent as a direct message) or to a channel (`#name`), not {value}",
+        "fr": "{where} : une notification Slack va à une personne (l'adresse de son compte, "
+              "envoyée en message privé) ou à un canal (`#nom`), pas {value}"},
+    "check.person_ref": {
+        "en": "{where}: {field} names a person by an id ({value}); a person is an account: "
+              "write the address of the account (vincent@teamstarter.co)",
+        "fr": "{where} : {field} nomme une personne par un id ({value}) ; une personne est un "
+              "compte : écrire l'adresse du compte (vincent@teamstarter.co)"},
+    "check.person_address": {
+        "en": "{where}: {field} is not the address of an account ({value})",
+        "fr": "{where} : {field} n'est pas l'adresse d'un compte ({value})"},
     "check.purpose_shape": {
         "en": "{where}: `purpose` is a mapping with `goal` (understand, share, decide), "
               "`audience` and, to decide, `question`",
@@ -1316,10 +1324,10 @@ MESSAGES = {
         "fr": "{where} : `global_context` fait {size} caractères, au plus {max} (instructions "
               "de l'organisation)"},
     "warn.person_gone": {
-        "en": "{where}: {name} is `{state}` in people.yaml: give the work to the person who does "
-              "it now (README_operations.md §1.16)",
-        "fr": "{where} : {name} est `{state}` dans people.yaml : donner le travail à la personne "
-              "qui le fait aujourd'hui (README_operations.md §1.16)"},
+        "en": "{where}: {name} is `{state}` in the referential: give the work to the person who "
+              "does it now (README_operations.md §1.16)",
+        "fr": "{where} : {name} est `{state}` dans le référentiel : donner le travail à la "
+              "personne qui le fait aujourd'hui (README_operations.md §1.16)"},
     "check.reference_shape": {
         "en": "{where}: `reference` = {value}: `{{roles, not_applicable}}`, lists of ids of "
               "reference-roles.yaml (`ref:cto`, `refp:deliver-code`)",
