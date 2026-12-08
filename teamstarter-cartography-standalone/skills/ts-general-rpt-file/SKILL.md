@@ -2,7 +2,7 @@
 name: ts-general-rpt-file
 description: "Store the deliverable of a task of the organization's RPT referential at the end of the task, where its entry says: update the fixed file the task maintains, or put the new file in the right folder (Google Drive, OneDrive, SharePoint, Notion, repository) under the name given by the entry's pattern, and start from the task's template when it cites one. Proposes the location and the name, and moves, renames or creates nothing without the person's approval. When the entry does not say where the deliverable goes, proposes the folder of the organization's data tree that the referential proposes for the task, else asks once, then passes the answer to the skill ts-general-rpt-observe to complete the entry and the data tree. Use when the deliverable of a work task done with Claude is ready, when the organization's global context asks for it, or when someone asks 'where do I store this?', 'file this in the right place', « où je range ça ? » or « range ce fichier au bon endroit »."
 metadata:
-  version: "1.10 (2026-12-04)"
+  version: "1.11 (2026-12-07)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-rpt-file; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -136,6 +136,14 @@ With a tool that can write at that location, and only after the "Yes":
   under the proposed name;
 - **OneDrive, SharePoint** (Microsoft 365 connector): upload or move the file into the folder;
 - **Claude Code**: write the file at the repository path given by the pattern.
+- **A page published with the artifact tool** (a claude.ai artifact: a view, a dashboard, a
+  deck): an artifact is a series, one address and its versions. When the entry gives a fixed
+  file with an artifact link, or when the person's artifacts already hold this deliverable
+  (same title, or a title that differs only by a date or a period), republish at that address
+  (publish with `url`); never create a second artifact for the same deliverable. A deliverable
+  made each period (a monthly follow-up) is one page with a period selector, republished at the
+  same address, not one artifact per period: propose this at step 3 when the pattern carries a
+  date. Without a tool that publishes at an address, give the address to update to the person.
 
 Without a write tool, give the path, the name and the folder's link: the person stores the file
 themselves. In every case:

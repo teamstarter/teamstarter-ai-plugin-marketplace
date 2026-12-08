@@ -265,7 +265,7 @@ of the referential and is not in the register.
       state: live                    # construction, live, paused or retired
       schedule: chaque jour vers 9h
       owner: TECH-R11                # the role it works for
-      people: [person:vincent]       # who set it up (people.yaml)
+      people: [vincent@teamstarter.co] # who set it up (the address of the account)
       tasks: [TECH-T11.12, TECH-T11.15]
       skills: [skill:veille-releases-ia]
       notify:
