@@ -136,7 +136,10 @@ organisation (questions comprises), et `skill-creator` ne sert qu'au format du s
    résultat vous convient, l'étape « Tester l'agent en conditions réelles » est cochée.
 
 Le prompt de création se copie aussi depuis la page du skill dans Teamstarter : collé dans une
-conversation, il fait démarrer la création à l'étape 5.
+conversation, il fait démarrer la création à l'étape 5. La demande copiée depuis une tâche de la
+Cartographie (« Crée le skill de ma tâche … ») démarre une nouvelle création : l'IA ne cherche
+pas un skill de ce nom pour le reprendre, et ce que dit la fiche de la tâche ne vous est pas
+redemandé.
 
 Vos corrections sont appliquées sans compte rendu : l'IA ne vous dit pas qu'elle a mis à jour le
 skill, elle vous montre le résultat. Elle ne vous demande jamais de confirmer votre identité.

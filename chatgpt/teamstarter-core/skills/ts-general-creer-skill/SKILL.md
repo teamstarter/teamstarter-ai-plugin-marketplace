@@ -173,12 +173,21 @@ Lire `references/regles-api.md` avant le premier appel.
 
    Une capacité absente : le dire une seule fois, en une phrase, au moment où elle manque.
 
-2. **Une reprise, une modification, ou le prompt collé ?**
+2. **Une reprise, une modification, une tâche de la Cartographie, ou le prompt collé ?**
    - L'utilisateur ouvre un `SKILL.md` qui porte `metadata.teamstarter-project-id`, nomme un
-     skill existant, ou demande de le modifier : aller à « Reprise » (R). Une **modification**
-     d'un skill existant ne présente pas les étapes et ne dit rien de plus : faire la
-     modification (étapes 5 et 6), chaque version étant déposée comme le dit
-     `ts-general-deposer-skill`.
+     skill qu'il a déjà dans Teamstarter, ou demande de le modifier : aller à « Reprise » (R).
+     Une **modification** d'un skill existant ne présente pas les étapes et ne dit rien de
+     plus : faire la modification (étapes 5 et 6), chaque version étant déposée comme le dit
+     `ts-general-deposer-skill`. « Crée le skill de ma tâche *X* » nomme une tâche, pas un
+     skill : c'est une nouvelle création.
+   - **Une tâche de la Cartographie.** La demande nomme une tâche du référentiel RPT de
+     l'organisation par son code (« la tâche SALES-T1.10 du référentiel RPT », « rôle : … »)
+     et porte souvent sa fiche (« À quoi sert cette tâche », « Ce que je reçois au départ »,
+     « Ce que je dois produire », la fréquence, la durée, les données). C'est une **nouvelle
+     création** : le nom de la tâche vient de la Cartographie, pas d'un skill de Teamstarter.
+     Ne pas aller à « Reprise » ni demander l'id d'un skill de ce nom : faire le point 3, puis
+     le point 4. La fiche compte comme ce que l'utilisateur a dit : ce qu'elle contient ne se
+     redemande pas à l'étape 1 et répond aux questions de structuration de l'étape 2.
    - **La conversation porte le prompt de création** copié depuis la page du skill dans
      Teamstarter, collé ou dans un fichier joint (`…-ai-agent.md`). Il se reconnaît à la ligne
      « Teamstarter project id », la même en français, en anglais et en espagnol ; il commence par
@@ -692,7 +701,13 @@ Un découpage en plusieurs skills (étape 1) : proposer de créer le suivant.
 
 Retrouver le skill : `metadata.teamstarter-project-id` du `SKILL.md` ouvert ; sinon la tâche que
 l'utilisateur nomme, parmi `mine` et `skills` du préambule (`d_organizerIds` contient son id,
-retrouvé sans le lui demander). Lire :
+retrouvé sans le lui demander).
+
+**Aucun skill trouvé pour la tâche nommée** : c'est une nouvelle création. Repartir du point 3
+du préambule, sans demander d'id ni de lien, et sans proposer de construire le skill hors de
+Teamstarter : ce choix n'existe qu'au Fallback, quand le connecteur n'a pas l'écriture.
+
+Le skill trouvé, lire :
 
 ```graphql
 query($where: SequelizeJSON, $q: SequelizeJSON) {
@@ -757,6 +772,9 @@ category, description})`.
   agents IA quand l'organisation en a un. Toute autre écriture (co-porteurs, blocage) suit
   l'accord de l'utilisateur.
 - **Un seul `projectCreate` par skill**, même quand il répond une erreur.
+- **Une tâche sans skill dans Teamstarter se crée** (une tâche de la Cartographie, une tâche
+  introuvable à la reprise) : ne jamais demander son id ni son lien, ni proposer un skill hors
+  de Teamstarter tant que le connecteur a l'écriture.
 - **Pendant une création, rien n'est déposé ni coché avant le « Oui » de la revue** (étape 6).
 - **Aucune réponse de structuration ne se fait valider**, et aucune question n'est posée quand
   la réponse est connue ou se déduit de ce que l'utilisateur a dit. La validation du skill est
