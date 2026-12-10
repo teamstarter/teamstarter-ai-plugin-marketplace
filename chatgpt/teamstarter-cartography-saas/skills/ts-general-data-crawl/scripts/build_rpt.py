@@ -97,6 +97,11 @@ KIND_OF_LIST = {"departments": "department", "task_types": "task_type", "tools":
                 "blockers": "blocker", "os_zones": "os_zone", "insights": "insight",
                 "people": "person", "agents": "agent", "products": "product",
                 "decisions": "decision", "artifacts": "artifact", "containers": "container"}
+# The reviews of skills a card carries (README_operations.md §1.7, story 3.6 of « Espaces de la
+# cartographie dans la plateforme »): the reviewer is the author of the card; each entry names
+# the skill reviewed by its tool id, the level it is reviewed at and the date of the review.
+SKILL_REVIEWS = "skill_reviews"
+SKILL_REVIEW_KEYS = ("skill", "level", "date")
 # The referential's blocker register (README_operations.md §1.14).
 BLOCKERS_FILE = "blockers.yaml"
 # The structure of the company's OS and its insights (README_operations.md §1.15).
@@ -124,7 +129,12 @@ KEYS = {
     "task_type": ["id", "name", "name_en", "department", "description", "aliases"],
     # `rights`: what the AI may do in the tool through its connector, right by right, with the
     # state of each (README_operations.md §1.7); `rights_checked`: when they were last read.
-    "tool": ["id", "name", "type", "where", "status", "description", "rights", "rights_checked",
+    # `level`, `version`, `owner`, `reviewed_by`, `reviewed_on`, `retired_on`: the level of a
+    # skill (personal, domain, core, always_on), its version, the account that owns it and the
+    # one that reviewed it at that level, and when; `admin_role`: the role that administers the
+    # tool (README_operations.md §1.7).
+    "tool": ["id", "name", "type", "where", "status", "description", "level", "version", "owner",
+             "reviewed_by", "reviewed_on", "retired_on", "admin_role", "rights", "rights_checked",
              "shared", "aliases"],
     # `owner`: the role that keeps the source up to date; a source several teams use without
     # an owner is transverse (README_operations.md §1.7, scope of a source).
@@ -139,7 +149,7 @@ KEYS = {
              "reference", "basis", "notes", "aliases", "sources"],
     "process": ["id", "name", "role", "departments", "state", "replaced_by", "trigger", "steps",
                 "gates", "exit", "fixed_path", "blockers", "automation", "tools", "next",
-                "handoffs", "basis", "notes", "aliases", "sources"],
+                "tracking", "handoffs", "basis", "notes", "aliases", "sources"],
     "task": ["id", "name", "role", "departments", "type", "state", "replaced_by", "aliases",
              "job", "trigger",
              "input", "output", "input_files", "output_files", "templates", "tools", "data",
@@ -191,7 +201,8 @@ KEYS = {
     # The output of a process, made to understand, share or help decide (§1.17).
     # Who answers for it, how often and by whom it is regenerated, the version of the skill
     # that made the published version, who is told when it changes (§1.17).
-    "artifact": ["id", "name", "url", "path", "zone", "produced_by", "depends_on", "purpose",
+    "artifact": ["id", "name", "url", "path", "zone", "kind", "form", "form_unit", "about",
+                 "container", "design_system", "produced_by", "depends_on", "purpose",
                  "state", "updated", "owner", "refresh", "generated_with", "notify", "basis",
                  "notes", "sources"],
 }
@@ -250,6 +261,10 @@ SUB_KEYS = {"entries": ["what", "from", "trigger", "volume"],
             # What a task is for (README_operations.md §3.1): « When <when>, I want <name>, so
             # that <so_that>. »
             "job": ["when", "so_that"],
+            # Where the occurrences of a process are followed (`all`) and where the follow-up of
+            # one occurrence is kept (`one`): each the id of a container of the data map
+            # (README_operations.md §1.20, §3), never the title of a document.
+            "tracking": ["all", "one"],
             # A right of the AI in a tool (README_operations.md §1.7): an action on an object,
             # enabled here, offered by the connector but not enabled, or not offered at all.
             "rights": ["action", "what", "state", "via", "basis", "notes"],
@@ -402,6 +417,10 @@ ENUMS = {
     "tool_type": {"skill", "project", "prompt", "conversation", "agent", "managed-agent", "hook",
                   "ci", "bot", "script", "saas", "reference", "routine", "command"},
     "tool_status": {"live", "deprecated", "removed", "external"},
+    # The level of a skill: personal (no review), domain (reviewed by a member of the owner's
+    # team), core and always_on (reviewed by an admin of the mapping; always_on is loaded for
+    # everyone).
+    "skill_level": {"personal", "domain", "core", "always_on"},
     "route_status": {"A", "S", "C", "M", "J", "-"},
     "connector": {"native", "mcp", "api", "export", "none"},
     # What is missing to reach the target (`blocker_type`), where a measure comes from, the
@@ -434,6 +453,13 @@ ENUMS = {
                       "method"},
     "artifact_goal": {"understand", "share", "decide"},
     "artifact_state": {"live", "stale", "retired"},
+    # What sort of artifact it is (README_declarer-agent-ou-artefact.md §4): one iteration of a
+    # piece of work, a view of a process, a deliverable, a reusable piece, a one-off; whether
+    # there is one copy or one per instance, and the instance (`form_unit`) when there is one per
+    # instance.
+    "artifact_kind": {"iteration", "process_view", "deliverable", "reusable", "one_off"},
+    "artifact_form": {"one", "per_instance"},
+    "artifact_form_unit": {"client", "workshop", "quarter"},
     # How often an artifact is regenerated (§1.17): when what it depends on changes, on a
     # period, by hand when someone asks, or never (made once, for one decision).
     "artifact_refresh": {"on-change", "daily", "weekly", "monthly", "quarterly", "manual",
@@ -765,6 +791,7 @@ def load(path, catalogues=True, catalogue_dir=DEFAULT_DIR, policy=True):
     A key written twice in one mapping is an error (load_yaml): the file is still read, with
     the last value as PyYAML gives it, so that its other errors are reported in the same run."""
     ref = {name: [] for name in LISTS}
+    ref[SKILL_REVIEWS] = []
     ref["files"], ref["ai_policy"], ref["ai_investment"], errors = {}, None, None, []
     ref["dir"] = os.path.abspath(path if os.path.isdir(path) else os.path.dirname(path))
     for f in yaml_files(path):
@@ -810,7 +837,8 @@ def read_file(f, data, ref):
     if not isinstance(data, dict) or data.get("format") != FORMAT:
         return [tr("load.format_missing", file=name, format=FORMAT)]
     errors = [tr("load.unknown_top_key", file=name, key=k)
-              for k in data if k not in ("format", "meta", "ai_policy", "ai_investment") + LISTS]
+              for k in data
+              if k not in ("format", "meta", "ai_policy", "ai_investment", SKILL_REVIEWS) + LISTS]
     if data.get("ai_policy") is not None:
         if ref["ai_policy"] is not None:
             errors.append(tr("load.policy_twice", file=name, other=ref["ai_policy"]["_file"]))
@@ -836,6 +864,10 @@ def read_file(f, data, ref):
             item = normalize(item) if isinstance(item, dict) else {"id": repr(item)}
             item["_file"] = name
             ref[list_name].append(item)
+    for review in data.get(SKILL_REVIEWS) or []:
+        review = normalize(review) if isinstance(review, dict) else {"skill": repr(review)}
+        review["_file"] = name
+        ref.setdefault(SKILL_REVIEWS, []).append(review)
     return errors
 
 
@@ -1018,9 +1050,28 @@ def validate(ref):
     for c in ref["containers"]:
         e, w = check_container(c, idx)
         errors, warnings = errors + e, warnings + w
+    for r in ref.get(SKILL_REVIEWS) or []:
+        errors += check_skill_review(r, idx)
     errors += check_container_tree(ref)
     warnings += check_file_links(ref, idx) + check_orphans(ref) + check_gates(ref, idx)
     return errors, warnings
+
+
+def check_skill_review(r, idx):
+    """A review of a skill a card carries (`skill_reviews`, README_operations.md §1.7): the skill
+    by its tool id, a known level, the date as YYYY-MM-DD. Who may review a level is the
+    platform's rule (n° 33): the reviewer is the author of the card, unknown here."""
+    where = f"{r['_file']} {SKILL_REVIEWS} {r.get('skill')}"
+    errors = [tr("check.required_missing", where=where, key=k)
+              for k in ("skill", "level") if k not in r]
+    errors += [tr("check.unknown_field_comma", where=where, key=k)
+               for k in r if not k.startswith("_") and k not in SKILL_REVIEW_KEYS]
+    if r.get("skill") is not None:
+        errors += check_ref(where, "skill", r["skill"], idx, ["tool"])
+    errors += check_enum(where, "level", r.get("level"), "skill_level")
+    if r.get("date") is not None and not DATE_RE.match(str(r["date"])):
+        errors.append(tr("check.blocker_date", where=where, field="date", value=repr(r["date"])))
+    return errors
 
 
 def check_gates(ref, idx):
@@ -1092,7 +1143,29 @@ def check_tool(t):
     prefix = str(t.get("id", "")).split(":")[0]
     if t.get("type") and prefix != t.get("type"):
         errors.append(tr("check.tool_prefix", where=where, type=t.get("type")))
-    return errors + check_rights(t, where) + check_shared(t, where)
+    return errors + check_skill_level(t, where) + check_rights(t, where) + check_shared(t, where)
+
+
+def check_skill_level(t, where):
+    """The level of a skill and its review (README_operations.md §1.7): a known level, a quoted
+    version, the owner
+    and the reviewer named by the address of their account, dates as YYYY-MM-DD, `admin_role` a
+    role id (checked by its form: tools.yaml does not hold the roles)."""
+    errors = check_enum(where, "level", t.get("level"), "skill_level")
+    # An unquoted version is read as a number: 1.10 becomes 1.1, the version is lost.
+    if t.get("version") is not None and not isinstance(t["version"], str):
+        errors.append(tr("check.not_a_text", where=where, key="version",
+                         value=repr(t["version"]), hint=""))
+    for field in ("owner", "reviewed_by"):
+        if t.get(field) is not None:
+            errors += check_person_address(where, field, t[field])
+    for field in ("reviewed_on", "retired_on"):
+        if t.get(field) is not None and not DATE_RE.match(str(t[field])):
+            errors.append(tr("check.blocker_date", where=where, field=field,
+                             value=repr(t[field])))
+    if t.get("admin_role") is not None:
+        errors += check_ref(where, "admin_role", t["admin_role"], None, ["role"])
+    return errors
 
 
 # What a tool of type `skill` names when it is something else (README_operations.md §1.21): a
@@ -1346,8 +1419,21 @@ def check_process(p, idx, dept_ids, tool_ids):
         errors += check_ref(where, "next", nxt, idx, expected=["process"])
     errors += [tr("check.tool_unknown", where=where, tool=x) for x in p.get("tools") or []
                if x not in tool_ids]
+    errors += check_tracking(p, where, idx)
     errors += check_handoffs(p, where, idx) + check_basis("process", p, where)
     return errors, check_process_shape(p, where, idx)
+
+
+def check_tracking(p, where, idx):
+    """`tracking: {all, one}` of a process: the container of the data map where its occurrences
+    are followed and the one where the follow-up of one occurrence is kept (`DC-<n>`)."""
+    tracking = p.get("tracking")
+    if tracking is None:
+        return []
+    if not isinstance(tracking, dict):
+        return [tr("check.tracking_not_mapping", where=where, value=repr(tracking))]
+    return [e for k in SUB_KEYS["tracking"] if tracking.get(k) is not None
+            for e in check_ref(where, f"tracking.{k}", tracking[k], idx, expected=["container"])]
 
 
 def check_volume(v, where):
@@ -1924,12 +2010,48 @@ def check_artifact(a, idx):
         errors += [tr("check.artifact_declared", where=where, key=k)
                    for k in ("owner", "refresh") if not a.get(k)]
     errors += check_artifact_refresh(a, idx, where)
+    errors += check_artifact_form(a, idx, where)
     warnings = [tr("warn.artifact_no_source", where=where)] if not a.get("depends_on") else []
+    unsorted = [k for k in ("kind", "form") if a.get("state") != "retired" and not a.get(k)]
+    if unsorted:
+        warnings.append(tr("warn.artifact_form_missing", where=where,
+                           missing=", ".join(unsorted)))
     missing = refresh_missing(a)
     if missing:
         warnings.append(tr("warn.artifact_refresh_incomplete", where=where,
                            missing=", ".join(missing)))
     return errors, warnings
+
+
+# What an artifact follows (`about`, README_declarer-agent-ou-artefact.md §4): the key of a
+# process, a decision or a task; never a client, a title or another artifact.
+ARTIFACT_ABOUT = ("process", "decision", "task")
+
+
+def check_artifact_form(a, idx, where):
+    """The sort and the form of an artifact (README_declarer-agent-ou-artefact.md §4): `kind`,
+    `form` (`one`, or `per_instance` with its `form_unit`), what it follows (`about`), the
+    container of the data map that holds its copies (`container`, `DC-<n>`) and the design system
+    it is drawn with (`design_system`, an artifact)."""
+    errors = check_enum(where, "kind", a.get("kind"), "artifact_kind")
+    errors += check_enum(where, "form", a.get("form"), "artifact_form")
+    errors += check_enum(where, "form_unit", a.get("form_unit"), "artifact_form_unit")
+    per_instance = a.get("form") == "per_instance"
+    if per_instance != (a.get("form_unit") is not None):
+        errors.append(tr("check.artifact_form_unit", where=where, form=repr(a.get("form")),
+                         form_unit=repr(a.get("form_unit"))))
+    about = a.get("about")
+    if about is not None:
+        if kind_of_id(about) not in ARTIFACT_ABOUT:
+            errors.append(tr("check.artifact_about", where=where, value=repr(about)))
+        else:
+            errors += check_ref(where, "about", about, idx, expected=list(ARTIFACT_ABOUT))
+    if a.get("container") is not None:
+        errors += check_ref(where, "container", a["container"], idx, expected=["container"])
+    if a.get("design_system") is not None:
+        errors += check_ref(where, "design_system", a["design_system"], idx,
+                            expected=["artifact"])
+    return errors
 
 
 # The cycles at which an artifact is regenerated without anyone asking (§1.17), and the days

@@ -283,6 +283,19 @@ LABELS = {
         "live": {"en": "up to date", "fr": "à jour"},
         "stale": {"en": "out of date", "fr": "périmé"},
         "retired": {"en": "retired", "fr": "retiré"}},
+    "artifact_kind": {
+        "iteration": {"en": "iteration", "fr": "itération"},
+        "process_view": {"en": "view of a process", "fr": "vue d'un processus"},
+        "deliverable": {"en": "deliverable", "fr": "livrable"},
+        "reusable": {"en": "reusable", "fr": "réutilisable"},
+        "one_off": {"en": "one-off", "fr": "ponctuel"}},
+    "artifact_form": {
+        "one": {"en": "one only", "fr": "un seul"},
+        "per_instance": {"en": "one per instance", "fr": "un par instance"}},
+    "artifact_form_unit": {
+        "client": {"en": "client", "fr": "client"},
+        "workshop": {"en": "workshop", "fr": "atelier"},
+        "quarter": {"en": "quarter", "fr": "trimestre"}},
     "status": {
         "A": {"en": "automated", "fr": "automatisée"},
         "S": {"en": "skilled", "fr": "skillisée"},
@@ -637,6 +650,11 @@ MESSAGES = {
     "check.stakes_not_mapping": {
         "en": "{where}: `stakes` = {value}, expected {{level, text}}",
         "fr": "{where}: `stakes` = {value}, attendu {{level, text}}"},
+    "check.tracking_not_mapping": {
+        "en": "{where}: `tracking` = {value}, expected {{all, one}}, each the id of a container "
+              "of the data map (DC-1)",
+        "fr": "{where}: `tracking` = {value}, attendu {{all, one}}, chacun l'identifiant d'un "
+              "conteneur de la carte des données (DC-1)"},
     "check.job_not_mapping": {
         "en": "{where}: `job` = {value}, expected {{when, so_that}}",
         "fr": "{where}: `job` = {value}, attendu {{when, so_that}}"},
@@ -934,6 +952,11 @@ MESSAGES = {
               "zones, decisions, data sources)",
         "fr": "{where}: une décision active nomme ce dont elle dépend (`depends_on` : insights, "
               "zones, décisions, sources de données)"},
+    "warn.artifact_form_missing": {
+        "en": "{where}: an artifact in use says what sort it is and how many copies it has "
+              "(README_declarer-agent-ou-artefact.md); missing: {missing}",
+        "fr": "{where}: un artefact en usage dit de quelle sorte il est et combien il a "
+              "d'exemplaires (README_declarer-agent-ou-artefact.md) ; manque : {missing}"},
     "warn.artifact_no_source": {
         "en": "{where}: an artifact names what it depends on (`depends_on`)",
         "fr": "{where}: un artefact nomme ce dont il dépend (`depends_on`)"},
@@ -980,6 +1003,18 @@ MESSAGES = {
               "`audience` and, to decide, `question`",
         "fr": "{where}: `purpose` est un dictionnaire avec `goal` (understand, share, decide), "
               "`audience` et, pour décider, `question`"},
+    "check.artifact_about": {
+        "en": "{where}: `about` = {value}: the key of the process, the decision or the task the "
+              "artifact follows (CSM-P1, dec:offre, CSM-T1.2), never a client, a title or "
+              "another artifact",
+        "fr": "{where}: `about` = {value} : la clé du processus, de la décision ou de la tâche "
+              "que suit l'artefact (CSM-P1, dec:offre, CSM-T1.2), jamais un client, un titre ni "
+              "un autre artefact"},
+    "check.artifact_form_unit": {
+        "en": "{where}: `form` = {form}, `form_unit` = {form_unit}: `form_unit` (client, "
+              "workshop, quarter) goes with `form: per_instance`, and only with it",
+        "fr": "{where}: `form` = {form}, `form_unit` = {form_unit} : `form_unit` (client, "
+              "workshop, quarter) va avec `form: per_instance`, et seulement avec lui"},
     "check.purpose_question": {
         "en": "{where}: an artifact made to decide names the question its reviewer answers "
               "(`purpose.question`)",
