@@ -401,7 +401,9 @@ LABELS = {
 # {key: {language: text}}. Prefixes: load (reading files), check (errors), warn (warnings),
 # config (rpt-config.yaml), obs (observations), apply (applying observations), md (the
 # referentiel.md view), prompt (values filled into PROMPT.md), stats (--stats), okrs (--okrs),
-# cli (command line), fmt and word (small pieces).
+# cli (command line), fmt and word (small pieces). A `load`, `check` or `obs` message is copied in
+# server/services/cartography/format/rptMessages.const.ts, word for word (build_rpt.py, above
+# KEYS: the platform's port).
 
 MESSAGES = {
     # Reading the files.
@@ -685,6 +687,18 @@ MESSAGES = {
               "the catalogue (skill:…, reference:…)",
         "fr": "{where}: `method` = {value}, attendu une URL (https://…) ou l'identifiant d'un "
               "outil du catalogue (skill:…, reference:…)"},
+    "check.method_gaps": {
+        "en": "{where}: `method_gaps` = {value}, expected a list of sentences, one per difference "
+              "between the description of the process (`method`) and what is done",
+        "fr": "{where}: `method_gaps` = {value}, attendu une liste de phrases, une par écart "
+              "entre la description du processus (`method`) et ce qui se fait"},
+    "check.method_gaps_without_method": {
+        "en": "{where}: `method_gaps` without `method`: the differences are measured against the "
+              "document that describes the process; give its link in `method`, or move the "
+              "sentences to `notes`",
+        "fr": "{where}: `method_gaps` sans `method` : les écarts se mesurent au document qui "
+              "décrit le processus ; donner son lien dans `method`, ou passer les phrases dans "
+              "`notes`"},
     "check.files_not_mapping": {
         "en": "{where}: expected {{kind, url, pattern, tool, what, container}}",
         "fr": "{where}: attendu {{kind, url, pattern, tool, what, container}}"},

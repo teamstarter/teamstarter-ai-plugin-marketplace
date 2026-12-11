@@ -2,7 +2,7 @@
 name: ts-general-check-process-cartography
 description: "Map the roles, processes and tasks (RPT) of a person or a team, with the automation level of each task, the data it uses and what blocks it; have the person review a preview, then, after their approval, send the map (one rpt/v1 file per job held) to the intake folder or address of their organization, read from rpt-config.yaml, where the referential's team merges it. Also updates a map already sent, or one task of it. Use when someone wants to map their work or their team's, know what they could automate or which connectors to activate, or update an RPT map or one task of it. Triggers: 'map my roles', 'update my card', 'which tasks could I automate', « fais la carte de mes rôles », « mets à jour la carte de mes rôles », « cartographie mon équipe »."
 metadata:
-  version: "2.33 (2026-12-08)"
+  version: "2.34 (2026-12-11)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-check-process-cartography; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -520,6 +520,17 @@ Notion procedure, a Drive document, a skill), keep its link in `method`: the URL
 the skill. Never a guessed link, nor a document the person cannot open. For describability, a
 written method is one of the three structured elements (with the input and the deliverable).
 
+A process can also have a `method`: the document that describes how it is supposed to run (a
+Miro board of the product process, a wiki page of the onboarding), in the same form. A document
+that describes several processes is cited by each of them. Read it: the steps it describes and
+the sources did not show are tasks to propose (`basis` `inferred` until the person confirms
+them). The map still writes what is done: each difference between the document and what the
+person does goes in `method_gaps`, one sentence each, without the name of a person or of a client
+(« Le board prévoit une revue du design par le CPO ; en pratique, personne ne la fait. »), so that
+the organization can correct the document or the map later. `method_gaps` without `method` is an
+error. The document does not make the method of a task written: a task's describability counts
+its own `method` only.
+
 **Where each fact comes from.** Each element says in `basis` how its facts are known:
 `observed` when you found them in an authorized source (a recurring meeting in the calendar, a
 skill launched in the conversations), `declared` when the person said them (framing, typical
@@ -754,7 +765,7 @@ message: it will be used in `evidence`.
 | Your memory about the person, their instructions, their Claude projects | Their job, their responsibilities, their tools, what they often hand over to you. Each project they use for a task is a tool of type `project`, not `skill` ("What a skill is"); its instructions say the input, the deliverable and the method. |
 | Their skills: those they created or installed, those of the organization they launch (the list of available skills you see; in claude.ai, the skill folders mounted under `/mnt/skills/`) | Only what is in this list is a skill. Each skill they use carries at least one task, often S (the skill produces, they validate); its description gives the input and the deliverable. Past conversations say which ones they really launch, and how often. A personal or business skill installed but never launched is not a task: ask. A generic skill (docx, xlsx, pptx…) is a task only through the activity it serves (a client review in pptx). A skill unrelated to their work stays out of the map. |
 | Past conversations (history search tool, if it exists) | Requests that come back are tasks; those you do alone are A or S. Look for "every week", "every month", "as usual", "reminder", "report", "minutes", "validate", "prepare" (and their equivalents in the person's language: « chaque semaine », « tous les mois », « comme d'habitude », « relance », « rapport », « compte rendu », « valider », « préparer »). |
-| Attached files, project files, Drive | Procedures, templates, checklists, minutes, tracking sheets. |
+| Attached files, project files, Drive | Procedures, templates, checklists, minutes, tracking sheets. A document that describes a process as it should run (a process diagram, a wiki page, a Miro or FigJam board): its link goes in the `method` of the process (section "Written method"). |
 | Calendar | Recurring meetings (often processes or judgments), typical appointments, and their frequency. Not personal appointments. |
 | Mailbox: sent e-mails (Gmail: `in:sent newer_than:3m`; Outlook: sent items) | What the person delivers. Each kind of e-mail that comes back (minutes, proposal, report, reminder, invitation, standard answer) is the deliverable of a task; their number over three months, divided by three, gives `measure.runs` (`basis: observed`). Note the typical subject, the type of recipient (client, prospect, internal, partner) and of attachment (presentation, quote, spreadsheet). A sending done by a tool (sequence, automatic reply) is an A or S task. Never the text, nor the name or address of a recipient. |
 | Mailbox: received e-mails; messaging (Slack, Teams) | What is asked of the person: types of requests (the entries of a role), where they come from by type, their volume; reminders. The signals of a blocker (section "Blockers"): access requests, follow-ups without an answer, refusals, « je n'ai pas accès », « en attente de », "still not". Never the content. |
@@ -823,7 +834,9 @@ In quick mode, skip this step and start from the answers of step 1, typical week
    §7). The A steps count: a process is `manual` only if its M steps outnumber its A steps. A
    sequence that sends each e-mail on its own (A), and whose replies the person reads (M,
    without a blocker), is `assisted`. When the process ends with someone else, write `handoffs`
-   (section "The model").
+   (section "The model"). When a source describes the process as it should run, write its link
+   in `method`, read it, and write what it says differently from what the person does in
+   `method_gaps` (section "Written method").
 5. **Write the tasks**: name "verb + object", input → deliverable, tools (including the skill
    they launch, or the project they open, for this task), data sources (`data`, point 6), who does it today (`by`), status
    A/S/C/M/J, and its relevance (`relevance`: rate the axes you can estimate, keep the others for
@@ -953,8 +966,10 @@ nobody spends time on it) and, for an M, C or S task, what happens when it is do
 (1, 2 or 3, with a sentence), your figures when you have them; the tool asks to correct or
 complete. A figure given by the person is written `basis: declared`. The order of the processes
 also makes a single question: a table of the processes with, for each one, the processes that
-start when it ends, or "end of chain"; the person corrects or completes, and you write `next`
-(`next: []` for an end of chain). The handoffs also make a single question: a table of the processes that end with someone else, with
+start when it ends, or "end of chain", and the document that describes how it should run (its
+link, or "none known"); the person corrects or completes, and you write `next` (`next: []` for
+an end of chain) and `method`. A document given there is read before the next round, with the
+person's consent (step 2), and its differences with the map are asked in that round. The handoffs also make a single question: a table of the processes that end with someone else, with
 who takes over the work, through which tool, and what gets lost or delayed at this handoff; the
 person corrects or completes. The links to the OKRs make a single question: a table of the tasks
 linked to a KR, with the KR and the deliverable that moves it, and of the tasks whose link is

@@ -114,6 +114,8 @@ gap is not an error.
 | `blockers` | | What prevents automating it end to end. |
 | `automation` | | See §7. |
 | `tools` | | What orchestrates the process (tool ids). |
+| `method` | | The document that describes the process as it is supposed to run: the URL of a page, a board or a document the person can open (Miro, Notion, Drive), or the id of the written rule or skill that carries it. A document that describes several processes is cited by each. Only a link found in a source or given by the person, never guessed. |
+| `method_gaps` | | Each difference between this document and what is done, one sentence each, without the name of a person or of a client: `["Le board prévoit une revue du design par le CPO ; en pratique, personne ne la fait."]`. Only with `method`. |
 | `next` | | Ids of the processes that start when this one ends: the order of the chain of production. `next: []` says the process ends the chain (its deliverable leaves the team or is used as is); an active process without `next` gets a warning. A process triggered by a task of another one says so in `trigger.by` instead. |
 | `handoffs` | | When the process ends with someone else: list of `{to, what, via, issues}`. `to`: who takes over the work, the id of a role or a process of the file, otherwise the role or the team in words ("the CSM team", "support"); `what`: what is passed on; `via`: the tool or the data source it goes through (id); `issues`: what gets lost or delayed at this handoff, without the name of a person, of a client, or an amount. |
 | `departments` | | Only if they differ from the role's. |
@@ -380,6 +382,7 @@ are quoted here in English, the same message in every language. An error line st
 | `` a handoff (`handoffs`) has no `to` `` (or `what`) | A handoff without a recipient or without what is passed on. | Write who takes over the work (`to`) and what is passed on (`what`). |
 | `` `handoffs.via` = … is not an id `` | `via` is written as text. | The id of a tool or of a data source (`saas:hubspot`, `data:emails`), or remove `via`. |
 | `` `method` = …, expected a URL (https://…) or the id of a tool of the catalogue `` | The link of the method is a document name or a path. | The full URL the person can open, or the id of the skill or of the written rule; otherwise remove `method`. |
+| `` `method_gaps` without `method` `` | A process lists differences with a document it does not link to. | Write the link of the document in `method`, or move the sentences to `notes`. |
 | `warning N element(s) of the starting map missing from this one…` (with `--since`) | An update lost an element of the starting map, or renumbered it. | Put it back with its id; `state: retired` if it no longer exists. |
 | `warning … end-to-end, but…`, `once-launched, but…` or `manual, but…` | The declared automation does not follow the statuses of the steps: `end-to-end` or `once-launched` while a step is not A; `manual` while the rule gives another value, most often because the A steps are at least as many as the M steps. | Choose `automation` according to the rule of §7. |
 | `` warning codes X in the map `y`… `` | An id carries another code than that of `meta.team`: two hats in the same file. | File the element in the file of its hat, or correct its code (`SKILL.md`, "One map per hat"). |
