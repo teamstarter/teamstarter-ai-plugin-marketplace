@@ -28,7 +28,7 @@
       "name": "teamstarter-cartography-standalone",
       "source": "./teamstarter-cartography-standalone",
       "description": "La cartographie IA en fichiers : rpt-config.yaml, cartes de travail et carte des données déposées dans le dossier de réception de l'organisation (Drive, dépôt, e-mail), fusionnées par l'équipe qui tient le référentiel. Sans connecteur Teamstarter.",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "category": "productivity",
       "keywords": [
         "teamstarter",

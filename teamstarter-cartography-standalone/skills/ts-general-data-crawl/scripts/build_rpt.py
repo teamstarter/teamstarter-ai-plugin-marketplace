@@ -122,6 +122,11 @@ CATALOGUES = (("departments", "departments.yaml"), ("task_types", "task-types.ya
               ("okrs", "okrs.yaml"))
 
 # Key order = canonical order written by --format. First keys are required.
+# The platform reads maps with a TypeScript port of this file, server/services/cartography/format/
+# (TEA-3492): a key, a check or a message changed here changes rptFormat.const.ts, checks/ or
+# rptMessages.const.ts in the same pull request, and cardFormatMutations.py gets a faulty card for
+# a new check. server/tests/cartography/format/cardFormatParity.spec.ts compares both; tests.yml
+# skips it on a pull request that touches teamstarter-os/ only (gotchas.md, TEA-3924).
 KEYS = {
     "department": ["id", "name", "name_en", "description", "examples", "aliases"],
     # A task type (task-types.yaml, README_operations.md §1.11): a job another company would
@@ -147,9 +152,12 @@ KEYS = {
     "role": ["id", "name", "team", "departments", "state", "mission", "holders", "fallback",
              "entries", "routing", "gates", "supervision", "criteria", "level", "verdict", "gaps",
              "reference", "basis", "notes", "aliases", "sources"],
+    # `method`: the document that describes the process as it is supposed to run, and
+    # `method_gaps`: where what is done differs from it (README_operations.md §1.6).
     "process": ["id", "name", "role", "departments", "state", "replaced_by", "trigger", "steps",
-                "gates", "exit", "fixed_path", "blockers", "automation", "tools", "next",
-                "tracking", "handoffs", "basis", "notes", "aliases", "sources"],
+                "gates", "exit", "fixed_path", "blockers", "automation", "tools", "method",
+                "method_gaps", "next", "tracking", "handoffs", "basis", "notes", "aliases",
+                "sources"],
     "task": ["id", "name", "role", "departments", "type", "state", "replaced_by", "aliases",
              "job", "trigger",
              "input", "output", "input_files", "output_files", "templates", "tools", "data",
@@ -1419,7 +1427,8 @@ def check_process(p, idx, dept_ids, tool_ids):
         errors += check_ref(where, "next", nxt, idx, expected=["process"])
     errors += [tr("check.tool_unknown", where=where, tool=x) for x in p.get("tools") or []
                if x not in tool_ids]
-    errors += check_tracking(p, where, idx)
+    errors += check_tracking(p, where, idx) + check_method(p, where, idx) \
+        + check_method_gaps(p, where)
     errors += check_handoffs(p, where, idx) + check_basis("process", p, where)
     return errors, check_process_shape(p, where, idx)
 
@@ -3162,7 +3171,8 @@ def check_basis(kind, item, where):
 
 
 def check_method(t, where, idx):
-    """`method`: where the written method of the task lives, a URL or a tool of the catalogue."""
+    """`method`: where the written method of a task lives, or the document that describes a
+    process as it is supposed to run: a URL or a tool of the catalogue."""
     m = t.get("method")
     if m is None:
         return []
@@ -3171,6 +3181,17 @@ def check_method(t, where, idx):
     if kind_of_id(m) == "tool":
         return check_ref(where, "method", m, idx, expected=["tool"])
     return [tr("check.method", where=where, value=repr(m))]
+
+
+def check_method_gaps(p, where):
+    """`method_gaps` of a process: each difference between its `method` and what is done, one
+    sentence each; without `method`, there is nothing to differ from."""
+    gaps = p.get("method_gaps")
+    if gaps is None:
+        return []
+    if not isinstance(gaps, list) or not all(isinstance(g, str) and g.strip() for g in gaps):
+        return [tr("check.method_gaps", where=where, value=repr(gaps))]
+    return [] if p.get("method") else [tr("check.method_gaps_without_method", where=where)]
 
 
 URL_RE = re.compile(r"https?://\S+$")
