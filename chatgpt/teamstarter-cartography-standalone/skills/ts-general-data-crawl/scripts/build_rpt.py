@@ -126,7 +126,8 @@ CATALOGUES = (("departments", "departments.yaml"), ("task_types", "task-types.ya
 # (TEA-3492): a key, a check or a message changed here changes rptFormat.const.ts, checks/ or
 # rptMessages.const.ts in the same pull request, and cardFormatMutations.py gets a faulty card for
 # a new check. server/tests/cartography/format/cardFormatParity.spec.ts compares both; tests.yml
-# skips it on a pull request that touches teamstarter-os/ only (gotchas.md, TEA-3924).
+# counts this file and rpt_i18n.py as code, so a pull request that changes them runs the server
+# tests (gotchas.md, TEA-3927).
 KEYS = {
     "department": ["id", "name", "name_en", "description", "examples", "aliases"],
     # A task type (task-types.yaml, README_operations.md §1.11): a job another company would

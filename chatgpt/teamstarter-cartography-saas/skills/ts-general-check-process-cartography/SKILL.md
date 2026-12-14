@@ -2,7 +2,7 @@
 name: ts-general-check-process-cartography
 description: "Map the roles, processes and tasks (RPT) of a person or a team, with the automation level of each task, the data it uses and what blocks it; have the person review a preview, then, after their approval, deposit the map (one rpt/v1 file per job held) in their organization's Cartography in Teamstarter through the Teamstarter connector, which also gives the organization's settings and catalogues. Also updates one task and follows the prompts copied from the Cartography page: checks the work done, shows what changes, deposits a map that carries only that task. Use when someone wants to map their work or their team's, know what they could automate or which connectors to activate, update an RPT map or one task of it, or pastes a prompt ending with « dépose-la dans Teamstarter ». Triggers: 'map my roles', 'update my card', 'which tasks could I automate', « fais la carte de mes rôles », « mets ma carte à jour », « cartographie mon équipe »."
 metadata:
-  version: "2.33 (2026-12-08)"
+  version: "2.35 (2026-12-14)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-check-process-cartography; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -77,16 +77,18 @@ and data source it cites; it is a first map: there is no starting map to look fo
    rows):
    - the teams: `group(where: $w) { code name }` with `$w` = `{"type": "team"}`, completed by
      `teamDetails`;
-   - the departments: `department { code name }`, keeping those that have a `code`;
-   - the task types: `cartographyTaskType { key name aliases }`;
+   - the departments: `department { id code name }`, keeping those that have a `code`;
+   - the task types: `cartographyTaskType { key name aliases departmentId }`;
    - the tools: `cartographyTool { key name type status }`;
    - the data sources: `cartographyDataSource { key nameFr nameEn sensitivity aliases }`;
-   - the objectives: `cartographyOkr { id key name level }` and
-     `cartographyOkrKeyResult { okrId key name }`.
+   - the objectives and their key results: `cartographyOkr { key name level keyResults { key
+     name } }` (there is no list of key results of its own).
 3. **Write them as catalogue files** for the scripts, in the folder `catalogues/` of your working
    folder, each a YAML file that starts with `format: rpt/v1`: `departments.yaml`
    (`departments`: `id` = `code`, `name`), `task-types.yaml` (`task_types`: `id` = `key`,
-   `name`, `aliases`), `tools.yaml` (`tools`: `id` = `key`, `name`, `type`, `status`),
+   `name`, `aliases`, `department` = the `code` of the department whose `id` is its
+   `departmentId`, `null` without one: the scripts refuse a type without the field),
+   `tools.yaml` (`tools`: `id` = `key`, `name`, `type`, `status`),
    `data-sources.yaml` (`data_sources`: `id` = `key`, `name` in the organization's language,
    `sensitivity`, `aliases`), `okrs.yaml` (`okrs`: `id` = `key`, `name`, `level`, `key_results`:
    `id` = `key`, `name`). These are the entries the platform checks a deposited map against. An
@@ -231,10 +233,26 @@ maps; with several hats, one starting map and one updated map per hat.
 4. Review the blockers still open. Take those of the starting map (its `blockers` list, or the
    `blocker` texts of its tasks for an older map) and those of the organization's register:
    with `run-query`, `cartographyBlocker(where: $w) { key text type state openedOn tasks { task
-   { key } } }` with `$w` = `{"state": ["open", "in_progress"]}`, keeping those whose tasks
-   include an id of the starting map; without the connector, review the starting map alone. The
-   register is cited as `blockers.yaml` in `sources` below (`blockers.yaml BLK-12`, with the
-   `key` read): it is the name the platform knows it by.
+   { key name } } }` with `$w` = `{"state": ["open", "in_progress"]}`, keeping those whose tasks
+   include a task of the starting map (the register gives the keys of the Cartography, which can
+   differ from the ids of the map: compare the task names when no id matches); without the
+   connector, review the starting map alone. The register is cited as `blockers.yaml` in
+   `sources` below (`blockers.yaml BLK-12`, with the `key` read): it is the name the platform
+   knows it by.
+
+   **Check every key the starting map already cites.** A `blockers.yaml BLK-n` written by an
+   earlier map can come from another register (the repository's `blockers.yaml`, an import),
+   where the same key names another problem; the platform trusts the key and updates that entry,
+   tasks and state included (Vincent's maps, 2026-10-16 to 2026-11-24: the Drive sync was filed
+   under a blocker about skill projects). Read the entries of these keys,
+   `cartographyBlocker(where: {"key": [...]}) { key text state tasks { task { name } } }`: keep a
+   key whose entry states the same problem; otherwise look for the entry that does
+   (`{"text": {"iLike": "%<a few words of the text>%"}}`) and cite its key, or cite none. Without
+   a key, the platform attaches the blocker to the entry that carries the trace of the same local
+   id from an earlier deposit of the same person and team (« carte TECH (Vincent) du …, élément
+   BLK-7 » in its sources): when that entry is another problem and none of the register is this
+   one, give the blocker the next free `BLK-<n>` of the map and say in its `notes` which id it
+   had. Name in the summary the wrong attachments already made: only an admin removes them.
    Ask with the question tool whether each one is still open, in progress, resolved
    (when, and what lifted it) or dropped (when, and why); a table and a single question beyond
    four. Write each in the `blockers` list of the updated map with its new state, keeping its
@@ -631,6 +649,17 @@ Notion procedure, a Drive document, a skill), keep its link in `method`: the URL
 the skill. Never a guessed link, nor a document the person cannot open. For describability, a
 written method is one of the three structured elements (with the input and the deliverable).
 
+A process can also have a `method`: the document that describes how it is supposed to run (a
+Miro board of the product process, a wiki page of the onboarding), in the same form. A document
+that describes several processes is cited by each of them. Read it: the steps it describes and
+the sources did not show are tasks to propose (`basis` `inferred` until the person confirms
+them). The map still writes what is done: each difference between the document and what the
+person does goes in `method_gaps`, one sentence each, without the name of a person or of a client
+(« Le board prévoit une revue du design par le CPO ; en pratique, personne ne la fait. »), so that
+the organization can correct the document or the map later. `method_gaps` without `method` is an
+error. The document does not make the method of a task written: a task's describability counts
+its own `method` only.
+
 **Where each fact comes from.** Each element says in `basis` how its facts are known:
 `observed` when you found them in an authorized source (a recurring meeting in the calendar, a
 skill launched in the conversations), `declared` when the person said them (framing, typical
@@ -855,7 +884,7 @@ message: it will be used in `evidence`.
 | Your memory about the person, their instructions, their Claude projects | Their job, their responsibilities, their tools, what they often hand over to you. Each project they use for a task is a tool of type `project`, not `skill` ("What a skill is"); its instructions say the input, the deliverable and the method. |
 | Their skills: those they created or installed, those of the organization they launch (the list of available skills you see; in claude.ai, the skill folders mounted under `/mnt/skills/`) | Only what is in this list is a skill. Each skill they use carries at least one task, often S (the skill produces, they validate); its description gives the input and the deliverable. Past conversations say which ones they really launch, and how often. A personal or business skill installed but never launched is not a task: ask. A generic skill (docx, xlsx, pptx…) is a task only through the activity it serves (a client review in pptx). A skill unrelated to their work stays out of the map. |
 | Past conversations (history search tool, if it exists) | Requests that come back are tasks; those you do alone are A or S. Look for "every week", "every month", "as usual", "reminder", "report", "minutes", "validate", "prepare" (and their equivalents in the person's language: « chaque semaine », « tous les mois », « comme d'habitude », « relance », « rapport », « compte rendu », « valider », « préparer »). |
-| Attached files, project files, Drive | Procedures, templates, checklists, minutes, tracking sheets. |
+| Attached files, project files, Drive | Procedures, templates, checklists, minutes, tracking sheets. A document that describes a process as it should run (a process diagram, a wiki page, a Miro or FigJam board): its link goes in the `method` of the process (section "Written method"). |
 | Calendar | Recurring meetings (often processes or judgments), typical appointments, and their frequency. Not personal appointments. |
 | Mailbox: sent e-mails (Gmail: `in:sent newer_than:3m`; Outlook: sent items) | What the person delivers. Each kind of e-mail that comes back (minutes, proposal, report, reminder, invitation, standard answer) is the deliverable of a task; their number over three months, divided by three, gives `measure.runs` (`basis: observed`). Note the typical subject, the type of recipient (client, prospect, internal, partner) and of attachment (presentation, quote, spreadsheet). A sending done by a tool (sequence, automatic reply) is an A or S task. Never the text, nor the name or address of a recipient. |
 | Mailbox: received e-mails; messaging (Slack, Teams) | What is asked of the person: types of requests (the entries of a role), where they come from by type, their volume; reminders. The signals of a blocker (section "Blockers"): access requests, follow-ups without an answer, refusals, « je n'ai pas accès », « en attente de », "still not". Never the content. |
@@ -924,7 +953,9 @@ In quick mode, skip this step and start from the answers of step 1, typical week
    §7). The A steps count: a process is `manual` only if its M steps outnumber its A steps. A
    sequence that sends each e-mail on its own (A), and whose replies the person reads (M,
    without a blocker), is `assisted`. When the process ends with someone else, write `handoffs`
-   (section "The model").
+   (section "The model"). When a source describes the process as it should run, write its link
+   in `method`, read it, and write what it says differently from what the person does in
+   `method_gaps` (section "Written method").
 5. **Write the tasks**: name "verb + object", input → deliverable, tools (including the skill
    they launch, or the project they open, for this task), data sources (`data`, point 6), who does it today (`by`), status
    A/S/C/M/J, and its relevance (`relevance`: rate the axes you can estimate, keep the others for
@@ -1054,8 +1085,10 @@ nobody spends time on it) and, for an M, C or S task, what happens when it is do
 (1, 2 or 3, with a sentence), your figures when you have them; the tool asks to correct or
 complete. A figure given by the person is written `basis: declared`. The order of the processes
 also makes a single question: a table of the processes with, for each one, the processes that
-start when it ends, or "end of chain"; the person corrects or completes, and you write `next`
-(`next: []` for an end of chain). The handoffs also make a single question: a table of the processes that end with someone else, with
+start when it ends, or "end of chain", and the document that describes how it should run (its
+link, or "none known"); the person corrects or completes, and you write `next` (`next: []` for
+an end of chain) and `method`. A document given there is read before the next round, with the
+person's consent (step 2), and its differences with the map are asked in that round. The handoffs also make a single question: a table of the processes that end with someone else, with
 who takes over the work, through which tool, and what gets lost or delayed at this handoff; the
 person corrects or completes. The links to the OKRs make a single question: a table of the tasks
 linked to a KR, with the KR and the deliverable that moves it, and of the tasks whose link is
