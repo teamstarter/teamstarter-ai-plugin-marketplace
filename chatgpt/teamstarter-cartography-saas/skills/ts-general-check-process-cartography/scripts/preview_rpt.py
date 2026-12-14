@@ -270,6 +270,8 @@ LABELS = {
     "via": {"en": "through", "fr": "par"},
     "issues": {"en": "what goes wrong", "fr": "ce qui coince"},
     "method": {"en": "written method", "fr": "méthode écrite"},
+    "method_gaps": {"en": "differences with the written method",
+                    "fr": "écarts avec la méthode écrite"},
     "okrs": {"en": "key results", "fr": "résultats clés"},
     "output_files": {"en": "where the deliverable goes", "fr": "où va le livrable"},
     "input_files": {"en": "where the files it reads are", "fr": "où sont les fichiers lus"},

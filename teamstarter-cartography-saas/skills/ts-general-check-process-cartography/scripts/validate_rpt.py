@@ -528,8 +528,10 @@ def blocker_warnings(ref):
         source = b.get("source")
         if (source in SIGNAL_SOURCES or b.get("basis") == "inferred") and not b.get("evidence"):
             out.append(tr("validate.blocker_evidence", id=b.get("id"), source=source or "?"))
+    # `_blocker_derived`: build_rpt.link_blockers() gave the task the text of its blockers of the
+    # list; the task does not write it.
     old = [t["id"] for t in ref["tasks"] if t.get("state") != "retired"
-           and (t.get("blocker") or t.get("blocker_type"))]
+           and (t.get("blocker") or t.get("blocker_type")) and not t.get("_blocker_derived")]
     if old:
         out.append(tr("validate.task_blocker", count=len(old), ids=", ".join(old)))
     return out
