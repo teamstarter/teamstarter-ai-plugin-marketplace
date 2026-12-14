@@ -1,0 +1,28 @@
+{
+  "id": "0c4288c0-4663-5ffb-8ab8-eb84b3516b72",
+  "developer": {
+    "name": "Teamstarter",
+    "websiteUrl": "https://teamstarter.co",
+    "privacyUrl": "https://teamstarter.co",
+    "termsOfUseUrl": "https://teamstarter.co"
+  },
+  "name": {
+    "short": "Teamstarter",
+    "full": "Teamstarter : projets, skills et processus"
+  },
+  "description": {
+    "short": "Créer et suivre ses projets Teamstarter, créer un skill, découper un processus."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#FF00AC",
+  "agentConnectors": [
+    {
+      "id": "teamstarter",
+      "displayName": "Teamstarter",
+      "description": "Vos données Teamstarter (projets, idées, objectifs, skills), avec votre propre compte : en lecture, et en écriture si votre organisation l'a ouverte."
+    }
+  ]
+}

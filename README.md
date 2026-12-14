@@ -14,7 +14,8 @@ s'installent pas ensemble ([Cartographier ses rôles, processus et
 tâches](#cartographier-ses-rôles-processus-et-tâches-rpt)).
 
 Les plugins sont au format des plugins Claude, que ChatGPT sait aussi lire ; ChatGPT importe leur
-copie du dossier [`chatgpt/`](chatgpt/README.md), sans déclaration de serveur MCP. Un plugin
+copie du dossier [`chatgpt/`](chatgpt/README.md), sans déclaration de serveur MCP. Microsoft 365
+Copilot prend un autre paquet, écrit à partir du dossier [`copilot/`](copilot/README.md). Un plugin
 réunit :
 
 - des **skills** : la méthode, écrite en Markdown, que l'outil IA suit étape par étape ;
@@ -370,6 +371,7 @@ fichiers, `teamstarter-cartography-saas` une fois la Cartographie ouverte dans l
 | claude.ai, Cowork (compte individuel) | Personnaliser → Plugins → Ajouter → téléverser `teamstarter-core.zip`, et le zip du plugin de cartographie de votre mode (voir [Empaqueter](#empaqueter)), puis connecter le connecteur depuis l'onglet Connecteurs du plugin. |
 | claude.ai (Team, Enterprise) | Paramètres de l'organisation → Plugins et skills : le propriétaire téléverse le zip, ou synchronise un dépôt GitHub qu'il contrôle (une copie de celui-ci), et choisit qui a le plugin (disponible, installé par défaut, obligatoire). |
 | ChatGPT (Business, Enterprise, Edu) | Un administrateur du workspace ajoute le connecteur comme app du workspace (serveur MCP personnalisé `https://app.teamstarter.co/mcp`, OAuth), puis importe le marketplace depuis GitHub avec le **chemin `chatgpt`** : le plugin y est sans `.mcp.json` et tourne sur le web, dans l'app mobile et dans l'app de bureau. Chaque membre connecte l'app Teamstarter une fois. Importé avec le chemin vide, le plugin déclare le connecteur dans `.mcp.json`, et ChatGPT le marque « Desktop only » : il ne tourne ni sur le web ni dans l'app mobile. Étapes : [chatgpt/README.md](chatgpt/README.md). Les skills seuls se téléversent depuis `dist/skills/<plugin>/`. |
+| Microsoft 365 Copilot (Cowork) | **Pas encore vérifié dans un tenant Microsoft.** `teamstarter-core` seulement. Dans Cowork : Plugins → Add → Upload, téléverser `dist/copilot/teamstarter-core.zip` (voir [Empaqueter](#empaqueter)) ; pour toute l'organisation, un administrateur le téléverse dans le centre d'administration Microsoft 365 (Manage apps → Upload custom app). Chaque membre connecte ensuite le connecteur Teamstarter une fois. Étapes, limites et ce qui reste provisoire : [copilot/README.md](copilot/README.md). |
 
 ### Adresse du connecteur
 
@@ -432,6 +434,9 @@ en installant le plugin : deux skills au même nom et aux mêmes déclencheurs s
 │   └── skills/                         # check-process-cartography, data-crawl, rpt-observe,
 │                                       # rpt-file, os-place (variante saas)
 ├── chatgpt/                            # le marketplace pour ChatGPT : mêmes plugins sans .mcp.json, écrit par --sync
+├── copilot/                            # ce que le paquet Microsoft 365 Copilot a en propre, écrit à la main
+│   ├── README.md
+│   └── teamstarter-core/               # manifest.json (id, éditeur, noms, connecteur), color.png, outline.png
 └── scripts/check_plugins.py            # vérifier, synchroniser les fichiers partagés et chatgpt/, empaqueter
 ```
 
@@ -445,6 +450,12 @@ python3 scripts/check_plugins.py --package
 `dist/chatgpt/<plugin>.zip` (le plugin sans `.mcp.json`, pour un workspace ChatGPT qui téléverse
 un zip) et `dist/skills/<plugin>/<skill>.zip` (chaque skill seul, pour claude.ai ou ChatGPT ;
 rangé par plugin, parce que les deux plugins de cartographie ont des skills de même nom).
+
+Pour un plugin qui a un dossier `copilot/<plugin>/` (aujourd'hui `teamstarter-core`), il écrit aussi
+`dist/copilot/<plugin>.zip` (le paquet d'app Microsoft 365 : `manifest.json`, icônes, skills) et
+`dist/copilot/skills/<plugin>/<skill>.zip` (chaque skill seul, `SKILL.md` à la racine du zip, comme
+Copilot le demande). Voir [copilot/README.md](copilot/README.md).
+
 `dist/` n'est pas versionné.
 
 ### Modifier un skill
@@ -470,6 +481,10 @@ rangé par plugin, parce que les deux plugins de cartographie ont des skills de 
 4. `python3 scripts/check_plugins.py --sync` recopie le plugin et le marketplace dans `chatgpt/`,
    sans `.mcp.json` ; puis `python3 scripts/check_plugins.py` doit répondre `OK`. Ne jamais
    modifier `chatgpt/` à la main.
+5. Dans un plugin qui a un paquet Copilot (`copilot/<plugin>/`), un `SKILL.md` fait 30 000
+   caractères au plus : Copilot refuse au-delà. Le script le vérifie. `ts-general-creer-skill`,
+   plus long, est découpé dans le paquet Copilot seulement, aux titres que nomme `COPILOT_SPLITS`
+   dans le script : renommer l'un de ces titres demande de le renommer aussi là.
 
 ### Mettre à jour les skills de cartographie, deslop et de processus
 
