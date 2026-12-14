@@ -17,8 +17,8 @@ paquet a de propre à Copilot ; `python3 scripts/check_plugins.py --package` éc
   adresses. Le manifeste les exige : les remplacer avant de diffuser le paquet. Le script le
   rappelle à chaque `--package` tant que ce n'est pas fait.
 - Les deux plugins de cartographie n'ont pas de paquet Copilot : leur skill
-  `ts-general-check-process-cartography` fait plus de 90 000 caractères, et Copilot refuse un
-  `SKILL.md` de plus de 30 000.
+  `ts-general-check-process-cartography` fait plus de 90 000 caractères, et Copilot a refusé, à
+  l'import d'un skill seul, un `SKILL.md` de plus de 30 000.
 
 ## Ce que le script écrit
 
@@ -51,8 +51,10 @@ et `marketplace.json`, comme pour les autres outils.
 
 ## Ce qui diffère du plugin pour Claude
 
-- **30 000 caractères par `SKILL.md`.** Au-delà, Copilot répond « Skill instructions must not
-  exceed 30000 characters » ; sa documentation ne donne pas ce chiffre. `ts-general-creer-skill`
+- **30 000 caractères par `SKILL.md`.** À l'import d'un skill seul, Copilot refuse au-delà
+  (« Skill instructions must not exceed 30000 characters ») ; sa documentation ne donne pas ce
+  chiffre, et rien ne dit encore s'il vaut pour un paquet de plugin. Le script l'applique aux
+  deux, par précaution. `ts-general-creer-skill`
   en fait plus de 50 000 : dans le paquet Copilot seulement, le détail de ses étapes 1 à 8 part
   mot pour mot dans `references/etapes-1-a-4.md` et `references/etapes-5-a-8.md`, et `SKILL.md`
   demande de lire celui d'une étape avant de l'exécuter. La source, que Claude et ChatGPT lisent,
