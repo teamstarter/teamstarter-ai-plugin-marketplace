@@ -44,12 +44,14 @@ réécrit pas celle des autres :
   en-tête, description, fichiers annexes, archive `.skill`), et sa boucle de tests : cas de
   test, exécutions par des sous-agents avec et sans le skill, notation, page de revue,
   itération. **Seul son entretien ne sert pas** : les étapes 1 et 2 et les questions du prompt
-  en tiennent lieu. Un agent qui n'a pas écrit le skill le lit sans le contexte de la
+  en tiennent lieu. Quelques passages changent seulement de moment (étape 5, « `skill-creator` »).
+  Un agent qui n'a pas écrit le skill le lit sans le contexte de la
   conversation : il trouve les passages ambigus ou contradictoires que l'auteur ne voit pas.
 
 Le prompt est aussi copié depuis la page du skill et collé dans un autre outil IA, ou dans Claude
 sans ce plugin : il se suffit à lui-même. Ce skill y ajoute ce qui touche à Teamstarter, et n'en
-retire qu'une règle : le nom du skill ne se fait pas confirmer (étape 5).
+change que deux choses : le nom du skill ne se fait pas confirmer (étape 5), et `skill-creator`
+se suit en entier, pas seulement pour le format (règle 5).
 
 ## Règles de la conversation (obligatoires)
 
@@ -80,8 +82,9 @@ retire qu'une règle : le nom du skill ne se fait pas confirmer (étape 5).
    skill (étapes 5 et 6), **ses questions comprises** : décisions structurantes, expertise
    métier, validations humaines, cas limites, interconnexions, revue qualitative. Il passe avant
    `skill-creator` et avant les habitudes de Claude. Seule exception : le nom du skill ne se
-   fait pas confirmer (étape 5). **Suivre aussi tout `skill-creator`, sauf son entretien** : sa
-   boucle de tests s'ajoute aux tests du prompt, elle ne les remplace pas. Quand le prompt dit
+   fait pas confirmer (étape 5). **Suivre aussi tout `skill-creator`, sauf son entretien**, avec
+   les changements de moment que dit l'étape 5 : sa boucle de tests s'ajoute aux tests du
+   prompt, elle ne les remplace pas. Quand le prompt dit
    que la documentation de `skill-creator` sert au format du livrable, ou que ses informations
    remplacent l'entretien qu'elle prévoit, cela vaut pour l'entretien seulement : la boucle de
    tests s'applique, et le format redonné par le prompt ou par ce skill ne dispense pas de lire
@@ -209,7 +212,9 @@ Lire `references/regles-api.md` avant le premier appel.
      `project(where: {"id": <id>}) { id status skillFileId skillName }`, ne pas
      présenter les étapes, ne pas rappeler `get-skill-creation-instructions` (le prompt est là),
      et aller à l'étape 5 avec ce prompt. `skillName` renseigné : le skill a déjà une version,
-     et il garde ce nom.
+     il garde ce nom, et c'est une modification (étape 5, « Nouvelle itération » : la version
+     enregistrée sert de témoin). Un statut autre que `CASHEDOUT` ou `DELIVERED` : aller à
+     « Reprise ».
 
 3. **Une idée ou un skill existe-t-il déjà ?** Dès que la tâche est connue (dans la demande,
    sinon pendant l'étape 1, avant de créer quoi que ce soit) :
@@ -491,7 +496,8 @@ Ne pas résumer le prompt à l'utilisateur : il se suit, à l'étape 5.
    comprises (règle 5).
 2. Le contexte de l'organisation et les informations sur la tâche, avec la règle de priorité
    des sources du prompt.
-3. Sa checklist finale, point par point, avant la revue (étape 6).
+3. Sa checklist finale, point par point, avec son auto-review, avant les cas de test
+   (« Tester », point 1).
 
 **`skill-creator`.** Lire son `SKILL.md` **en entier avant de construire**, même si le prompt
 et ce skill redonnent le format : il dit comment écrire le skill (format, description, style)
@@ -499,11 +505,14 @@ et comment le tester. **Le suivre en entier**, sauf :
 
 - **son entretien** (« Capture Intent », « Interview and Research ») : les étapes 1 et 2 et les
   questions du prompt en tiennent lieu ;
-- les questions qu'il fait poser sur le nom, la structure ou le plan (« Ce qui ne se demande
-  pas », plus bas) ;
-- l'endroit de sa revue et de sa livraison : sa page de revue se montre à l'étape 6, avec le
-  schéma ; l'archive et son envoi se font à l'étape 7 ; l'optimisation de la description se
-  propose à l'étape 8.
+- les questions qui confirment ce qu'il a compris ou demandent s'il faut des tests (« Ce qui
+  ne se demande pas », plus bas) ;
+- le moment de sa revue et de sa livraison : sa page de revue se montre à l'étape 6, avec le
+  schéma, et la question de l'étape 6 remplace son message « reviens me dire quand tu as
+  fini » (ne pas finir le tour pour l'attendre) ; l'archive et son envoi se font à l'étape 7 ;
+  l'optimisation de la description se propose à l'étape 8 ;
+- la boucle s'arrête au « Oui » de l'étape 6 : ni jeu de cas élargi, ni comparaison à
+  l'aveugle, sauf si l'utilisateur les demande.
 
 Sans `skill-creator` (outil IA qui ne l'a pas) : construire au format décrit plus bas et tester
 comme le prompt le demande, sans s'arrêter et sans le dire.
@@ -519,8 +528,8 @@ comme le prompt le demande, et la construction continue.
 
 **Ce qui ne se demande pas** : les décisions de détail, que le prompt fait trancher sans
 validation (découpage en fichiers, formulation, ordre des sections), et le nom du skill.
-`skill-creator` propose de valider un nom, une structure ou un plan : ne pas transmettre ces
-questions.
+`skill-creator` fait confirmer ce qu'il a compris avant d'écrire et demande s'il faut des tests
+(« Capture Intent ») : ces questions font partie de son entretien, ne pas les poser.
 
 **Le nom**, sans le faire confirmer, même si le prompt le demande : la convention que donne
 l'environnement technique de l'organisation (section « Environnement technique » du prompt),
@@ -535,6 +544,10 @@ proposer comme à l'étape 1.
 
 En plus du prompt :
 
+- **Où** : le dossier du skill dans un dossier qui reste après la conversation (celui que
+  l'utilisateur a ouvert dans Cowork ou Claude Code, sinon le dossier de travail de l'outil
+  IA). Ses cas de test (`evals/`) sont dedans ; le dossier de travail des tests
+  (`<nom-du-skill>-workspace/`) et le schéma sont à côté. Les versions suivantes en ont besoin.
 - **En-tête du `SKILL.md`** : `name` (minuscules, chiffres, tirets, 64 caractères au plus, égal
   au nom du dossier), `description` (1024 caractères au plus, avec les phrases qui le
   déclenchent), et l'id dans `metadata`, en chaîne :
@@ -571,8 +584,10 @@ disponible, ne rien faire.
 
 **Tester**, avant la revue, dans cet ordre :
 
-1. **Les tests du prompt** : le récap des décisions structurantes (une phrase par décision),
-   puis son auto-review. Un défaut trouvé : corriger, sans le dire.
+1. **Les tests du prompt** : son auto-review et sa checklist finale ; un défaut trouvé se
+   corrige avant les cas de test, sans le dire. Puis le récap des décisions structurantes (une
+   phrase par décision), par l'outil de message, juste avant la question des cas de test, sans
+   le faire valider (si le prompt demande de le faire valider : dans cette même question).
 2. **La boucle de tests de `skill-creator`** (« Test Cases », « Running and evaluating test
    cases »), suivie comme il le dit, avec ce qui suit. L'auteur du skill le lit avec tout le
    contexte de la conversation et n'en voit pas les trous : des agents qui ne l'ont pas écrit
@@ -581,12 +596,15 @@ disponible, ne rien faire.
 **Les cas de test.** Deux ou trois demandes réalistes, telles que l'utilisateur les taperait,
 tirées des exemples de l'étape 1 et des cas limites et validations humaines du prompt, écrites
 au format de `skill-creator` (dossier `evals/` du skill). Les données restent fictives,
-réalistes et anonymisées, sauf un vrai cas que l'utilisateur donne. Les faire valider en une
-question, qui les porte (règles 7 et 8) : « Je teste <nom> sur ces <n> cas, avec et sans lui :
-1. … · 2. … · 3. … » → « Oui, lance les tests » / « Ajouter un vrai cas, je te le donne » /
-« Changer un cas ». C'est la question de `skill-creator` sur ses cas de test, et l'exemple réel
-que le prompt veut quand l'utilisateur en a un. Un vrai cas s'ajoute aux autres ; ses données
-restent dans `evals/`, qui ne se dépose pas (étape 7).
+réalistes et anonymisées, sauf un vrai cas que l'utilisateur donne. Ce que le skill lirait dans
+un outil (CRM, Drive, boîte mail) se met dans les fichiers d'entrée du cas (`files/`) : des
+données fictives, ou, pour un vrai cas, l'extrait que Claude a lu. Les faire valider en une
+question, qui les porte (règles 7 et 8) : « Je teste <nom> sur ces <n> cas, avec et sans lui
+(quelques minutes) : 1. … · 2. … · 3. … » → « Oui, ces cas me vont » / « Ajouter un vrai cas,
+je te le donne » / « Changer un cas ». C'est la question de `skill-creator` sur ses cas de test,
+et l'exemple réel que le prompt veut quand l'utilisateur en a un ; elle valide les cas, pas le
+lancement des tests. Un vrai cas s'ajoute aux autres ; ses données restent dans `evals/`, qui
+ne se dépose pas (étape 7).
 
 **Les exécutions.** Lancées sans demander (règle 6) : pour chaque cas, un sous-agent avec le
 skill et un sans, tous dans le même tour, comme le dit `skill-creator`. À sa consigne
@@ -597,8 +615,11 @@ rien écrire ailleurs :
 - Personne ne répond pendant ce test. À chaque question ou validation que la tâche ferait
   poser, écris la question dans questions.md, dans le dossier des sorties, retiens la réponse
   la plus raisonnable et continue.
-- N'utilise ni la mémoire de l'utilisateur, ni ses notes, ni ses conversations passées :
-  seulement cette tâche, les fichiers donnés et, s'il t'est donné, le skill.
+- N'utilise ni la mémoire de l'utilisateur, ni ses notes, ni ses conversations passées, ni un
+  skill installé : seulement cette tâche, les fichiers donnés et, s'il t'est donné, le skill
+  du chemin indiqué.
+- Ce que la tâche lirait dans un outil est dans les fichiers donnés : n'appelle aucun
+  connecteur.
 - N'écris rien hors du dossier des sorties. Ce que la tâche écrirait dans un outil (mail, CRM,
   document partagé, Teamstarter), écris-le dans les sorties. Ne déclare pas l'exécution et
   n'enregistre pas le skill, même si le skill le demande.
@@ -614,28 +635,37 @@ rien écrire ailleurs :
   et l'écart entre « avec » et « sans » est alors sous-estimé.
 - **Les tests durent plusieurs minutes** (de 2 à 12 minutes par exécution, de 100 000 à 230 000
   tokens chacune). Pendant qu'ils tournent, dire en deux phrases au plus, sans jargon et par
-  l'outil de message (règle 8), ce qui est vérifié et ce que la page des tests montrera, comme
-  `skill-creator` le demande.
+  l'outil de message (règle 8), ce qui est vérifié et ce que la page des tests montrera, sans
+  détailler les vérifications : elles se lisent sur la page.
 - **Sans sous-agents** (outil IA qui n'en a pas) : suivre la section de `skill-creator` pour
-  claude.ai (chaque cas exécuté par Claude, l'un après l'autre, sans témoin ni benchmark).
+  claude.ai. Claude exécute chaque cas lui-même, l'un après l'autre, sous la même consigne
+  (personne ne répond, aucun connecteur, rien d'écrit hors des sorties, rien de déclaré ni de
+  déposé), sans témoin, sans benchmark ni page ; la question de l'étape 6 donne les résultats
+  avec le skill seulement.
 - **L'utilisateur dit qu'il ne veut pas de tests** : ne pas les lancer, comme `skill-creator` le
   permet.
 
 **Notation, benchmark, page.** Noter chaque exécution, agréger, faire la passe d'analyse et
 produire la page de revue comme le dit `skill-creator` ; la page en fichier HTML autonome
-(son option `--static`) quand l'outil IA n'a pas de navigateur (claude.ai, Cowork). Puis aller
-à l'étape 6 **sans corriger le skill** : `skill-creator` veut que l'utilisateur voie les
-résultats avant toute correction. Les vérifications échouées, les `notes.md` et les questions
-que le skill aurait dû trancher se corrigent après la revue, avec les remarques de
+(son option `--static`) quand l'outil IA n'a pas de navigateur (Cowork). Le correcteur écrit sa
+notation à côté des sorties de chaque exécution, comme `skill-creator` le prévoit. Puis aller à
+l'étape 6 **sans corriger le skill** : `skill-creator` veut que l'utilisateur voie les
+résultats avant toute correction.
+
+**Les points relevés par les tests** se comptent sur les exécutions avec le skill seulement :
+une vérification échouée, un passage noté dans `notes.md`, une question de `questions.md` que
+le skill ne prévoit pas de poser. Ils se corrigent après la revue, avec les remarques de
 l'utilisateur.
 
-**Nouvelle itération.** Après un changement à la revue (étape 6) ou des points relevés par les
-tests : corriger le skill, puis relancer tous les cas, témoin compris, dans l'itération
-suivante (`iteration-<N+1>/`), comme le dit `skill-creator`. Un changement qui ne touche que le
-nom, un libellé ou la description ne relance pas les tests. Une **modification d'un skill déjà
-enregistré** suit la même boucle, avec la version enregistrée comme témoin (le « old_skill » de
-`skill-creator`) et les cas de `evals/` quand le dossier les a encore ; sinon, de nouveaux cas,
-validés comme plus haut.
+**Nouvelle itération.** Après la réponse à la question de l'étape 6 (un changement, ou
+« Corrige-les ») : corriger le skill, puis relancer tous les cas, témoin compris, dans
+l'itération suivante (`iteration-<N+1>/`), comme le dit `skill-creator`. Un changement qui ne
+touche que le nom ou la description du skill ne relance pas les tests : la page de la dernière
+itération se renvoie telle quelle, et un nouveau nom renomme le dossier du skill, son schéma et
+son dossier de travail. Une **modification d'un skill déjà enregistré** suit la même boucle :
+avant de modifier, copier le dossier du skill dans `<nom-du-skill>-workspace/skill-snapshot/`,
+qui sert de témoin (le « old_skill » de `skill-creator`) ; les cas sont ceux de `evals/` quand
+le dossier les a encore, sinon de nouveaux cas, validés comme plus haut.
 
 **Pendant une création, rien ne s'enregistre encore** : ni dépôt dans Teamstarter, ni étape
 cochée, avant le « Oui » de l'étape 6. `ts-general-deposer-skill` attend aussi ce « Oui ». Une
@@ -668,10 +698,11 @@ qu'il produit, pour que l'utilisateur puisse le reprendre :
 
    Des libellés de 5 mots au plus, des détails d'une ligne, 8 étapes au plus (regrouper
    au-delà). Pas de donnée réelle : un client, un montant, une personne restent génériques.
-2. `python3 scripts/schema_svg.py <nom-du-skill>-schema.json --out <nom-du-skill>-schema.svg`.
-   Sans Python : écrire le SVG à la main sur le même modèle (fond blanc, trois colonnes
-   « Entrées », « Étapes » numérotées et « Sorties », une flèche de chaque entrée vers son étape
-   et de chaque étape vers ses sorties).
+2. `python3 <dossier de ce skill>/scripts/schema_svg.py <nom-du-skill>-schema.json --out <nom-du-skill>-schema.svg` :
+   le script de `ts-general-creer-skill`, pas du skill construit. Sans Python : écrire le SVG
+   à la main sur le même modèle (fond blanc, trois colonnes « Entrées », « Étapes » numérotées
+   et « Sorties », une flèche de chaque entrée vers son étape et de chaque étape vers ses
+   sorties).
 3. **Envoyer le schéma en carte**, avant l'outil de question (règle 8). Dans cet ordre :
    - l'outil qui envoie un fichier à l'utilisateur, avec le fichier
      `<nom-du-skill>-schema.svg`, en mode « render » quand l'outil a ce mode ; ou le SVG publié
@@ -692,17 +723,20 @@ qu'il produit, pour que l'utilisateur puisse le reprendre :
 **La page des tests.** Juste après la carte du schéma, avant la question : la page de revue que
 `skill-creator` a produite à l'étape 5, en carte elle aussi (le fichier HTML envoyé par l'outil
 d'envoi de fichier, ou publié en artefact), ou ouverte dans le navigateur quand l'outil IA en a
-un. Pour chaque cas, elle montre la demande, ce que le skill a produit et ce que l'agent sans le
-skill a produit (`questions.md` et `notes.md` compris), les vérifications et les chiffres. C'est
+un. Quand un des cas est un vrai cas, la page s'envoie en fichier, jamais en artefact : elle
+porte ses données. Pour chaque cas, elle montre la demande, ce que le skill a produit et ce
+que l'agent sans le skill a produit (`questions.md` et `notes.md` compris), les vérifications
+et les chiffres. C'est
 l'essai que le prompt demande avant la livraison : un skill qui écrit dans un outil tiers y
 montre ce qu'il aurait écrit, et rien n'a été écrit. Sans sous-agents : les sorties de chaque
 cas, en extraits, par l'outil de message ou en carte (règle 8), comme le dit la section de
 `skill-creator` pour claude.ai.
 
 Avec les deux cartes, une phrase, par l'outil de message quand l'outil IA en a un (règle 8) :
-le nom du skill, ce qu'il fait, et que les remarques se laissent sur la page (son bouton
-« Submit All Reviews » enregistre `feedback.json`) ou dans la réponse à la question. Pas de
-tableau en plus : le schéma porte les entrées, les étapes et les sorties, la page les résultats.
+le nom du skill, ce qu'il fait, et que les remarques se disent dans la réponse à la question,
+ou se laissent sur la page : son bouton « Submit All Reviews » télécharge un fichier
+`feedback.json`, à joindre à la réponse. Pas de tableau en plus : le schéma porte les entrées,
+les étapes et les sorties, la page les résultats.
 
 **L'essai, quand il n'y a pas eu de tests** (outil IA sans `skill-creator`, ou utilisateur qui
 n'en a pas voulu). L'outil de question : « J'essaie <nom> sur quel exemple ? » → « Un vrai cas,
@@ -723,14 +757,18 @@ a un, sinon des données fictives réalistes et anonymisées.
 comprenne seule, cartes ouvertes ou non (règle 8) : « <nom> te convient ? Il prend <entrées>,
 fait <n> étapes (<verbe de chaque étape>) et produit <sorties>. Sur <k> cas : <x>/<y>
 vérifications réussies avec lui, <z>/<y> sans. » → « Oui, il me convient » / « Changer les
-entrées ou les sorties » / « Changer les étapes » / « Changer le résultat ». Quand les tests ont
-relevé des points (vérification échouée, passage noté ambigu ou contradictoire, question que le
-skill aurait dû trancher), la question le dit (« Les tests ont relevé <p> points à corriger. »)
-et son premier choix devient « Corrige-les, puis montre-moi ». Sans tests, la question
-s'arrête aux sorties.
+entrées ou les sorties » / « Changer les étapes » / « Changer le résultat ». Sans tests, la
+question s'arrête aux sorties.
 
-Après la réponse, lire aussi `feedback.json` quand l'utilisateur a laissé ses remarques sur la
-page (`skill-creator` dit où le trouver). Un changement, ou des points à corriger : le faire
+Quand les tests ont relevé des points (étape 5, « Les points relevés par les tests »), la
+question le dit (« Les tests ont relevé <p> points à corriger. ») et ses choix deviennent :
+« Corrige-les, puis montre-moi » / « Oui, tel quel » / « Changer les étapes » / « Changer les
+entrées ou les sorties ». « Oui, tel quel » valide la version testée, sans les corrections :
+c'est elle qui se dépose.
+
+Après la réponse : quand l'utilisateur dit avoir laissé ses remarques sur la page, lire le
+`feedback.json` qu'il a joint, ou le lui demander s'il ne l'a pas joint ; sinon ne pas le
+chercher. Un changement, ou des points à corriger : le faire
 (étape 5, « Nouvelle itération »), refaire le schéma sous les mêmes noms de fichier, puis
 envoyer **une nouvelle carte** du schéma mis à jour (point 3) et la nouvelle page des tests,
 qui montre aussi l'itération précédente, avant la nouvelle question, sans dire ce qui a changé.
@@ -779,18 +817,23 @@ Sinon, empaqueter le dossier en `<nom-du-skill>.skill` (une archive zip qui cont
 IA ») : quand l'environnement technique de l'organisation en nomme un, y écrire la ligne du
 skill, sans le demander ; sinon ne rien faire et ne rien dire.
 
-**Installer.** Donner le fichier `<nom-du-skill>.skill`, sans `evals/`, par l'outil d'envoi de
-fichier (claude.ai et Cowork : Personnaliser → Skills ; Claude Code : décompresser dans
-`~/.claude/skills/`) et, comme le « Format de
-restitution » du prompt, les réglages qui restent à faire à la main (connecteur à brancher,
-accès à ouvrir). Rien d'autre à dire : le dépôt réussi s'annonce comme le dit
-`ts-general-deposer-skill`.
+**Installer**, comme le dit `skill-creator` (« Save tools and proposal cards », « Package and
+Present ») : quand l'outil IA a un outil d'enregistrement de skill ou une carte de proposition
+et que le skill n'a que son `SKILL.md`, passer par eux ; sinon, donner le fichier
+`<nom-du-skill>.skill` par l'outil d'envoi de fichier (claude.ai et Cowork : Personnaliser →
+Skills ; Claude Code : décompresser dans `~/.claude/skills/`). Jamais les deux. Le `.skill` se
+fait avec le script d'empaquetage de `skill-creator`, qui vérifie l'en-tête et laisse `evals/`
+de côté, même quand le dépôt est passé par `files` ; sans lui, avec celui de
+`ts-general-deposer-skill`. Puis, comme le « Format de restitution » du prompt, les réglages
+qui restent à faire à la main (connecteur à brancher, accès à ouvrir). Rien d'autre à dire :
+le dépôt réussi s'annonce comme le dit `ts-general-deposer-skill`.
 
 ## Étape 8 — Première exécution en conditions réelles
 
 L'outil de question, toujours : « On le lance une première fois sur un cas réel ? » → « Oui,
-maintenant » / « Plus tard ». Quand un cas de test (étape 5) ou l'essai de l'étape 6 était un
-vrai cas, une réponse de plus, en premier : « Le test sur <le cas> suffit ».
+maintenant » / « Plus tard ». Quand l'essai de l'étape 6 était un vrai cas, ou qu'un cas de
+test (étape 5) était un vrai cas et que le skill n'écrit dans aucun outil (un test n'y écrit
+rien), une réponse de plus, en premier : « Le test sur <le cas> suffit ».
 
 - **Le test suffit** : cocher « Tester l'agent en conditions réelles » (action `test-agent`),
   sans le dire.
@@ -814,8 +857,12 @@ Teamstarter : le faire valider par son ambassadeur, le partager à ses collègue
 optimisation peut tourner (elle demande la commande `claude`, qu'ont Claude Code et Cowork, pas
 claude.ai), la proposer par l'outil de question : « J'ajuste la description de <nom> pour qu'il
 se déclenche au bon moment ? » → « Oui » / « Pas maintenant ». Elle se fait comme
-`skill-creator` le dit ; la nouvelle description est une nouvelle version, déposée par
-`ts-general-deposer-skill`. Ailleurs, ne rien proposer.
+`skill-creator` le dit ; sa page de revue des demandes de test s'envoie en carte, comme la page
+des tests, et l'utilisateur joint le fichier qu'elle exporte ou dit ses changements dans sa
+réponse. À la fin, une question porte l'ancienne et la nouvelle description, et ses scores :
+« Garder la nouvelle » / « Garder l'ancienne ». La description retenue, si elle change, se
+dépose par `ts-general-deposer-skill`, sans schéma ni page des tests. Ailleurs, ne rien
+proposer.
 
 Un découpage en plusieurs skills (étape 1) : proposer de créer le suivant.
 
@@ -898,10 +945,11 @@ category, description})`.
   introuvable à la reprise) : ne jamais demander son id ni son lien, ni proposer un skill hors
   de Teamstarter tant que le connecteur a l'écriture.
 - **Pendant une création, rien n'est déposé ni coché avant le « Oui » de la revue** (étape 6).
-- **`skill-creator` se lit et se suit en entier, sauf son entretien**, même quand le prompt ou
-  ce skill redonnent le format. Sa boucle de tests se lance sans demander, sous-agents compris
-  (règle 6). Ses sous-agents n'écrivent que dans leur dossier de sorties : ni outil tiers, ni
-  déclaration d'exécution, ni dépôt.
+- **`skill-creator` se lit et se suit en entier, sauf son entretien**, avec les changements de
+  moment de l'étape 5, même quand le prompt ou ce skill redonnent le format. Sa boucle de tests
+  se lance sans demander, sous-agents compris (règle 6). Ses sous-agents d'exécution n'appellent
+  aucun connecteur et n'écrivent que dans leur dossier de sorties : ni outil tiers, ni
+  déclaration d'exécution, ni dépôt ; le correcteur écrit sa notation à côté.
 - **Les cas de test ne se déposent pas** : ni `evals/`, ni le dossier de travail des tests.
 - **Aucune réponse de structuration ne se fait valider**, et aucune question n'est posée quand
   la réponse est connue ou se déduit de ce que l'utilisateur a dit. La validation du skill est
@@ -922,7 +970,7 @@ versions, coche ses étapes de réalisation ; les réponses de structuration son
 de ce que l'utilisateur a dit, sans validation une à une, et le skill est validé par
 l'utilisateur à la revue (schéma SVG, page des tests) avant d'être enregistré ; co-porteurs et
 blocages après accord. Lance des sous-agents de test (avec et sans le skill, notation), qui
-n'écrivent que dans leur dossier de sorties. Produit des fichiers locaux (le `.skill`, le
+n'appellent aucun connecteur et n'écrivent que dans le dossier de travail des tests. Produit des fichiers locaux (le `.skill`, le
 schéma `-schema.svg` et son `-schema.json`, les cas de test `evals/` et le dossier
 `<nom-du-skill>-workspace/` avec la page des tests), dont les cas de test ne sont pas déposés.
 
@@ -948,9 +996,9 @@ schéma `-schema.svg` et son `-schema.json`, les cas de test `evals/` et le doss
   `ts-general-declarer-execution-skill` (compter les exécutions), `ts-general-declarer-blocage`
   (blocages), `ts-general-lister-idees-automatisation` (partir d'une idée),
   `ts-general-creer-projet` (le même parcours pour les autres types).
-- Skill d'Anthropic : `skill-creator`, lu et suivi en entier sauf son entretien : le format d'un
-  skill Claude, la boucle de tests par sous-agents et sa page de revue (étapes 5 et 6),
-  l'optimisation de la description (étape 8).
+- Skill d'Anthropic : `skill-creator`, lu et suivi en entier sauf son entretien (les changements
+  de moment sont à l'étape 5) : le format d'un skill Claude, la boucle de tests par sous-agents
+  et sa page de revue (étapes 5 et 6), l'optimisation de la description (étape 8).
 
 ## Convention de nommage
 

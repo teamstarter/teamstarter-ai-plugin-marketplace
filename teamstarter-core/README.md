@@ -154,8 +154,8 @@ ni du connecteur Teamstarter ni d'un référentiel RPT. Chacun a une version « 
   structuration sont écrites à partir de ce que vous avez dit, sans validation une à une, et
   une question ne vous est posée que si une information manque ; vous validez le skill à la
   fin, sur son schéma SVG et ses résultats de test, avant qu'il soit enregistré. Les
-  sous-agents qui testent le skill n'écrivent rien hors de leur dossier : ni outil tiers, ni
-  déclaration, ni dépôt.
+  sous-agents qui testent le skill n'appellent aucun connecteur et n'écrivent rien hors de leur
+  dossier : ni outil tiers, ni déclaration, ni dépôt.
 - Rien n'est inventé : date, lieu, montant, prestataire, co-porteur sont demandés, ou notés « à
   préciser ».
 - Une réponse ou une section n'est jamais réécrite sans vous le dire.

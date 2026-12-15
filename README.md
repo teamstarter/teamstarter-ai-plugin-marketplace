@@ -129,8 +129,9 @@ exécutions par des sous-agents avec et sans le skill, notation, page de revue, 
    un vrai cas), chacun exécuté par un sous-agent avec le skill et par un autre sans, sans vous
    demander la permission de les lancer. Les sous-agents n'ont personne à qui poser leurs
    questions : ils les notent, retiennent la réponse la plus raisonnable et continuent ; ils
-   notent aussi les passages du skill qu'ils trouvent flous. Ils n'écrivent rien hors de leur
-   dossier. Comptez plusieurs minutes.
+   notent aussi les passages du skill qu'ils trouvent flous. Ils n'appellent aucun connecteur
+   (ce que le skill lirait dans un outil leur est donné en fichier) et n'écrivent rien hors de
+   leur dossier. Comptez plusieurs minutes.
 6. **Revue**, avant tout enregistrement : un schéma SVG envoyé en carte, que vous ouvrez d'un
    clic (le nom du skill, ce qu'il prend, ses étapes numérotées, ce qu'il produit), puis la page
    des tests, en carte aussi : pour chaque cas, ce que le skill a produit et ce qu'un agent sans
@@ -290,8 +291,8 @@ HTML que l'assistant remplit.
   celle que vous avez demandée. Pour un skill, les réponses de structuration sont écrites à
   partir de ce que vous avez dit, sans validation une à une : vous validez le skill à la fin,
   sur son schéma SVG et ses résultats de test, avant qu'il soit enregistré. Les sous-agents qui
-  testent le skill n'écrivent rien hors de leur dossier : ni outil tiers, ni déclaration, ni
-  dépôt.
+  testent le skill n'appellent aucun connecteur et n'écrivent rien hors de leur dossier : ni
+  outil tiers, ni déclaration, ni dépôt.
 - Un projet proposé n'est jamais repassé en brouillon sans votre demande.
 
 ### Ce qui se fait dans l'app
