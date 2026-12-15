@@ -31,7 +31,7 @@ dans ChatGPT et dans l'app.
 |---|---|---|
 | `ts-general-creer-projet` | Créer un projet de n'importe quel type, de l'idée jusqu'à sa proposition ; reprendre un brouillon là où il s'est arrêté | « J'ai une idée de projet », « Monte un projet pour notre séminaire de juin », « Reprends mon brouillon », « Génère la fiche de mon projet », « Soumets mon projet » |
 | `ts-general-lister-projets` | Voir ses projets regroupés par statut, avec l'étape suivante de chacun, et choisir lequel reprendre | « Où en sont mes projets ? », « Mes brouillons », « Qu'est-ce qu'il me reste à faire sur Teamstarter ? » |
-| `ts-general-creer-skill` | Créer un skill (un agent IA) avec Teamstarter : comprendre la tâche, la structurer (les réponses sont écrites à partir de ce que vous avez dit, sans validation une à une ; une question seulement quand une information manque), fiche et audit, validation, construction et tests selon le prompt de Teamstarter, validation du skill sur son schéma SVG et un essai, première exécution | « Je veux créer un skill », « Crée-moi un agent qui… », « Crée le skill de mon projet », « Reprends mon skill », « Modifie mon skill », « Mon skill est bloqué » |
+| `ts-general-creer-skill` | Créer un skill (un agent IA) avec Teamstarter : comprendre la tâche, la structurer (les réponses sont écrites à partir de ce que vous avez dit, sans validation une à une ; une question seulement quand une information manque), fiche et audit, validation, construction selon le prompt de Teamstarter et tests par sous-agents avec et sans le skill, comme `skill-creator`, validation du skill sur son schéma SVG et la page des tests, première exécution | « Je veux créer un skill », « Crée-moi un agent qui… », « Crée le skill de mon projet », « Reprends mon skill », « Modifie mon skill », « Mon skill est bloqué » |
 | `ts-general-deposer-skill` | Enregistrer dans Teamstarter chaque version d'un skill, en fichier `.skill` | se déclenche seul, à chaque écriture ou modification du `SKILL.md` d'un tel skill |
 | `ts-general-declarer-execution-skill` | Déclarer à Teamstarter chaque utilisation d'un skill rattaché à un projet, pour ses statistiques | se déclenche seul, à la fin de l'exécution d'un tel skill |
 | `ts-general-declarer-blocage` | Remonter les blocages d'un projet en réalisation : proposé dès qu'un problème bloque (par exemple l'échec d'un skill de projet), rédigé, validé, déclaré ; lister, commenter, résoudre | « Je suis bloqué sur mon projet », « Déclare un blocage », « Le blocage est levé », « Quels sont les blocages de mon projet ? » ; proposé seul quand un skill de projet échoue |
@@ -98,7 +98,9 @@ l'organisation est enregistré dans Teamstarter (techniquement, un projet « Aut
 processus avec l'IA »). L'IA parle toujours de **votre skill**, jamais de projet, et demande le
 moins possible. Chacun sa partie : le skill mène le parcours dans Teamstarter, le prompt de
 création de Teamstarter fixe ce que le skill doit faire et les règles de construction de votre
-organisation (questions comprises), et `skill-creator` ne sert qu'au format du skill.
+organisation (questions comprises), et `skill-creator` se suit en entier, sauf son entretien,
+que les étapes 1 et 2 remplacent : le format du skill et sa boucle de tests (cas de test,
+exécutions par des sous-agents avec et sans le skill, notation, page de revue, itération).
 
 - **Avant de commencer.** L'IA regarde si une idée ou un skill proche existe déjà dans
   Teamstarter, et vous le propose seulement si elle en trouve un. Puis elle présente les étapes
@@ -122,18 +124,29 @@ organisation (questions comprises), et `skill-creator` ne sert qu'au format du s
    (décisions structurantes, exemples de livrables, validations humaines, cas limites) ; ce que
    vous avez déjà dit ne vous est pas redemandé. Le nom du skill suit la convention de
    l'environnement technique de votre organisation, sans vous être demandé. Le skill porte son
-   id Teamstarter dans ses métadonnées (`teamstarter-project-id`).
+   id Teamstarter dans ses métadonnées (`teamstarter-project-id`). Puis l'IA le teste comme
+   `skill-creator` : deux ou trois cas, que vous validez en une question (vous pouvez y ajouter
+   un vrai cas), chacun exécuté par un sous-agent avec le skill et par un autre sans, sans vous
+   demander la permission de les lancer. Les sous-agents n'ont personne à qui poser leurs
+   questions : ils les notent, retiennent la réponse la plus raisonnable et continuent ; ils
+   notent aussi les passages du skill qu'ils trouvent flous. Ils n'écrivent rien hors de leur
+   dossier. Comptez plusieurs minutes.
 6. **Revue**, avant tout enregistrement : un schéma SVG envoyé en carte, que vous ouvrez d'un
-   clic (le nom du skill, ce qu'il prend, ses étapes numérotées, ce qu'il produit), puis un essai
-   sur un exemple, réel si vous en avez un. C'est là que vous validez le skill, et vous pouvez
-   tout changer.
+   clic (le nom du skill, ce qu'il prend, ses étapes numérotées, ce qu'il produit), puis la page
+   des tests, en carte aussi : pour chaque cas, ce que le skill a produit et ce qu'un agent sans
+   le skill a produit, les questions et les passages flous notés, les vérifications réussies.
+   C'est là que vous validez le skill, et vous pouvez tout changer. Vos remarques, et les points
+   relevés par les tests, sont corrigés avant une nouvelle série de tests et une nouvelle revue.
+   Les cas de test restent dans votre dossier : ils ne sont pas enregistrés dans Teamstarter.
 7. **Enregistrer**, après votre « Oui » : le skill est enregistré dans Teamstarter en fichier
    `.skill`, puis chaque nouvelle version, y compris celles faites plus tard avec `skill-creator`
    ou à la main (`ts-general-deposer-skill`) ; l'étape « Créer mon agent IA » est cochée, le
    registre des agents IA mis à jour quand votre organisation en a un, et le fichier vous est
    donné pour l'installer.
-8. **Première exécution**, sur un cas réel, si l'essai de la revue n'en était pas un. Si le
-   résultat vous convient, l'étape « Tester l'agent en conditions réelles » est cochée.
+8. **Première exécution**, sur un cas réel, si aucun cas de test n'en était un. Si le
+   résultat vous convient, l'étape « Tester l'agent en conditions réelles » est cochée. Dans
+   Claude Code et Cowork, l'IA propose ensuite d'ajuster la description du skill, comme
+   `skill-creator`, pour qu'il se déclenche au bon moment.
 
 Le prompt de création se copie aussi depuis la page du skill dans Teamstarter : collé dans une
 conversation, il fait démarrer la création à l'étape 5. La demande copiée depuis une tâche de la
@@ -276,7 +289,9 @@ HTML que l'assistant remplit.
 - Une réponse ou une section d'un projet n'est jamais réécrite sans vous le dire, et seulement
   celle que vous avez demandée. Pour un skill, les réponses de structuration sont écrites à
   partir de ce que vous avez dit, sans validation une à une : vous validez le skill à la fin,
-  sur son schéma SVG et un essai, avant qu'il soit enregistré.
+  sur son schéma SVG et ses résultats de test, avant qu'il soit enregistré. Les sous-agents qui
+  testent le skill n'écrivent rien hors de leur dossier : ni outil tiers, ni déclaration, ni
+  dépôt.
 - Un projet proposé n'est jamais repassé en brouillon sans votre demande.
 
 ### Ce qui se fait dans l'app

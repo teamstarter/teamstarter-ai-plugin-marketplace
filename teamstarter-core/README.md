@@ -20,7 +20,7 @@ le connecteur). Installez celui que votre organisation utilise.
 |---|---|---|
 | `ts-general-creer-projet` | Créer un projet de n'importe quel type (événement, automatisation avec l'IA, autre) jusqu'à sa proposition, ou reprendre un brouillon là où il s'est arrêté | « J'ai une idée de projet », « Reprends mon brouillon », « Soumets mon projet » |
 | `ts-general-lister-projets` | Voir ses projets regroupés par statut, avec l'étape suivante de chacun | « Où en sont mes projets ? », « Mes brouillons » |
-| `ts-general-creer-skill` | Créer un skill (un agent IA) avec Teamstarter : comprendre la tâche, la structurer (les réponses sont écrites à partir de ce que vous avez dit, sans validation une à une ; une question seulement quand une information manque), fiche et audit, validation, construction et tests selon le prompt de Teamstarter, validation du skill sur son schéma SVG et un essai, première exécution | « Je veux créer un skill », « Crée le skill de mon projet », « Reprends mon skill », « Mon skill est bloqué » |
+| `ts-general-creer-skill` | Créer un skill (un agent IA) avec Teamstarter : comprendre la tâche, la structurer (les réponses sont écrites à partir de ce que vous avez dit, sans validation une à une ; une question seulement quand une information manque), fiche et audit, validation, construction selon le prompt de Teamstarter et tests par sous-agents avec et sans le skill, comme `skill-creator`, validation du skill sur son schéma SVG et la page des tests, première exécution | « Je veux créer un skill », « Crée le skill de mon projet », « Reprends mon skill », « Mon skill est bloqué » |
 | `ts-general-deposer-skill` | Enregistrer dans Teamstarter chaque version d'un skill, en fichier `.skill` | se déclenche seul, à chaque écriture ou modification du `SKILL.md` d'un tel skill |
 | `ts-general-declarer-execution-skill` | Déclarer à Teamstarter chaque utilisation d'un skill rattaché à un projet | se déclenche seul, à la fin de l'exécution d'un tel skill |
 | `ts-general-declarer-blocage` | Remonter les blocages d'un projet en réalisation : proposé dès qu'un problème bloque (par exemple l'échec d'un skill de projet), validé, déclaré ; lister, commenter, résoudre | « Je suis bloqué sur mon projet », « Le blocage est levé » ; proposé seul quand un skill de projet échoue |
@@ -42,9 +42,11 @@ si une idée ou un skill proche existe déjà, présente les étapes, comprend l
 sources de données, découpage en plusieurs skills), crée le skill dans Teamstarter, écrit les
 réponses aux questions de structuration à partir de ce que vous avez dit, sans vous les faire
 valider une à une, et ne vous demande que ce qui lui manque, fait la fiche et l'audit, l'envoie
-en validation ou le publie quand votre organisation ne modère pas, construit et teste le skill
-en suivant le prompt de création de Teamstarter (y compris les questions qu'il fait poser), vous
-le fait valider sur un schéma SVG (entrées, étapes, sorties) et un essai sur un exemple, puis,
+en validation ou le publie quand votre organisation ne modère pas, construit le skill en
+suivant le prompt de création de Teamstarter (y compris les questions qu'il fait poser), le
+teste comme le skill `skill-creator` d'Anthropic (quelques cas, exécutés par des sous-agents
+avec et sans le skill, notés, sur une page de revue), vous le fait valider sur un schéma SVG
+(entrées, étapes, sorties) et cette page, puis,
 après votre « Oui », l'enregistre dans Teamstarter et propose une première exécution sur un cas
 réel. Il ne vous demande jamais
 de confirmer votre identité, et applique vos corrections sans compte rendu. Chaque utilisation du skill est ensuite déclarée à Teamstarter ; les
@@ -151,7 +153,9 @@ ni du connecteur Teamstarter ni d'un référentiel RPT. Chacun a une version « 
   étapes cochées) et la déclaration de ses utilisations. Pour un skill, les réponses de
   structuration sont écrites à partir de ce que vous avez dit, sans validation une à une, et
   une question ne vous est posée que si une information manque ; vous validez le skill à la
-  fin, sur son schéma SVG et un essai, avant qu'il soit enregistré.
+  fin, sur son schéma SVG et ses résultats de test, avant qu'il soit enregistré. Les
+  sous-agents qui testent le skill n'écrivent rien hors de leur dossier : ni outil tiers, ni
+  déclaration, ni dépôt.
 - Rien n'est inventé : date, lieu, montant, prestataire, co-porteur sont demandés, ou notés « à
   préciser ».
 - Une réponse ou une section n'est jamais réécrite sans vous le dire.
