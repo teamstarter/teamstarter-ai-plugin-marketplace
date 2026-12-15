@@ -113,12 +113,15 @@ ni du connecteur Teamstarter ni d'un référentiel RPT. Chacun a une version « 
   la création : le skill est créé dans Teamstarter, les réponses de structuration sont écrites
   à partir de ce que vous avez dit, la fiche et l'audit sont faits, le skill est envoyé en
   validation (ou passe directement en réalisation quand l'organisation ne modère pas), et les
-  étapes « Créer mon agent IA » et « Tester l'agent en conditions réelles » sont cochées.
+  étapes « Créer mon agent IA » et « Tester l'agent en conditions réelles » sont cochées. Les
+  sous-agents qui testent le skill, avec et sans lui, se lancent aussi sans vous le demander :
+  ils n'appellent aucun connecteur et n'écrivent que dans le dossier de travail des tests.
 - **Enregistrement du skill**, sans validation à chaque fois : à chaque écriture ou modification
   d'un skill qui porte son id Teamstarter, `ts-general-deposer-skill` l'empaquette en
-  `<nom-du-skill>.skill` (archive zip du dossier du skill) et le dépose, au nom de la personne du
-  connecteur, qui doit être porteuse du skill. Chaque dépôt est une nouvelle version et crée pour
-  les admins de l'organisation une tâche « partager ce fichier » ; un skill inchangé n'est pas
+  `<nom-du-skill>.skill` (archive zip du dossier du skill, sans ses cas de test `evals/`) et le
+  dépose, au nom de la personne du connecteur, qui doit être porteuse du skill. Chaque dépôt
+  est une nouvelle version et crée pour les admins de l'organisation une tâche « partager ce
+  fichier » ; un skill inchangé n'est pas
   redéposé.
 - **Déclaration d'utilisation**, sans validation à chaque fois : à la fin de chaque exécution d'un
   skill qui porte l'id d'un projet Teamstarter, `ts-general-declarer-execution-skill` envoie à
@@ -142,7 +145,9 @@ ni du connecteur Teamstarter ni d'un référentiel RPT. Chacun a une version « 
     aucun service.
 - **Fichiers locaux** : sans connecteur ou en lecture seule, la création livre un fichier
   `fiche-projet-<titre>.md` dans la conversation ; la création d'un skill livre le dossier du
-  skill et son fichier `.skill`, prêts à installer.
+  skill et son fichier `.skill`, prêts à installer. Les cas de test (`evals/`), le dossier de
+  travail des tests et sa page de revue restent dans votre dossier : ils ne sont ni déposés ni
+  mis dans le `.skill`.
 - Le plugin ne garde rien de son côté : aucune mémoire, aucun cache. Les skills de projet
   écrivent dans Teamstarter.
 

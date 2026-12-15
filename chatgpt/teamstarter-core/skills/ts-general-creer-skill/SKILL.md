@@ -496,8 +496,8 @@ Ne pas résumer le prompt à l'utilisateur : il se suit, à l'étape 5.
    comprises (règle 5).
 2. Le contexte de l'organisation et les informations sur la tâche, avec la règle de priorité
    des sources du prompt.
-3. Sa checklist finale, point par point, avec son auto-review, avant les cas de test
-   (« Tester », point 1).
+3. Sa checklist finale, point par point, avec son auto-review, avant les cas de test de chaque
+   itération (« Tester », point 1) : la version montrée à la revue l'a passée.
 
 **`skill-creator`.** Lire son `SKILL.md` **en entier avant de construire**, même si le prompt
 et ce skill redonnent le format : il dit comment écrire le skill (format, description, style)
@@ -615,9 +615,9 @@ rien écrire ailleurs :
 - Personne ne répond pendant ce test. À chaque question ou validation que la tâche ferait
   poser, écris la question dans questions.md, dans le dossier des sorties, retiens la réponse
   la plus raisonnable et continue.
-- N'utilise ni la mémoire de l'utilisateur, ni ses notes, ni ses conversations passées, ni un
-  skill installé : seulement cette tâche, les fichiers donnés et, s'il t'est donné, le skill
-  du chemin indiqué.
+- N'utilise ni la mémoire de l'utilisateur, ni ses notes, ni ses conversations passées, ni une
+  version installée du skill testé : seulement cette tâche, les fichiers donnés et, s'il t'est
+  donné, le skill du chemin indiqué (les autres skills installés restent utilisables).
 - Ce que la tâche lirait dans un outil est dans les fichiers donnés : n'appelle aucun
   connecteur.
 - N'écris rien hors du dossier des sorties. Ce que la tâche écrirait dans un outil (mail, CRM,
@@ -677,9 +677,9 @@ version que l'utilisateur a validée à la revue, pas celles des itérations de 
 C'est la revue qualitative que le prompt demande avant la livraison, la revue des résultats que
 `skill-creator` demande avant toute correction, et **la validation du skill par
 l'utilisateur** : la structuration (étape 2) n'en demande aucune, c'est ici qu'il voit ce que le
-skill prend, fait et produit, et qu'il dit « Oui » ou change ce qu'il veut. Le schéma et la page
-des tests s'affichent à chaque création et à chaque modification, toujours avant la question de
-validation.
+skill prend, fait et produit, et qu'il dit « Oui » ou change ce qu'il veut. Le schéma s'affiche
+à chaque création et à chaque modification, avec la page des tests de la dernière itération
+quand il y en a une, toujours avant la question de validation.
 
 **Le schéma.** Montrer le skill par **un schéma SVG** de ce qu'il prend, de ses étapes et de ce
 qu'il produit, pour que l'utilisateur puisse le reprendre :
@@ -769,7 +769,8 @@ c'est elle qui se dépose.
 Après la réponse : quand l'utilisateur dit avoir laissé ses remarques sur la page, lire le
 `feedback.json` qu'il a joint, ou le lui demander s'il ne l'a pas joint ; sinon ne pas le
 chercher. Un changement, ou des points à corriger : le faire
-(étape 5, « Nouvelle itération »), refaire le schéma sous les mêmes noms de fichier, puis
+(étape 5, « Nouvelle itération »), refaire le schéma sous les mêmes noms de fichier (un
+nouveau nom les renomme), puis
 envoyer **une nouvelle carte** du schéma mis à jour (point 3) et la nouvelle page des tests,
 qui montre aussi l'itération précédente, avant la nouvelle question, sans dire ce qui a changé.
 Sans tests : refaire l'essai quand le livrable change.
