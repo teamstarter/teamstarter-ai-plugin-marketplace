@@ -58,8 +58,12 @@ metadata:
   « Oui » de la revue (son étape 6) : les versions écrites pendant la construction et la revue
   ne se déposent pas, seule celle que l'utilisateur a validée l'est, à son étape 7. Ensuite,
   chaque modification se dépose comme ci-dessus.
-- **Tout le dossier du skill** est déposé : une modification de `references/`, `scripts/` ou
-  `assets/` fait aussi une nouvelle version.
+- **Pendant la boucle de tests de `skill-creator`** (itérations jusqu'au « Oui » de la revue),
+  rien ne se dépose : la version déposée est celle que l'utilisateur a validée. Un sous-agent
+  qui exécute le skill pour le tester ne dépose jamais.
+- **Tout le dossier du skill** est déposé, **sauf ses cas de test** (`evals/`) : une
+  modification de `references/`, `scripts/` ou `assets/` fait aussi une nouvelle version, une
+  modification de `evals/` seule n'en fait pas.
 - **Sans le demander à l'utilisateur** : le dépôt fait partie de l'écriture du skill.
 
 ## Quand ne pas déclencher
@@ -100,7 +104,8 @@ upload-project-skill {
 
 - Un élément par fichier du dossier du skill : `path` relatif à ce dossier, `content` son texte
   exact, tel qu'il est enregistré (le relire avant l'appel). Pas de `__pycache__` ni de
-  `.DS_Store`.
+  `.DS_Store`, ni le dossier `evals/` : les cas de test de `skill-creator` peuvent porter un
+  vrai cas de l'utilisateur, et `skill-creator` les laisse aussi hors de l'archive.
 - Le `SKILL.md` est obligatoire ; 200 fichiers et 4 Mo de texte au plus.
 - Un fichier qui n'est pas du texte (une image) ne passe pas en `files` : pour un tel skill, la
   forme B.
@@ -108,8 +113,8 @@ upload-project-skill {
 **B. Sinon (connecteur sans `files`, ou fichier binaire) : l'archive en base64.**
 
 1. **Empaqueter** le dossier du skill en `<nom-du-skill>.skill` : une archive zip qui contient
-   `<nom-du-skill>/SKILL.md` et les autres fichiers du skill, `<nom-du-skill>` étant le `name`
-   de l'en-tête. Depuis le dossier qui contient le dossier du skill :
+   `<nom-du-skill>/SKILL.md` et les autres fichiers du skill, sans `evals/`, `<nom-du-skill>`
+   étant le `name` de l'en-tête. Depuis le dossier qui contient le dossier du skill :
 
 ```bash
 python3 - <nom-du-skill> <<'EOF'
@@ -118,7 +123,9 @@ name = sys.argv[1]
 out = pathlib.Path(f"{name}.skill")
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
     for path in sorted(pathlib.Path(name).rglob("*")):
-        if path.is_file() and "__pycache__" not in path.parts and path.name != ".DS_Store":
+        parts = path.relative_to(name).parts
+        if (path.is_file() and parts[0] != "evals" and "__pycache__" not in parts
+                and path.name != ".DS_Store"):
             archive.write(path, path.as_posix())
 print(base64.b64encode(out.read_bytes()).decode())
 EOF

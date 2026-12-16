@@ -31,8 +31,8 @@ règles valent pour tout le parcours, dans ce que Claude dit et demande à l'uti
    libellé exact (`questionWordings.value` du projet), avec « skill » à la place de « projet »,
    sans autre reformulation, et avec des réponses proposées. La réponse de l'utilisateur
    s'écrit telle qu'il l'a donnée. Une question facultative dont on ne sait rien ne s'écrit pas
-   et ne se pose pas. L'utilisateur valide le skill à la fin, sur son schéma et un essai
-   (`ts-general-creer-skill`, étape 6).
+   et ne se pose pas. L'utilisateur valide le skill à la fin, sur son schéma et ses résultats
+   de test (`ts-general-creer-skill`, étape 6).
 4. **Des étapes de la structuration, jamais des « sections ».** Chaque section de questions est
    une étape de la structuration (« Étape 2/5 de la structuration : Impact de l'IA »).
 5. **Pas de compte rendu des mises à jour.** Une correction demandée par l'utilisateur
