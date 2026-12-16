@@ -482,7 +482,9 @@ rangé par plugin, parce que les deux plugins de cartographie ont des skills de 
    `python3 scripts/check_plugins.py --sync`. Aujourd'hui : `regles-api.md`, et, pour
    `ts-general-creer-skill`, `questions-structuration.md`, `type-automatisation-ia.md`,
    `fiche-projet.md` et `scripts/tiptap.py` ; leur source est dans `ts-general-creer-projet`.
-3. Monter la version dans `plugin.json` et dans `marketplace.json`.
+3. Monter la version dans `plugin.json` et dans `marketplace.json`. La description d'un plugin,
+   dans l'un et l'autre, tient en 500 caractères : l'import claude.ai refuse le zip au-delà
+   (« Plugin description must be at most 500 characters »), et le script le vérifie.
 4. `python3 scripts/check_plugins.py --sync` recopie le plugin et le marketplace dans `chatgpt/`,
    sans `.mcp.json` ; puis `python3 scripts/check_plugins.py` doit répondre `OK`. Ne jamais
    modifier `chatgpt/` à la main.

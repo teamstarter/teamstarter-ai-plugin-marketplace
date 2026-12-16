@@ -1,7 +1,7 @@
 {
   "name": "teamstarter-cartography-saas",
-  "version": "0.1.4",
-  "description": "La Cartographie dans Teamstarter, pour une organisation dont la cartographie IA est une application de la plateforme : cartographier ses rôles, processus et tâches et les données de l'organisation, mettre à jour une tâche et suivre les prompts de correction copiés depuis la page, proposer la mise à jour de la fiche d'une tâche, ranger son livrable, donner sa place dans l'OS à un contenu produit avec l'IA. Les réglages et les catalogues de l'organisation sont lus, et les cartes et les observations déposées, par le connecteur MCP Teamstarter : la plateforme les intègre dans la minute. Pas de fichier de configuration, de dossier de réception ni de fusion à tenir ; la mise en place se fait dans l'administration de la Cartographie. Ne s'installe pas avec teamstarter-cartography-standalone.",
+  "version": "0.1.5",
+  "description": "La Cartographie dans Teamstarter, par le connecteur MCP Teamstarter : cartographier ses rôles, processus, tâches et données, mettre à jour une tâche et suivre les prompts de correction de la page, ranger un livrable, placer dans l'OS un contenu produit avec l'IA. La plateforme intègre les cartes dans la minute, sans fichier de configuration ni dossier de réception. Ne s'installe pas avec teamstarter-cartography-standalone.",
   "author": {
     "name": "Teamstarter",
     "email": "product@teamstarter.co",

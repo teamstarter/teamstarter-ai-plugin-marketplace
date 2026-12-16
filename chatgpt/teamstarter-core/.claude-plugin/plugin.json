@@ -1,7 +1,7 @@
 {
   "name": "teamstarter-core",
-  "version": "0.11.3",
-  "description": "Pour tous les collaborateurs Teamstarter : créer un projet de n'importe quel type (événement, automatisation avec l'IA, autre) jusqu'à sa proposition, reprendre un brouillon, lister ses projets par statut, créer un skill avec Teamstarter (structuration, construction selon le prompt de Teamstarter, tests par sous-agents comme skill-creator, revue, enregistrement, première exécution, utilisation), remonter les blocages d'un projet en réalisation, depuis l'outil IA, par le connecteur MCP Teamstarter ; et les skills deslop, qui retirent d'un texte, d'une page ou d'un deck les marques de contenu généré par IA ; et les skills de processus, qui disent si un travail est une tâche, un processus ou un rôle, le découpent, et tiennent la page de suivi de son déroulement. La cartographie (RPT) est dans les plugins teamstarter-cartography-standalone et teamstarter-cartography-saas.",
+  "version": "0.11.4",
+  "description": "Pour tous les collaborateurs, par le connecteur MCP Teamstarter : créer un projet de tout type jusqu'à sa proposition, reprendre un brouillon, lister ses projets, créer un skill et suivre son utilisation, remonter les blocages d'un projet en réalisation. Avec les skills deslop, qui retirent les marques de contenu généré par IA d'un texte, d'une page ou d'un deck, et les skills de processus. La cartographie est dans les plugins teamstarter-cartography.",
   "author": {
     "name": "Teamstarter",
     "email": "product@teamstarter.co",
