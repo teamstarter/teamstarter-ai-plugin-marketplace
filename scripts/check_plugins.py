@@ -8,8 +8,10 @@ Usage, depuis la racine du dépôt :
     python3 scripts/check_plugins.py --package    # vérifie, puis écrit les zips dans dist/
 
 Vérifie :
-  - .claude-plugin/marketplace.json : name, owner.name, plugins[].name et source ;
-  - chaque plugin : .claude-plugin/plugin.json (name = nom du marketplace, sans mcpServers),
+  - .claude-plugin/marketplace.json : name, owner.name, plugins[].name et source, description de
+    500 caractères au plus ;
+  - chaque plugin : .claude-plugin/plugin.json (name = nom du marketplace, sans mcpServers,
+    description de 500 caractères au plus : l'import claude.ai refuse le zip au-delà),
     .mcp.json (serveur http avec url), ni dossier bin/ (refusé par claude.ai) ni hooks/ (pas de
     hook pour l'instant) ;
   - chaque skill : frontmatter limité aux clés du format agentskills.io, name = dossier, format
@@ -105,6 +107,10 @@ ALLOWED_FRONTMATTER_KEYS = {
 SKILL_NAME_RE = re.compile(r"^ts-[a-z0-9]+(-[a-z0-9]+){2,}$")
 LOCAL_FILE_RE = re.compile(r"`((?:references|scripts|assets)/[A-Za-z0-9_./-]+)`")
 EXCLUDED_FROM_ZIP = {"__pycache__", ".DS_Store"}
+# L'import d'un plugin dans claude.ai (Paramètres de l'organisation > Plugins) refuse un plugin.json
+# dont la description dépasse 500 caractères : « Plugin description must be at most 500
+# characters » (teamstarter-core 0.11.3, 880 caractères, refusé le 2026-12-16).
+PLUGIN_DESCRIPTION_MAX = 500
 
 
 def parse_frontmatter(text):
@@ -168,6 +174,15 @@ def check_plugin(entry, marketplace_dir, errors):
     plugin = json.loads(manifest.read_text(encoding="utf-8"))
     if plugin.get("name") != name:
         errors.append(f"{source} : plugin.json name « {plugin.get('name')} » ≠ « {name} »")
+    for where, description in (
+        ("plugin.json", plugin.get("description", "")),
+        ("marketplace.json", entry.get("description", "")),
+    ):
+        if len(description) > PLUGIN_DESCRIPTION_MAX:
+            errors.append(
+                f"{source} : description de {len(description)} caractères dans {where}"
+                f" ({PLUGIN_DESCRIPTION_MAX} max, refusée à l'import claude.ai)"
+            )
     if "mcpServers" in plugin:
         errors.append(
             f"{source} : mcpServers dans plugin.json, que la copie chatgpt/ garderait (ChatGPT la"
