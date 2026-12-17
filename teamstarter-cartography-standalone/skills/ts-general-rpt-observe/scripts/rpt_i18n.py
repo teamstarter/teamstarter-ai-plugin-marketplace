@@ -477,6 +477,26 @@ MESSAGES = {
               "{{language: [texts]}} (en, fr…)",
         "fr": "{where}: `{key}` = {value}, attendu une liste de textes ou une table "
               "{{langue: [textes]}} (en, fr…)"},
+    "check.evaluation_answer_shape": {
+        "en": "{where}: an answer is a mapping {{practice, answer, evidence}}, not {value}",
+        "fr": "{where}: une réponse est un dictionnaire {{practice, answer, evidence}}, "
+              "pas {value}"},
+    "check.evaluation_answers_not_list": {
+        "en": "{where}: `answers` is a list of answers, one per good practice",
+        "fr": "{where}: `answers` est une liste de réponses, une par bonne pratique"},
+    "check.evaluation_evidence": {
+        "en": "{where}: an answer gives its `evidence`, what was read or run to answer",
+        "fr": "{where}: une réponse donne sa preuve (`evidence`), ce qui a été lu ou lancé "
+              "pour répondre"},
+    "check.evaluation_formats_not_list": {
+        "en": "{where}: `output_formats` is a list of formats ({formats})",
+        "fr": "{where}: `output_formats` est une liste de formats ({formats})"},
+    "check.evaluation_practice": {
+        "en": "{where}: `practice` = {value} is not the key of a good practice (CRI-n)",
+        "fr": "{where}: `practice` = {value} n'est pas la clé d'une bonne pratique (CRI-n)"},
+    "check.evaluation_practice_twice": {
+        "en": "{where}: good practice {practice} answered twice",
+        "fr": "{where}: bonne pratique {practice} répondue deux fois"},
     "check.enum": {
         "en": "{where}: `{field}` = {value}, expected {expected}",
         "fr": "{where}: `{field}` = {value}, attendu {expected}"},

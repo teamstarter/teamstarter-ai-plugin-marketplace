@@ -102,6 +102,16 @@ KIND_OF_LIST = {"departments": "department", "task_types": "task_type", "tools":
 # the skill reviewed by its tool id, the level it is reviewed at and the date of the review.
 SKILL_REVIEWS = "skill_reviews"
 SKILL_REVIEW_KEYS = ("skill", "level", "date")
+# The evaluation of assets a card carries (README_operations.md §1.7, story 1.4 of « Évaluation
+# continue des assets »): an assistant answers the good practices that apply to an asset; each
+# entry names the asset by its tool id, its version, the formats it proposes the asset produces,
+# and one answer per good practice (its key `CRI-n`, `yes`, `no` or `not_applicable`, and the
+# evidence that the answer holds). Which practices apply and which are measures is the
+# platform's rule (story 1.5): the format checks the form of each answer.
+ASSET_EVALUATIONS = "asset_evaluations"
+ASSET_EVALUATION_KEYS = ("asset", "version", "date", "output_formats", "answers")
+ASSET_ANSWER_KEYS = ("practice", "answer", "evidence")
+PRACTICE_RE = re.compile(r"^CRI-[1-9][0-9]*$")
 # The referential's blocker register (README_operations.md §1.14).
 BLOCKERS_FILE = "blockers.yaml"
 # The structure of the company's OS and its insights (README_operations.md §1.15).
@@ -430,6 +440,10 @@ ENUMS = {
     # team), core and always_on (reviewed by an admin of the mapping; always_on is loaded for
     # everyone).
     "skill_level": {"personal", "domain", "core", "always_on"},
+    # The answer to a good practice, and the formats an asset produces (`asset_evaluations`).
+    "evaluation_answer": {"yes", "no", "not_applicable"},
+    "output_format": {"text", "presentation", "spreadsheet", "email", "webpage", "image",
+                      "data", "any"},
     "route_status": {"A", "S", "C", "M", "J", "-"},
     "connector": {"native", "mcp", "api", "export", "none"},
     # What is missing to reach the target (`blocker_type`), where a measure comes from, the
@@ -721,14 +735,20 @@ def yaml_files(path):
 
 def normalize(value, key=None):
     """YAML 1.1 reads dates as date objects and yes/no as booleans: bring dates back to text,
-    and the yes/no of `criteria` back to "yes"/"no" (`fixed_path` stays a boolean)."""
-    if isinstance(value, bool) and key == "criteria":
+    and the yes/no of `criteria` and of the `answer` to a good practice back to "yes"/"no"
+    (`fixed_path` stays a boolean). `trigger.by` written as one text (`by: SALES-T1.5`) becomes
+    the list of that text: every reader walks `by` as a list, and walked a text character by
+    character, so the id was neither checked nor linked in a chain (TEA-4180)."""
+    if isinstance(value, bool) and key in ("criteria", "answer"):
         return "yes" if value else "no"
     if isinstance(value, (datetime.date, datetime.datetime)):
         return value.isoformat()
     if isinstance(value, dict):
         inner = "criteria" if key == "criteria" else None
-        return {str(k): normalize(v, inner or str(k)) for k, v in value.items()}
+        out = {str(k): normalize(v, inner or str(k)) for k, v in value.items()}
+        if key == "trigger" and isinstance(out.get("by"), str) and out["by"]:
+            out["by"] = [out["by"]]
+        return out
     if isinstance(value, list):
         return [normalize(v, key) for v in value]
     return value
@@ -800,7 +820,7 @@ def load(path, catalogues=True, catalogue_dir=DEFAULT_DIR, policy=True):
     A key written twice in one mapping is an error (load_yaml): the file is still read, with
     the last value as PyYAML gives it, so that its other errors are reported in the same run."""
     ref = {name: [] for name in LISTS}
-    ref[SKILL_REVIEWS] = []
+    ref[SKILL_REVIEWS], ref[ASSET_EVALUATIONS] = [], []
     ref["files"], ref["ai_policy"], ref["ai_investment"], errors = {}, None, None, []
     ref["dir"] = os.path.abspath(path if os.path.isdir(path) else os.path.dirname(path))
     for f in yaml_files(path):
@@ -847,7 +867,8 @@ def read_file(f, data, ref):
         return [tr("load.format_missing", file=name, format=FORMAT)]
     errors = [tr("load.unknown_top_key", file=name, key=k)
               for k in data
-              if k not in ("format", "meta", "ai_policy", "ai_investment", SKILL_REVIEWS) + LISTS]
+              if k not in ("format", "meta", "ai_policy", "ai_investment", SKILL_REVIEWS,
+                            ASSET_EVALUATIONS) + LISTS]
     if data.get("ai_policy") is not None:
         if ref["ai_policy"] is not None:
             errors.append(tr("load.policy_twice", file=name, other=ref["ai_policy"]["_file"]))
@@ -877,6 +898,11 @@ def read_file(f, data, ref):
         review = normalize(review) if isinstance(review, dict) else {"skill": repr(review)}
         review["_file"] = name
         ref.setdefault(SKILL_REVIEWS, []).append(review)
+    for evaluation in data.get(ASSET_EVALUATIONS) or []:
+        evaluation = (normalize(evaluation) if isinstance(evaluation, dict)
+                      else {"asset": repr(evaluation)})
+        evaluation["_file"] = name
+        ref.setdefault(ASSET_EVALUATIONS, []).append(evaluation)
     return errors
 
 
@@ -1061,6 +1087,8 @@ def validate(ref):
         errors, warnings = errors + e, warnings + w
     for r in ref.get(SKILL_REVIEWS) or []:
         errors += check_skill_review(r, idx)
+    for e in ref.get(ASSET_EVALUATIONS) or []:
+        errors += check_asset_evaluation(e, idx)
     errors += check_container_tree(ref)
     warnings += check_file_links(ref, idx) + check_orphans(ref) + check_gates(ref, idx)
     return errors, warnings
@@ -1080,6 +1108,61 @@ def check_skill_review(r, idx):
     errors += check_enum(where, "level", r.get("level"), "skill_level")
     if r.get("date") is not None and not DATE_RE.match(str(r["date"])):
         errors.append(tr("check.blocker_date", where=where, field="date", value=repr(r["date"])))
+    return errors
+
+
+def check_asset_evaluation(e, idx):
+    """An evaluation of an asset a card carries (`asset_evaluations`, README_operations.md §1.7):
+    the asset by its tool id, its version as a text, the date as YYYY-MM-DD, the output formats
+    in a list of known formats, then each answer (check_asset_answer)."""
+    where = f"{e['_file']} {ASSET_EVALUATIONS} {e.get('asset')}"
+    errors = [tr("check.required_missing", where=where, key="asset")] if "asset" not in e else []
+    errors += [tr("check.unknown_field_comma", where=where, key=k)
+               for k in e if not k.startswith("_") and k not in ASSET_EVALUATION_KEYS]
+    if e.get("asset") is not None:
+        errors += check_ref(where, "asset", e["asset"], idx, ["tool"])
+    if e.get("version") is not None and not isinstance(e["version"], str):
+        errors.append(tr("check.not_a_text", where=where, key="version",
+                         value=repr(e["version"]), hint=""))
+    if e.get("date") is not None and not DATE_RE.match(str(e["date"])):
+        errors.append(tr("check.blocker_date", where=where, field="date", value=repr(e["date"])))
+    formats = e.get("output_formats")
+    if formats is not None and not isinstance(formats, list):
+        errors.append(tr("check.evaluation_formats_not_list", where=where,
+                         formats=", ".join(sorted(ENUMS["output_format"]))))
+    for f in formats if isinstance(formats, list) else []:
+        errors += check_enum(where, "output_formats", f, "output_format")
+    answers = e.get("answers")
+    if answers is not None and not isinstance(answers, list):
+        errors.append(tr("check.evaluation_answers_not_list", where=where))
+    seen = set()
+    for a in answers if isinstance(answers, list) else []:
+        errors += check_asset_answer(where, a, seen)
+    return errors
+
+
+def check_asset_answer(where, a, seen):
+    """One answer to a good practice: its key `CRI-n`, once per asset, a known answer, and its
+    evidence, a text that says what was read or run to answer. An answer without evidence is
+    refused: the platform shows it as the proof of the answer."""
+    if not isinstance(a, dict):
+        return [tr("check.evaluation_answer_shape", where=where, value=repr(a))]
+    at = f"{where} {a.get('practice')}"
+    errors = [tr("check.required_missing", where=at, key=k)
+              for k in ("practice", "answer") if k not in a]
+    errors += [tr("check.unknown_field_comma", where=at, key=k)
+               for k in a if k not in ASSET_ANSWER_KEYS]
+    practice = a.get("practice")
+    if practice is not None and not (isinstance(practice, str) and PRACTICE_RE.match(practice)):
+        errors.append(tr("check.evaluation_practice", where=at, value=repr(practice)))
+    elif practice is not None and practice in seen:
+        errors.append(tr("check.evaluation_practice_twice", where=at, practice=practice))
+    elif practice is not None:
+        seen.add(practice)
+    errors += check_enum(at, "answer", a.get("answer"), "evaluation_answer")
+    evidence = a.get("evidence")
+    if not isinstance(evidence, str) or not evidence.strip():
+        errors.append(tr("check.evaluation_evidence", where=at))
     return errors
 
 
