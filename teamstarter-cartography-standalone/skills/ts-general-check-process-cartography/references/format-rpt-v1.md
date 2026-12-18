@@ -316,6 +316,13 @@ another value. The referential applies the same rule.
     `gaps: ["Qui valide quand le manager est absent ?"]`;
   - between brackets, ":" breaks nothing but changes the meaning: `[Sources set aside: messaging]`
     becomes a key-value pair; the script flags it ("which is not a text").
+- **A list of a role, a process or a task holds one element: brackets are optional.**
+  `next: CSM-P2` is read as `next: [CSM-P2]`, `departments: customer-success` as
+  `departments: [customer-success]`; the same for `holders`, `gates`, `gaps`, `aliases`,
+  `sources`, `steps`, `tools`, `method_gaps`, `data`, `okrs`, `by`, `trigger.by` and the two
+  lists of `reference`. Several elements always go between brackets:
+  `next: CSM-P2, CSM-P3` is one text, and the script says it "is not an id". Write the
+  lists of the other sections (`tasks` of a blocker, `teams` of a person) between brackets.
 - `"yes"`, `"no"`, `"01"`, `"02"`, `"03"` are written between quotes (otherwise YAML reads a
   boolean or the number 1).
 - A text that contains `: ` (colon followed by a space), starts with `[`, `{`, `*`, `&`, `!`,
@@ -346,6 +353,7 @@ are quoted here in English, the same message in every language. An error line st
 | `` `ref:…` is not in references/reference-roles.yaml `` | A misspelled or invented reference id. | An id of the file; never invent one. |
 | `id already used in …` | Two elements have the same id. | Renumber one of them. |
 | `` `x` points to X, which is not in the referential `` | `role`, `steps` or `routing.to` cites an id that does not exist. | Create the element, or correct the id; for a person, write free text ("the sales management"). |
+| `` `next` = 'CSM-P2, CSM-P3' is not an id `` | Several ids written as one text, without brackets. | Brackets: `next: [CSM-P2, CSM-P3]` (§9). |
 | `` unknown tool `x` `` | The tool is declared neither in the file nor in `catalogues/tools.yaml`. | Declare it in `tools` (§6). |
 | `` warning … type `skill`, but it says « projet Claude » `` (or « custom GPT », « Gem », « prompt enregistré », « conversation Claude »…) | A project, a saved prompt or a conversation declared as a skill. | The type of §6 (`project`, `prompt`, `conversation`), in `type` and in the id, and the id rewritten everywhere it is cited; then the status of its tasks (next row). |
 | `` warning … status S (skilled), but its only AI tools are projects, saved prompts or conversations (project:x) `` | The only AI tool of an S task is a project, a saved prompt or a conversation. | `status: C`, `method: project:x`, `target: S`, `build: {size: S, kind: skill}` (§6, "What a skill is"); S only if a skill or an agent also carries it. |

@@ -249,6 +249,20 @@ TEXT_LISTS = ("departments", "holders", "gates", "gaps", "aliases", "sources", "
               "next", "by", "authors", "examples", "data", "sensitivity", "okrs", "teams",
               "shared_key_results", "tasks", "people", "skills", "zones", "formats", "fields",
               "written_by", "read_by")
+# The lists of texts or ids of a role, a process and a task, by the key that holds the mapping:
+# the section of the element, or `trigger` (of a process) and `reference` (of a role). One of
+# them written as one text (`next: SUPPORT-P1`) is read as the list of that text (normalize).
+# Not here: a key that holds one value (`blockers` of a process, `trigger` of a task), a list of
+# mappings (`entries`, `routing`, `handoffs`), and the other sections, where one key name is a
+# list for one kind and a single value for another (`data` of a container).
+LIST_KEYS = {
+    "roles": ("departments", "holders", "gates", "gaps", "aliases", "sources"),
+    "processes": ("departments", "steps", "gates", "tools", "method_gaps", "next", "aliases",
+                  "sources"),
+    "tasks": ("departments", "aliases", "tools", "data", "okrs", "by", "sources"),
+    "trigger": ("by",),
+    "reference": ("roles", "not_applicable"),
+}
 # The texts of a catalogue entry (departments, task types, data sources) that exist in several
 # languages: a map by language code, or a plain text (or list) taken as it is for every language.
 # `name_en` is retired (its value is `name.en`), still accepted.
@@ -736,9 +750,11 @@ def yaml_files(path):
 def normalize(value, key=None):
     """YAML 1.1 reads dates as date objects and yes/no as booleans: bring dates back to text,
     and the yes/no of `criteria` and of the `answer` to a good practice back to "yes"/"no"
-    (`fixed_path` stays a boolean). `trigger.by` written as one text (`by: SALES-T1.5`) becomes
-    the list of that text: every reader walks `by` as a list, and walked a text character by
-    character, so the id was neither checked nor linked in a chain (TEA-4180)."""
+    (`fixed_path` stays a boolean). A list of a role, a process or a task written as one text
+    (`next: SUPPORT-P1`, `trigger.by: SALES-T1.5`) becomes the list of that text (LIST_KEYS):
+    every reader walks these keys as lists, and walked a text character by character, so one
+    value got one message per character, was not checked as an id and was not linked in a chain
+    (TEA-4180, TEA-4181). `key` is the key that holds `value`: the section for an element."""
     if isinstance(value, bool) and key in ("criteria", "answer"):
         return "yes" if value else "no"
     if isinstance(value, (datetime.date, datetime.datetime)):
@@ -746,8 +762,9 @@ def normalize(value, key=None):
     if isinstance(value, dict):
         inner = "criteria" if key == "criteria" else None
         out = {str(k): normalize(v, inner or str(k)) for k, v in value.items()}
-        if key == "trigger" and isinstance(out.get("by"), str) and out["by"]:
-            out["by"] = [out["by"]]
+        for k in LIST_KEYS.get(key, ()):
+            if isinstance(out.get(k), str) and out[k]:
+                out[k] = [out[k]]
         return out
     if isinstance(value, list):
         return [normalize(v, key) for v in value]
@@ -891,7 +908,7 @@ def read_file(f, data, ref):
     ref["files"][name] = meta
     for list_name in LISTS:
         for item in data.get(list_name) or []:
-            item = normalize(item) if isinstance(item, dict) else {"id": repr(item)}
+            item = normalize(item, list_name) if isinstance(item, dict) else {"id": repr(item)}
             item["_file"] = name
             ref[list_name].append(item)
     for review in data.get(SKILL_REVIEWS) or []:
