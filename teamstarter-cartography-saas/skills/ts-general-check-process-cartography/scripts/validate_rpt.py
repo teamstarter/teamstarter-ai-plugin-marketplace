@@ -303,7 +303,8 @@ def check(path, reformat, starts=()):
         warnings += crud_warnings(ref, build_rpt)
         warnings += measure_warnings(ref) + workload_warnings(ref)
         warnings += chain_warnings(ref) + blocker_warnings(ref)
-        warnings += unused_tool_warnings(data) + reference_warnings(data)
+        # The roles as build_rpt.py read them: `reference.roles` written as one text is a list.
+        warnings += unused_tool_warnings(data) + reference_warnings({"roles": ref["roles"]})
         warnings += [tr("validate.data_alert", where=where, label=label, excerpt=excerpt)
                      for where, label, excerpt in preview_rpt.alerts(data)]
         if starts:
