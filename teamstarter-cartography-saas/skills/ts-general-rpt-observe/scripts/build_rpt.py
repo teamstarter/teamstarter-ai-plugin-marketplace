@@ -104,12 +104,13 @@ SKILL_REVIEWS = "skill_reviews"
 SKILL_REVIEW_KEYS = ("skill", "level", "date")
 # The evaluation of assets a card carries (README_operations.md §1.7, story 1.4 of « Évaluation
 # continue des assets »): an assistant answers the good practices that apply to an asset; each
-# entry names the asset by its tool id, its version, the formats it proposes the asset produces,
+# entry names the asset by its tool id (`asset: skill:…`) or, for an artifact, by its artifact id
+# (`artifact: art:…`, story 6.4), its version, the formats it proposes the asset produces,
 # and one answer per good practice (its key `CRI-n`, `yes`, `no` or `not_applicable`, and the
 # evidence that the answer holds). Which practices apply and which are measures is the
 # platform's rule (story 1.5): the format checks the form of each answer.
 ASSET_EVALUATIONS = "asset_evaluations"
-ASSET_EVALUATION_KEYS = ("asset", "version", "date", "output_formats", "answers")
+ASSET_EVALUATION_KEYS = ("asset", "artifact", "version", "date", "output_formats", "answers")
 ASSET_ANSWER_KEYS = ("practice", "answer", "evidence")
 PRACTICE_RE = re.compile(r"^CRI-[1-9][0-9]*$")
 # The referential's blocker register (README_operations.md §1.14).
@@ -1130,14 +1131,23 @@ def check_skill_review(r, idx):
 
 def check_asset_evaluation(e, idx):
     """An evaluation of an asset a card carries (`asset_evaluations`, README_operations.md §1.7):
-    the asset by its tool id, its version as a text, the date as YYYY-MM-DD, the output formats
-    in a list of known formats, then each answer (check_asset_answer)."""
-    where = f"{e['_file']} {ASSET_EVALUATIONS} {e.get('asset')}"
-    errors = [tr("check.required_missing", where=where, key="asset")] if "asset" not in e else []
+    the asset by its tool id (`asset`) or its artifact id (`artifact`, story 6.4), one of the two,
+    its version as a text, the date as YYYY-MM-DD, the output formats in a list of known formats,
+    then each answer (check_asset_answer)."""
+    named = e.get("asset") if e.get("asset") is not None else e.get("artifact")
+    where = f"{e['_file']} {ASSET_EVALUATIONS} {named}"
+    if "asset" not in e and "artifact" not in e:
+        errors = [tr("check.evaluation_asset_missing", where=where)]
+    elif "asset" in e and "artifact" in e:
+        errors = [tr("check.evaluation_asset_both", where=where)]
+    else:
+        errors = []
     errors += [tr("check.unknown_field_comma", where=where, key=k)
                for k in e if not k.startswith("_") and k not in ASSET_EVALUATION_KEYS]
     if e.get("asset") is not None:
         errors += check_ref(where, "asset", e["asset"], idx, ["tool"])
+    if e.get("artifact") is not None:
+        errors += check_ref(where, "artifact", e["artifact"], idx, ["artifact"])
     if e.get("version") is not None and not isinstance(e["version"], str):
         errors.append(tr("check.not_a_text", where=where, key="version",
                          value=repr(e["version"]), hint=""))
