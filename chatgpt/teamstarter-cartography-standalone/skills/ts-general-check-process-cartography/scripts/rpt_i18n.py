@@ -484,6 +484,15 @@ MESSAGES = {
     "check.evaluation_answers_not_list": {
         "en": "{where}: `answers` is a list of answers, one per good practice",
         "fr": "{where}: `answers` est une liste de réponses, une par bonne pratique"},
+    "check.evaluation_asset_both": {
+        "en": "{where}: `asset` and `artifact` both given: an evaluation names one asset",
+        "fr": "{where}: `asset` et `artifact` donnés ensemble : une évaluation nomme un seul "
+              "asset"},
+    "check.evaluation_asset_missing": {
+        "en": "{where}: an evaluation names its asset: `asset` (a skill, `skill:…`) or "
+              "`artifact` (an artifact, `art:…`)",
+        "fr": "{where}: une évaluation nomme son asset : `asset` (un skill, `skill:…`) ou "
+              "`artifact` (un artefact, `art:…`)"},
     "check.evaluation_evidence": {
         "en": "{where}: an answer gives its `evidence`, what was read or run to answer",
         "fr": "{where}: une réponse donne sa preuve (`evidence`), ce qui a été lu ou lancé "
