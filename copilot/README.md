@@ -17,8 +17,10 @@ teamstarter-core.zip
 ```
 
 Le connecteur est déclaré dans `agentConnectors` : serveur MCP distant
-`https://app.teamstarter.co/mcp`, sans bloc `authorization`. Le paquet ne dépend ainsi d'aucun
-enregistrement OAuth propre à un tenant et se distribue tel quel à tous les clients.
+`https://app.teamstarter.co/mcp`, authentification `OAuthPluginVault`. Son `referenceId` est
+l'enregistrement OAuth fait dans le portail des développeurs Teams du tenant Teamstarter : le
+même paquet sert tous les clients si cet enregistrement est réglé sur « Any Microsoft 365
+organization » (Restrict usage by org).
 
 Les plugins de cartographie ne sont pas portés : leur skill principal,
 `ts-general-check-process-cartography`, dépasse les 64 000 caractères qu'accepte Copilot pour un
@@ -33,9 +35,23 @@ Les plugins de cartographie ne sont pas portés : leur skill principal,
    (Applications → Gérer vos applications → Charger une application), et le déployer aux
    utilisateurs concernés.
 
-Le serveur MCP Teamstarter demande une connexion OAuth (PKCE obligatoire). Sans bloc
-`authorization`, c'est à Copilot de la mener à partir des métadonnées OAuth que publie le serveur :
-à vérifier dans un tenant de test avant de distribuer le paquet.
+## L'enregistrement OAuth (déjà fait, à refaire seulement s'il change)
+
+Dans le portail des développeurs Teams (Tools → OAuth client registration), avec un client OAuth
+créé par `https://app.teamstarter.co/oauth/register` pour l'adresse de retour
+`https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect` :
+
+| Champ | Valeur |
+|---|---|
+| Authorization endpoint | `https://app.teamstarter.co/oauth/authorize` |
+| Token et refresh endpoint | `https://app.teamstarter.co/oauth/token` |
+| Scope | `read-write` |
+| PKCE | activé (Teamstarter l'exige) |
+| Client secret | une valeur quelconque si le portail l'exige : le client Teamstarter est public |
+| Restrict usage by org | Any Microsoft 365 organization |
+
+L'identifiant d'enregistrement donné par le portail va dans `COPILOT_PLUGINS`
+(`authorization.referenceId`) de `scripts/check_plugins.py`, puis `--sync` et `--package`.
 
 ## Ne pas modifier ce dossier à la main
 

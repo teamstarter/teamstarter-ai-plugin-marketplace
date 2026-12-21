@@ -143,6 +143,19 @@ COPILOT_PLUGINS = {
                     " d'automatisation de l'organisation, avec le compte Teamstarter de"
                     " l'utilisateur."
                 ),
+                # Enregistrement OAuth du portail des développeurs Teams (Tools > OAuth client
+                # registration) fait dans le tenant Teamstarter, avec le client OAuth Teamstarter
+                # dont l'adresse de retour est
+                # https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect. Pour servir tous
+                # les clients : « Restrict usage by org » réglé sur « Any Microsoft 365
+                # organization ».
+                "authorization": {
+                    "type": "OAuthPluginVault",
+                    "referenceId": (
+                        "MWFmMGM3ZGItYzczMy00Nzc4LTg5ZDAtMDIwNjkxZTJhYzgzIyMzMjk0MDg1NS1kOGM0LTRlMTct"
+                        "OGU5MS02ZjA4MTlkZjg3NTA="
+                    ),
+                },
             }
         },
     }
@@ -354,9 +367,10 @@ def copilot_manifest(plugin_dir):
                 "displayName": connector["displayName"],
                 "description": connector["description"],
                 "toolSource": {
-                    # Sans « authorization » : le manifeste ne dépend d'aucun enregistrement
-                    # OAuth propre à un tenant, et le paquet est le même pour tous.
-                    "remoteMcpServer": {"mcpServerUrl": server["url"]}
+                    "remoteMcpServer": {
+                        "mcpServerUrl": server["url"],
+                        "authorization": connector["authorization"],
+                    }
                 },
             }
         )
