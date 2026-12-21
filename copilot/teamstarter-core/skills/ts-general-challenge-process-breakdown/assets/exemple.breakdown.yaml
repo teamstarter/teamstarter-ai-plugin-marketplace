@@ -1,0 +1,182 @@
+# Exemple rempli, format process-breakdown/v1. Nébulis Formation n'existe pas : ses personnes et
+# ses chiffres sont inventés. Vérifier : python3 scripts/check_breakdown.py assets/exemple.breakdown.yaml
+format: process-breakdown/v1
+meta:
+  title: « Gérer les sessions de formation », ligne de la fiche de poste de la chargée de formation
+  date: '2026-11-30'
+  language: fr
+  organization: Nébulis Formation (organisation fictive)
+  author: Inès Lambert, chargée de formation
+  sources:
+    - fiche de poste « Chargée de formation », ligne « Gérer les sessions de formation »
+    - entretien du 2026-11-30, trois séries de questions
+    - session « Manager avec l'IA » des 5 et 6 novembre 2026, reprise pas à pas
+
+verdict:
+  level: role
+  first_read: task
+  why: >-
+    Quatre sortes de cas arrivent (une session confirmée, une demande de report, un désistement
+    tardif, un litige) et chacune est traitée autrement. La session confirmée suit toujours le
+    même chemin : c'est un processus de ce rôle.
+  answers:
+    finished: {answer: 'no', evidence: '« ça ne s''arrête jamais, il y a toujours une session en cours »'}
+    fixed_order: {answer: 'no', evidence: 'un report ne suit pas les étapes d''une session confirmée'}
+    choice: {answer: 'yes', evidence: '« je regarde ce qui arrive et je décide : je lance la préparation, je déplace, ou je passe à Camille »'}
+  basis: declared
+
+roles:
+  - id: R1
+    name: Organiser les sessions de formation
+    mission: Faire en sorte que chaque session confirmée se tienne, soit évaluée et facturée.
+    holders: [Chargée de formation]
+    entries:
+      - {what: session confirmée par un client, from: équipe commerciale, frequency: 6 par mois}
+      - {what: demande de report, from: client, frequency: 1 par mois}
+      - {what: désistement à moins de trois jours, from: participant, frequency: 2 par mois}
+    routing:
+      - {case: Session confirmée par le client, to: P1}
+      - {case: Demande de report d'une session, to: T9}
+      - {case: Désistement d'un participant à moins de trois jours, to: T10}
+      - {case: Litige sur une facture, to: Direction (Camille Roche)}
+    fallback: Camille Roche
+
+processes:
+  - id: P1
+    name: Organiser une session de formation
+    role: R1
+    recurrence: recurring
+    trigger: {what: le client confirme la session par écrit, type: event, frequency: 6 par mois}
+    steps: [T1, T2, T3, T4, T5, T6, T7, T8]
+    phases:
+      - {name: Réserver, steps: [T1, T2], result: 'salle réservée, formateur confirmé, déroulé validé'}
+      - {name: Convoquer, steps: [T3, T4], result: 'convocations envoyées, dossier de la session prêt'}
+      - {name: Tenir, steps: [T5], result: session tenue et émargée}
+      - {name: Clôturer, steps: [T6, T7, T8], result: 'évaluations lues, attestations et facture envoyées'}
+    exit: Feuilles d'émargement signées, évaluations reçues, attestations et facture envoyées.
+    gates:
+      - {after: T2, who: Responsable pédagogique, what: valide le déroulé proposé par le formateur}
+    variants:
+      - {case: session financée par un OPCO, change: ajoute l'envoi du dossier de prise en charge après T1}
+    next: []
+
+tasks:
+  - id: T1
+    name: Réserver la salle et le formateur
+    role: R1
+    by: Chargée de formation
+    input: Dates confirmées, nombre d'inscrits
+    output: Salle réservée et formateur confirmé par écrit aux dates de la session
+    minutes: 30
+    wait_after: confirmation du formateur (un à deux jours)
+    tools: [agenda partagé, messagerie]
+    status: M
+
+  - id: T2
+    name: Adapter le déroulé de la session
+    role: R1
+    by: Formateur
+    input: Déroulé du catalogue, attentes écrites du client
+    output: Déroulé de la session envoyé au responsable pédagogique
+    minutes: 60
+    status: C
+
+  - id: T3
+    name: Envoyer les convocations aux participants
+    role: R1
+    by: Chargée de formation
+    input: Liste des inscrits, lieu et horaires confirmés, déroulé validé
+    output: Convocation reçue par chaque inscrit, avec le lieu, les horaires et le programme
+    minutes: 30
+    deadline: quinze jours avant la session
+    wait_after: réponses des participants (jusqu'à trois jours avant la session)
+    tools: [messagerie, modèle de convocation]
+    status: C
+    notes: Le modèle existe ; la liste des inscrits est recopiée à la main depuis le tableur.
+
+  - id: T4
+    name: Préparer le dossier de la session
+    role: R1
+    by: Chargée de formation
+    input: Liste définitive des participants, déroulé validé
+    output: Feuilles d'émargement, supports et questionnaire d'évaluation prêts dans le dossier de la session
+    minutes: 45
+    tools: [tableur, dossier partagé]
+    status: M
+
+  - id: T5
+    name: Animer la session
+    role: R1
+    by: Formateur
+    input: Dossier de la session
+    output: Session tenue, feuilles d'émargement signées par demi-journée
+    minutes: 840
+    live: true
+    status: J
+
+  - id: T6
+    name: Recueillir les évaluations des participants
+    role: R1
+    by: Outil d'enquête
+    input: Liste des participants présents
+    output: Questionnaire envoyé le soir du dernier jour, réponses enregistrées
+    wait_after: réponses des participants (cinq jours)
+    tools: [outil d'enquête]
+    status: A
+
+  - id: T7
+    name: Rédiger le bilan de la session
+    role: R1
+    by: Chargée de formation
+    input: Réponses au questionnaire, remarques du formateur
+    output: Bilan d'une page envoyé au client, avec les attestations de présence
+    minutes: 40
+    tools: [assistant IA, modèle de bilan]
+    status: C
+
+  - id: T8
+    name: Envoyer la facture de la session
+    role: R1
+    by: Comptable
+    input: Feuilles d'émargement signées, bon de commande
+    output: Facture envoyée au client, enregistrée dans le logiciel de facturation
+    minutes: 15
+    tools: [logiciel de facturation]
+    status: M
+
+  - id: T9
+    name: Déplacer une session
+    role: R1
+    by: Chargée de formation
+    input: Demande de report écrite du client
+    output: Nouvelles dates confirmées par le client et le formateur, participants prévenus
+    minutes: 45
+    status: M
+
+  - id: T10
+    name: Remplacer un participant qui se désiste
+    role: R1
+    by: Chargée de formation
+    input: Message du participant ou de son responsable
+    output: Remplaçant inscrit et convoqué, ou place annulée et client prévenu
+    minutes: 20
+    status: M
+
+open_questions:
+  - about: T6
+    question: Qui relance les participants qui n'ont pas répondu à l'évaluation ?
+    assumption: personne aujourd'hui ; le bilan part avec les réponses reçues au bout de cinq jours
+
+findings:
+  - about: « Gérer les sessions de formation » (fiche de poste)
+    kind: wrong-level
+    text: Écrite comme une tâche. Elle ne se termine jamais et reçoit quatre sortes de cas.
+    fix: Rôle R1, avec son routage ; la session confirmée devient le processus P1.
+  - about: « Préparer la session » (liste de tâches de la chargée de formation)
+    kind: too-large
+    text: Trois résultats, deux personnes et deux attentes dans une seule ligne.
+    fix: Remplacée par T1, T2, T3 et T4.
+  - about: « Attendre les réponses des participants » (liste de tâches de la chargée de formation)
+    kind: wait
+    text: Personne de l'équipe ne le fait ; ce sont les participants qui répondent.
+    fix: Attente écrite après T3 (wait_after).

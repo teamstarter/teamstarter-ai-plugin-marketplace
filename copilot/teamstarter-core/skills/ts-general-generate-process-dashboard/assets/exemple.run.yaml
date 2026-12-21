@@ -1,0 +1,172 @@
+# Exemple rempli, format process-run/v1. Nébulis Formation et son client n'existent pas : les
+# personnes, les chiffres et les liens sont inventés (domaine réservé .example).
+# Vérifier et construire la page :
+#   python3 scripts/build_dashboard.py assets/exemple.run.yaml --html page.html --today 2026-12-11
+format: process-run/v1
+meta:
+  title: Session « Manager avec l'IA », 9 et 10 décembre 2026
+  short_title: Session Manager avec l'IA
+  process: Organiser une session de formation
+  organization: Nébulis Formation (organisation fictive)
+  pitch: >-
+    Douze managers de Brume & Fils suivent deux jours de formation à Lyon. Cette page dit où en
+    est la session, de la réservation de la salle à l'envoi de la facture.
+  why: >-
+    Brume & Fils a confirmé la session par écrit le 17 novembre 2026, pour douze managers, aux
+    dates des 9 et 10 décembre.
+  goal: Feuilles d'émargement signées, évaluations reçues, attestations et facture envoyées.
+  observations:
+    - 'Lu dans le bon de commande : paiement à 30 jours après réception de la facture.'
+    - 'Conviction (Inès Lambert, 17 novembre 2026) : les managers de ce client répondent peu aux questionnaires ; prévoir une relance.'
+    - 'Variante connue du processus : une session financée par un OPCO ajoute l''envoi du dossier de prise en charge.'
+  owner: Inès Lambert
+  sponsor: Camille Roche
+  people:
+    - {role: Formateur, name: Thomas Morel}
+    - {role: Comptable, name: Sarah Petit}
+  started: '2026-11-17'
+  due: '2026-12-18'
+  updated: '2026-12-11'
+  state: running
+  language: fr
+  url: https://nebulis-formation.example/suivi/session-manager-ia-2026-12
+  links:
+    - {label: Dossier de la session, url: 'https://nebulis-formation.example/dossiers/session-manager-ia-2026-12'}
+    - {label: Bon de commande, url: 'https://nebulis-formation.example/dossiers/session-manager-ia-2026-12/bon-de-commande'}
+  sources:
+    - découpage « Gérer les sessions de formation » (30 novembre 2026), processus P1
+    - bon de commande de Brume & Fils du 17 novembre 2026
+    - messages d'Inès Lambert et de Thomas Morel, du 17 novembre au 11 décembre 2026
+
+objects:
+  - {name: Session, what: Deux jours de formation pour un groupe d'un client., here: 'Confirmée le 17 novembre, tenue les 9 et 10 décembre.'}
+  - {name: Convocation, what: 'Le message qui donne à chaque inscrit le lieu, les horaires et le programme.', here: Douze envoyées le 25 novembre.}
+  - {name: Feuille d'émargement, what: La preuve de présence signée par demi-journée., here: Quatre demi-journées ; elle déclenche la facture.}
+  - {name: Bilan, what: La page envoyée au client avec les évaluations et les attestations., here: Rédigé le 11 décembre ; à valider avant envoi.}
+  - {name: Facture, what: La facture de la session au client., here: À envoyer avant le 18 décembre.}
+
+steps:
+  - id: 1
+    name: Réserver
+    status: done
+    date: '2026-11-19'
+    who: Inès Lambert
+    produced_by: tâches T1 et T2 du découpage
+    output: salle réservée, formateur confirmé, déroulé validé
+    mode: M
+    gate: {who: Camille Roche, what: valide le déroulé proposé par le formateur, state: passed, date: '2026-11-19'}
+    items:
+      - name: Réserver la salle et le formateur
+        state: done
+        who: Inès Lambert
+        date: '2026-11-18'
+        content: >-
+          Salle « Atelier 2 » réservée les 9 et 10 décembre. Thomas Morel a confirmé par message
+          le 18 novembre.
+        source: agenda partagé ; message de Thomas Morel du 18 novembre 2026
+      - name: Adapter le déroulé de la session
+        state: done
+        who: Thomas Morel
+        date: '2026-11-18'
+        content: >-
+          Déroulé en quatre demi-journées envoyé le 18 novembre. La demi-journée 3 part des cas
+          apportés par les participants.
+        source: message de Thomas Morel du 18 novembre 2026
+
+  - id: 2
+    name: Convoquer
+    status: done
+    date: '2026-12-02'
+    who: Inès Lambert
+    produced_by: tâches T3 et T4 du découpage
+    output: convocations envoyées, dossier de la session prêt
+    mode: C
+    items:
+      - name: Envoyer les convocations aux participants
+        state: done
+        who: Inès Lambert
+        date: '2026-11-25'
+        content: Douze convocations envoyées le 25 novembre, avec le lieu, les horaires et le programme.
+        source: boîte d'envoi d'Inès Lambert
+      - name: 'Attente : réponses des participants'
+        state: done
+        date: '2026-12-04'
+        content: |
+          Douze participants confirmés le 4 décembre.
+
+          - 11 confirmations reçues au 2 décembre
+          - 1 désistement le 3 décembre, remplacé le lendemain (voir le journal)
+        source: tableur des inscrits
+      - name: Préparer le dossier de la session
+        state: missing
+        who: Inès Lambert
+        date: '2026-12-02'
+        content: Supports et questionnaire d'évaluation dans le dossier de la session.
+        missing: la feuille d'émargement signée de la deuxième journée n'est pas dans le dossier
+        source: dossier de la session, lu le 11 décembre 2026
+
+  - id: 3
+    name: Tenir
+    status: done
+    date: '2026-12-10'
+    who: Thomas Morel
+    produced_by: tâche T5 du découpage
+    output: session tenue et émargée
+    mode: J
+    items:
+      - name: Animer la session
+        state: done
+        who: Thomas Morel
+        date: '2026-12-10'
+        content: Session tenue les 9 et 10 décembre. Onze présents sur douze inscrits, les deux jours.
+        source: message de Thomas Morel du 10 décembre 2026
+
+  - id: 4
+    name: Clôturer
+    status: doing
+    started: '2026-12-10'
+    due: '2026-12-18'
+    who: Inès Lambert, Sarah Petit
+    produced_by: tâches T6, T7 et T8 du découpage
+    output: évaluations lues, attestations et facture envoyées
+    items:
+      - name: Recueillir les évaluations des participants
+        state: done
+        who: outil d'enquête
+        date: '2026-12-10'
+        content: >-
+          Questionnaire envoyé le 10 décembre au soir par l'outil d'enquête. Sept réponses sur
+          onze au 11 décembre ; les réponses sont acceptées jusqu'au 15.
+        source: outil d'enquête, lu le 11 décembre 2026
+      - name: Rédiger le bilan de la session
+        state: proposed
+        who: Inès Lambert
+        date: '2026-12-11'
+        due: '2026-12-15'
+        validator: Camille Roche
+        content: >-
+          Brouillon d'une page écrit le 11 décembre avec les sept premières réponses. Note
+          moyenne de 4,4 sur 5 ; deux demandes d'un temps de pratique plus long.
+        source: dossier de la session
+      - name: Envoyer la facture de la session
+        state: todo
+        fills: 'Sarah Petit, à partir des feuilles d''émargement signées et du bon de commande : facture envoyée au client et enregistrée dans le logiciel de facturation.'
+
+questions:
+  - id: Q1
+    text: La session est-elle financée par un OPCO ?
+    state: closed
+    answer: Non, le client paie directement. Pas de dossier de prise en charge.
+    date: '2026-11-17'
+  - id: Q2
+    text: Le client veut-il une facture pour le groupe ou une facture par participant ?
+    owner: Léa Martin
+    blocks: 4
+    state: open
+    asked: '2026-12-11'
+
+log:
+  - {date: '2026-11-17', who: Léa Martin, what: Session confirmée par le client ; suivi ouvert.}
+  - {date: '2026-11-25', who: Inès Lambert, what: Convocations envoyées aux douze inscrits.}
+  - {date: '2026-12-04', who: Inès Lambert, what: 'Un participant se désiste le 3 décembre ; son remplaçant est inscrit et convoqué le 4.'}
+  - {date: '2026-12-10', who: Thomas Morel, what: 'Session tenue, onze présents sur douze.'}
