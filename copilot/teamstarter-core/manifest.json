@@ -67,11 +67,7 @@
       "description": "Le connecteur MCP Teamstarter : projets, skills, blocages et idées d'automatisation de l'organisation, avec le compte Teamstarter de l'utilisateur.",
       "toolSource": {
         "remoteMcpServer": {
-          "mcpServerUrl": "https://app.teamstarter.co/mcp",
-          "authorization": {
-            "type": "OAuthPluginVault",
-            "referenceId": "teamstarter-core-teamstarter-auth"
-          }
+          "mcpServerUrl": "https://app.teamstarter.co/mcp"
         }
       }
     }

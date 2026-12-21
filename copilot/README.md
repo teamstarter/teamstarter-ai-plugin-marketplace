@@ -17,7 +17,8 @@ teamstarter-core.zip
 ```
 
 Le connecteur est déclaré dans `agentConnectors` : serveur MCP distant
-`https://app.teamstarter.co/mcp`, authentification OAuth (`OAuthPluginVault`).
+`https://app.teamstarter.co/mcp`, sans bloc `authorization`. Le paquet ne dépend ainsi d'aucun
+enregistrement OAuth propre à un tenant et se distribue tel quel à tous les clients.
 
 Les plugins de cartographie ne sont pas portés : leur skill principal,
 `ts-general-check-process-cartography`, dépasse les 64 000 caractères qu'accepte Copilot pour un
@@ -25,25 +26,16 @@ Les plugins de cartographie ne sont pas portés : leur skill principal,
 
 ## Installer dans Microsoft 365 Copilot
 
-1. Le paquet s'écrit dans `dist/copilot/teamstarter-core.zip` (étape 2).
-2. Enregistrer l'OAuth du connecteur dans le portail des développeurs Teams (Tools → OAuth client
-   registration) : client OAuth Teamstarter dont l'adresse de retour est
-   `https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect`, autorisation
-   `https://app.teamstarter.co/oauth/authorize`, jeton et renouvellement
-   `https://app.teamstarter.co/oauth/token`, scope `read-write`, PKCE activé (Teamstarter
-   l'exige). Le client Teamstarter est public : si le portail exige un secret, une valeur
-   quelconque convient, Teamstarter l'ignore.
-   L'identifiant d'enregistrement donné par le portail contient l'ID du tenant : il ne s'écrit pas
-   dans ce dépôt public. Construire le zip avec :
-   `TEAMSTARTER_COPILOT_OAUTH_REFERENCE_ID=<identifiant> python3 scripts/check_plugins.py --package`.
-   Sans cette variable, le zip garde un `referenceId` provisoire et le MCP ne se connecte pas.
-3. Téléverser le zip dans le centre d'administration Microsoft 365 (Paramètres → Applications
+1. Écrire le paquet : `python3 scripts/check_plugins.py --package` écrit
+   `dist/copilot/teamstarter-core.zip`.
+2. Téléverser le zip dans le centre d'administration Microsoft 365 (Paramètres → Applications
    intégrées → Charger une application personnalisée), ou dans Teams pour un essai
    (Applications → Gérer vos applications → Charger une application), et le déployer aux
    utilisateurs concernés.
 
-Chaque utilisateur se connecte ensuite une fois avec son compte Teamstarter quand Copilot appelle
-le connecteur.
+Le serveur MCP Teamstarter demande une connexion OAuth (PKCE obligatoire). Sans bloc
+`authorization`, c'est à Copilot de la mener à partir des métadonnées OAuth que publie le serveur :
+à vérifier dans un tenant de test avant de distribuer le paquet.
 
 ## Ne pas modifier ce dossier à la main
 
