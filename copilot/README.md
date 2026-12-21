@@ -1,7 +1,16 @@
-# Plugin Teamstarter pour Microsoft 365 Copilot
+# Plugins Teamstarter pour Microsoft 365 Copilot
 
-Ce dossier contient le plugin `teamstarter-core` au format de Microsoft 365 Copilot (Copilot
-Cowork) : un paquet d'app Microsoft 365, au manifeste `devPreview`.
+Ce dossier contient les plugins du dépôt au format de Microsoft 365 Copilot (Copilot Cowork) : un
+paquet d'app Microsoft 365 par plugin, au manifeste `devPreview`.
+
+| Paquet | Contenu | Connecteur |
+|---|---|---|
+| `teamstarter-core.zip` | projets, skills, blocages, deslop, processus | oui |
+| `teamstarter-cartography-standalone.zip` | cartographie RPT tenue en fichiers | non |
+| `teamstarter-cartography-saas.zip` | cartographie dans la plateforme Teamstarter | oui |
+
+Une organisation installe `teamstarter-core` et un seul des deux plugins de cartographie : ils
+portent des skills de même nom.
 
 ```
 teamstarter-core.zip
@@ -22,14 +31,17 @@ l'enregistrement OAuth fait dans le portail des développeurs Teams du tenant Te
 même paquet sert tous les clients si cet enregistrement est réglé sur « Any Microsoft 365
 organization » (Restrict usage by org).
 
-Les plugins de cartographie ne sont pas portés : leur skill principal,
-`ts-general-check-process-cartography`, dépasse les 64 000 caractères qu'accepte Copilot pour un
-`SKILL.md`.
+`ts-general-check-process-cartography` dépasse les 64 000 caractères qu'accepte Copilot pour un
+`SKILL.md`. Dans sa copie Copilot seulement, des sections entières (« The model », « Blockers »,
+« Access to the OS and recurring agents », « Updating a map already sent » et, pour `saas`,
+« Updating one task ») passent dans `references/` ; leur titre reste dans `SKILL.md` avec un
+renvoi vers le fichier. Sa source est dans le dépôt teamstarter : le découpage se règle dans
+`COPILOT_SPLITS` de `scripts/check_plugins.py`.
 
 ## Installer dans Microsoft 365 Copilot
 
-1. Écrire le paquet : `python3 scripts/check_plugins.py --package` écrit
-   `dist/copilot/teamstarter-core.zip`.
+1. Écrire les paquets : `python3 scripts/check_plugins.py --package` écrit
+   `dist/copilot/<plugin>.zip`.
 2. Téléverser le zip dans le centre d'administration Microsoft 365 (Paramètres → Applications
    intégrées → Charger une application personnalisée), ou dans Teams pour un essai
    (Applications → Gérer vos applications → Charger une application), et le déployer aux
@@ -49,6 +61,7 @@ créé par `https://app.teamstarter.co/oauth/register` pour l'adresse de retour
 | PKCE | activé (Teamstarter l'exige) |
 | Client secret | une valeur quelconque si le portail l'exige : le client Teamstarter est public |
 | Restrict usage by org | Any Microsoft 365 organization |
+| Restrict usage by app | Any Teams app, ou laisser vide : `teamstarter-core` et `teamstarter-cartography-saas` partagent cet enregistrement |
 
 L'identifiant d'enregistrement donné par le portail va dans `COPILOT_PLUGINS`
 (`authorization.referenceId`) de `scripts/check_plugins.py`, puis `--sync` et `--package`.

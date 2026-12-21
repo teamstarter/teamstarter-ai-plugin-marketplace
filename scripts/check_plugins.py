@@ -107,10 +107,12 @@ CHATGPT_NOTE = (
 # manifest.json (manifeste « devPreview ») avec agentSkills (un dossier par skill) et
 # agentConnectors (le serveur MCP distant), color.png (192 x 192) et outline.png (32 x 32, blanc
 # sur fond transparent), skills/<nom>/SKILL.md. Copilot refuse un SKILL.md de plus de 64 000
-# caractères. Seul teamstarter-core y est porté : le skill principal des plugins de cartographie
-# (ts-general-check-process-cartography) dépasse cette limite et sa source est dans le dépôt
-# teamstarter. --sync écrit copilot/<plugin>/manifest.json et skills/ ; les icônes et
-# copilot/README.md s'écrivent à la main.
+# caractères : un skill plus long voit des sections entières passer dans references/ dans la copie
+# Copilot seulement (COPILOT_SPLITS), son titre restant dans SKILL.md avec un renvoi, pour que les
+# renvois d'une section à l'autre (« see "The model" ») mènent toujours quelque part. Les deux
+# plugins de cartographie deviennent deux plugins Copilot, qui ne s'installent pas ensemble.
+# --sync écrit copilot/<plugin>/manifest.json et skills/ ; les icônes et copilot/README.md
+# s'écrivent à la main.
 COPILOT_DIR = ROOT / "copilot"
 COPILOT_SKILL_MAX = 64000
 COPILOT_MAX_SKILLS = 20
@@ -158,7 +160,43 @@ COPILOT_PLUGINS = {
                 },
             }
         },
-    }
+    },
+    "teamstarter-cartography-standalone": {
+        "name": {
+            "short": "Teamstarter Carto (fichiers)",
+            "full": "Teamstarter : cartographie des rôles, processus et tâches, en fichiers",
+        },
+        "short_description": "Cartographier son travail et ses données, référentiel RPT tenu en fichiers.",
+        "accentColor": "#7D84FE",
+        "connectors": {},
+    },
+    "teamstarter-cartography-saas": {
+        "name": {
+            "short": "Teamstarter Carto",
+            "full": "Teamstarter : cartographie des rôles, processus et tâches, dans la plateforme",
+        },
+        "short_description": "Cartographier son travail et ses données dans la Cartographie Teamstarter.",
+        "accentColor": "#7D84FE",
+        "connectors": {},
+    },
+}
+# Le connecteur de teamstarter-cartography-saas est celui de teamstarter-core, même enregistrement.
+COPILOT_PLUGINS["teamstarter-cartography-saas"]["connectors"] = COPILOT_PLUGINS[
+    "teamstarter-core"
+]["connectors"]
+
+# Sections déplacées dans references/ dans la copie Copilot : (plugin, skill) -> [(titre exact de
+# la section dans SKILL.md, fichier de references/)]. Le skill source est dans le dépôt teamstarter.
+_CARTO_SPLITS = [
+    ("## The model", "model.md"),
+    ("## Blockers", "blockers.md"),
+    ("## Access to the OS and recurring agents", "os-access-and-agents.md"),
+    ("## Updating a map already sent", "updating-a-map.md"),
+]
+COPILOT_SPLITS = {
+    ("teamstarter-cartography-standalone", "ts-general-check-process-cartography"): _CARTO_SPLITS,
+    ("teamstarter-cartography-saas", "ts-general-check-process-cartography"): _CARTO_SPLITS
+    + [("## Updating one task", "updating-one-task.md")],
 }
 
 ALLOWED_FRONTMATTER_KEYS = {
@@ -350,6 +388,56 @@ def check_chatgpt(expected, errors, sync):
             directory.rmdir()
 
 
+def split_sections(text, moves, where, errors):
+    """Retire de text les sections de moves ; renvoie (texte, {fichier: contenu})."""
+    lines = text.split("\n")
+    headings, fence = [], False
+    for index, line in enumerate(lines):
+        if line.startswith("```"):
+            fence = not fence
+        elif not fence and re.match(r"^#{1,2} ", line):
+            headings.append(index)
+    headings.append(len(lines))
+    moved = {}
+    for title, filename in moves:
+        starts = [i for i in headings[:-1] if lines[i] == title]
+        if len(starts) != 1:
+            errors.append(f"{where} : section « {title} » introuvable ou en double")
+            continue
+        start = starts[0]
+        end = next(i for i in headings if i > start)
+        body = "\n".join(lines[start + 1 : end]).strip("\n")
+        moved[f"references/{filename}"] = f"# {title[3:]}\n\n{body}\n"
+        pointer = (
+            f"Read `references/{filename}` and follow it: this whole section is there. It was"
+            " moved out of this file so that it stays within the 64,000 characters Copilot"
+            " accepts for a SKILL.md."
+        )
+        lines[start + 1 : end] = ["", pointer, ""]
+        shift = 3 - (end - start - 1)
+        headings = [i if i <= start else i + shift for i in headings]
+    return "\n".join(lines), moved
+
+
+def copilot_skill_files(plugin_dir, skill_dir, errors):
+    """Fichiers d'un skill dans la copie Copilot : chemin relatif au skill -> Path ou octets."""
+    files = {
+        path.relative_to(skill_dir).as_posix(): path
+        for path in sorted(skill_dir.rglob("*"))
+        if path.is_file() and not EXCLUDED_FROM_ZIP & set(path.parts)
+    }
+    moves = COPILOT_SPLITS.get((plugin_dir.name, skill_dir.name))
+    if moves:
+        where = skill_dir.relative_to(ROOT)
+        text, moved = split_sections(files["SKILL.md"].read_text("utf-8"), moves, where, errors)
+        files["SKILL.md"] = text.encode()
+        for relative, content in moved.items():
+            if relative in files:
+                errors.append(f"{where} : {relative} existe déjà, choisir un autre nom")
+            files[relative] = content.encode()
+    return files
+
+
 def copilot_manifest(plugin_dir):
     """manifest.json du paquet Microsoft 365 Copilot d'un plugin de COPILOT_PLUGINS."""
     plugin = json.loads((plugin_dir / ".claude-plugin" / "plugin.json").read_text("utf-8"))
@@ -413,11 +501,14 @@ def check_copilot_plugin(plugin_dir, errors):
     if len(manifest["agentSkills"]) > COPILOT_MAX_SKILLS:
         errors.append(f"{where} : plus de {COPILOT_MAX_SKILLS} skills")
     for skill_dir in sorted(p for p in (plugin_dir / "skills").iterdir() if p.is_dir()):
-        size = len((skill_dir / "SKILL.md").read_text(encoding="utf-8"))
+        skill_md = copilot_skill_files(plugin_dir, skill_dir, errors)["SKILL.md"]
+        content = skill_md.read_bytes() if isinstance(skill_md, Path) else skill_md
+        size = len(content.decode("utf-8"))
         if size > COPILOT_SKILL_MAX:
             errors.append(
-                f"{skill_dir.relative_to(ROOT)} : SKILL.md de {size} caractères"
+                f"{where}/skills/{skill_dir.name} : SKILL.md de {size} caractères"
                 f" ({COPILOT_SKILL_MAX} max dans Copilot) : déplacer du détail dans references/"
+                " (à la source, ou par COPILOT_SPLITS)"
             )
     for icon, expected in COPILOT_ICONS.items():
         path = COPILOT_DIR / plugin_dir.name / icon
@@ -435,9 +526,9 @@ def copilot_expected(plugin_dirs):
             continue
         manifest = json.dumps(copilot_manifest(plugin_dir), ensure_ascii=False, indent=2) + "\n"
         expected[f"{plugin_dir.name}/manifest.json"] = manifest.encode()
-        for path in sorted((plugin_dir / "skills").rglob("*")):
-            if path.is_file() and not EXCLUDED_FROM_ZIP & set(path.parts):
-                expected[path.relative_to(plugin_dir.parent).as_posix()] = path
+        for skill_dir in sorted(p for p in (plugin_dir / "skills").iterdir() if p.is_dir()):
+            for relative, source in copilot_skill_files(plugin_dir, skill_dir, []).items():
+                expected[f"{plugin_dir.name}/skills/{skill_dir.name}/{relative}"] = source
     return expected
 
 

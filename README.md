@@ -15,7 +15,7 @@ tâches](#cartographier-ses-rôles-processus-et-tâches-rpt)).
 
 Les plugins sont au format des plugins Claude, que ChatGPT sait aussi lire ; ChatGPT importe leur
 copie du dossier [`chatgpt/`](chatgpt/README.md), sans déclaration de serveur MCP ; Microsoft 365
-Copilot reçoit `teamstarter-core` en paquet d'app, du dossier [`copilot/`](copilot/README.md). Un plugin
+Copilot reçoit chaque plugin en paquet d'app, du dossier [`copilot/`](copilot/README.md). Un plugin
 réunit :
 
 - des **skills** : la méthode, écrite en Markdown, que l'outil IA suit étape par étape ;
@@ -387,7 +387,7 @@ fichiers, `teamstarter-cartography-saas` une fois la Cartographie ouverte dans l
 | claude.ai, Cowork (compte individuel) | Personnaliser → Plugins → Ajouter → téléverser `teamstarter-core.zip`, et le zip du plugin de cartographie de votre mode (voir [Empaqueter](#empaqueter)), puis connecter le connecteur depuis l'onglet Connecteurs du plugin. |
 | claude.ai (Team, Enterprise) | Paramètres de l'organisation → Plugins et skills : le propriétaire téléverse le zip, ou synchronise un dépôt GitHub qu'il contrôle (une copie de celui-ci), et choisit qui a le plugin (disponible, installé par défaut, obligatoire). |
 | ChatGPT (Business, Enterprise, Edu) | Un administrateur du workspace ajoute le connecteur comme app du workspace (serveur MCP personnalisé `https://app.teamstarter.co/mcp`, OAuth), puis importe le marketplace depuis GitHub avec le **chemin `chatgpt`** : le plugin y est sans `.mcp.json` et tourne sur le web, dans l'app mobile et dans l'app de bureau. Chaque membre connecte l'app Teamstarter une fois. Importé avec le chemin vide, le plugin déclare le connecteur dans `.mcp.json`, et ChatGPT le marque « Desktop only » : il ne tourne ni sur le web ni dans l'app mobile. Étapes : [chatgpt/README.md](chatgpt/README.md). Les skills seuls se téléversent depuis `dist/skills/<plugin>/`. |
-| Microsoft 365 Copilot | `teamstarter-core` seulement. Un administrateur téléverse `dist/copilot/teamstarter-core.zip` (manifeste `devPreview` avec `agentSkills` et `agentConnectors`, connecteur en `OAuthPluginVault` sur l'enregistrement OAuth du tenant Teamstarter) dans le centre d'administration Microsoft 365. Chaque `SKILL.md` y tient en 64 000 caractères au plus. Étapes : [copilot/README.md](copilot/README.md). |
+| Microsoft 365 Copilot | Un administrateur téléverse `dist/copilot/teamstarter-core.zip` et, s'il cartographie, `teamstarter-cartography-standalone.zip` ou `teamstarter-cartography-saas.zip` (manifeste `devPreview` avec `agentSkills` et `agentConnectors`, connecteur en `OAuthPluginVault` sur l'enregistrement OAuth du tenant Teamstarter) dans le centre d'administration Microsoft 365. Chaque `SKILL.md` y tient en 64 000 caractères au plus. Étapes : [copilot/README.md](copilot/README.md). |
 
 ### Adresse du connecteur
 
