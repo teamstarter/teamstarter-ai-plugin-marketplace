@@ -38,6 +38,7 @@ Stdlib uniquement.
 """
 
 import json
+import os
 import re
 import struct
 import uuid
@@ -112,6 +113,10 @@ CHATGPT_NOTE = (
 # teamstarter. --sync écrit copilot/<plugin>/manifest.json et skills/ ; les icônes et
 # copilot/README.md s'écrivent à la main.
 COPILOT_DIR = ROOT / "copilot"
+# L'enregistrement OAuth du portail des développeurs Teams appartient au tenant Microsoft 365 qui
+# l'a créé, et son identifiant contient l'ID de ce tenant : il ne s'écrit pas dans ce dépôt public.
+# --package le prend dans cette variable d'environnement et le met dans le zip seulement.
+COPILOT_REFERENCE_ENV = "TEAMSTARTER_COPILOT_OAUTH_REFERENCE_ID"
 COPILOT_SKILL_MAX = 64000
 COPILOT_MAX_SKILLS = 20
 COPILOT_HANDWRITTEN = {"README.md", "color.png", "outline.png"}
@@ -469,10 +474,11 @@ def check_copilot(expected, errors, sync):
             directory.rmdir()
 
 
-def zip_dir(directory, target, prefix):
+def zip_dir(directory, target, prefix, skip=()):
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(directory.rglob("*")):
-            if path.is_file() and not EXCLUDED_FROM_ZIP & set(path.parts):
+            relative = path.relative_to(directory).as_posix()
+            if path.is_file() and not EXCLUDED_FROM_ZIP & set(path.parts) and relative not in skip:
                 archive.write(path, Path(prefix) / path.relative_to(directory))
 
 
@@ -487,7 +493,24 @@ def package(plugin_dirs):
         zip_dir(chatgpt_dir, dist / "chatgpt" / f"{plugin_dir.name}.zip", "")
         if plugin_dir.name in COPILOT_PLUGINS:
             copilot_dir = COPILOT_DIR / plugin_dir.name
-            zip_dir(copilot_dir, dist / "copilot" / f"{plugin_dir.name}.zip", "")
+            target = dist / "copilot" / f"{plugin_dir.name}.zip"
+            zip_dir(copilot_dir, target, "", skip={"manifest.json"})
+            manifest = copilot_manifest(plugin_dir)
+            reference_id = os.environ.get(COPILOT_REFERENCE_ENV, "").strip()
+            if reference_id:
+                for connector in manifest.get("agentConnectors", []):
+                    connector["toolSource"]["remoteMcpServer"]["authorization"][
+                        "referenceId"
+                    ] = reference_id
+            else:
+                print(
+                    f"attention : {COPILOT_REFERENCE_ENV} vide, {target.relative_to(ROOT)} garde"
+                    " un referenceId provisoire et Copilot ne pourra pas connecter le MCP"
+                )
+            with zipfile.ZipFile(target, "a", zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr(
+                    "manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+                )
         skills_dist = dist / "skills" / plugin_dir.name
         skills_dist.mkdir(parents=True)
         for skill_dir in sorted(p for p in (plugin_dir / "skills").iterdir() if p.is_dir()):

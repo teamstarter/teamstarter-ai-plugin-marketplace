@@ -25,13 +25,18 @@ Les plugins de cartographie ne sont pas portés : leur skill principal,
 
 ## Installer dans Microsoft 365 Copilot
 
-1. Écrire le paquet : `python3 scripts/check_plugins.py --package` écrit
-   `dist/copilot/teamstarter-core.zip`.
+1. Le paquet s'écrit dans `dist/copilot/teamstarter-core.zip` (étape 2).
 2. Enregistrer l'OAuth du connecteur dans le portail des développeurs Teams (Tools → OAuth client
-   registration), avec le client OAuth de `https://app.teamstarter.co/mcp`. Reporter
-   l'identifiant de l'enregistrement dans `COPILOT_PLUGINS` de `scripts/check_plugins.py`
-   (`authorization.referenceId`, aujourd'hui `teamstarter-core-teamstarter-auth`), puis
-   relancer `--sync` et `--package`.
+   registration) : client OAuth Teamstarter dont l'adresse de retour est
+   `https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect`, autorisation
+   `https://app.teamstarter.co/oauth/authorize`, jeton et renouvellement
+   `https://app.teamstarter.co/oauth/token`, scope `read-write`, PKCE activé (Teamstarter
+   l'exige). Le client Teamstarter est public : si le portail exige un secret, une valeur
+   quelconque convient, Teamstarter l'ignore.
+   L'identifiant d'enregistrement donné par le portail contient l'ID du tenant : il ne s'écrit pas
+   dans ce dépôt public. Construire le zip avec :
+   `TEAMSTARTER_COPILOT_OAUTH_REFERENCE_ID=<identifiant> python3 scripts/check_plugins.py --package`.
+   Sans cette variable, le zip garde un `referenceId` provisoire et le MCP ne se connecte pas.
 3. Téléverser le zip dans le centre d'administration Microsoft 365 (Paramètres → Applications
    intégrées → Charger une application personnalisée), ou dans Teams pour un essai
    (Applications → Gérer vos applications → Charger une application), et le déployer aux
