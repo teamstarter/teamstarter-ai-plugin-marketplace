@@ -1,17 +1,17 @@
 ---
 name: ts-general-creer-skill
 description: >-
-  Point d'entrée quand l'utilisateur veut créer un skill, un agent IA ou automatiser une tâche
-  avec Claude, via le connecteur MCP Teamstarter. Regarde si une idée ou un skill proche existe,
-  présente les étapes, comprend la tâche, crée le skill dans Teamstarter sans le demander, écrit
-  la structuration sans validation, ne demande que ce qui manque, fait la fiche et l'audit,
-  l'envoie en validation ou le publie sans demander quand l'organisation ne modère pas,
-  construit le skill selon le prompt de création de Teamstarter, le
-  teste par sous-agents avec et sans lui comme skill-creator, le fait valider sur son schéma SVG
-  et ses tests, puis l'enregistre. Déclenche SYSTÉMATIQUEMENT, avant skill-creator, dès que
-  l'utilisateur mentionne "créer un skill", "nouveau skill", "créer un agent", "automatiser une
-  tâche avec Claude", "crée le skill de", "reprendre mon skill", "où en est mon skill",
-  "modifier mon skill", "usage de mon skill", ou colle le prompt de création de Teamstarter ("Crée un agent IA en suivant…").
+  Point d'entrée quand l'utilisateur veut créer ou mettre à jour un skill, un agent IA, ou
+  automatiser une tâche avec Claude, via le connecteur MCP Teamstarter. Création : cherche une
+  idée ou un skill proche, comprend la tâche, la structure dans Teamstarter en ne demandant que ce
+  qui manque, fait la fiche et l'audit, l'envoie en validation ou le publie, construit le skill
+  selon le prompt de Teamstarter, le teste par sous-agents, le fait valider, l'enregistre. Mise à
+  jour, du sien ou de celui d'un collègue : modifie le skill de son propriétaire, sinon prépare une
+  note de modification pour ce propriétaire. Déclenche SYSTÉMATIQUEMENT, avant skill-creator, dès
+  que l'utilisateur mentionne "créer un skill", "nouveau skill", "créer un agent", "automatiser
+  une tâche avec Claude", "crée le skill de", "reprendre mon skill", "où en est mon skill",
+  "modifier mon skill", "mets à jour le skill", "usage de mon skill", ou colle le prompt de
+  création de Teamstarter ("Crée un agent IA en suivant…").
 ---
 
 # Créer un skill avec Teamstarter
@@ -29,7 +29,8 @@ le moins possible : l'utilisateur décrit sa tâche, ne répond qu'aux questions
 dont la réponse manque, répond aux questions de construction que le prompt de Teamstarter fait
 poser, puis valide le skill à la fin, sur son schéma SVG et ses résultats de test, avant qu'il
 soit enregistré. Il sert aussi à reprendre un skill commencé, à faire l'étape suivante d'un skill
-déjà validé, à modifier un skill existant, à lire son utilisation ou à déclarer un blocage.
+déjà validé, à mettre à jour un skill existant (le sien, ou celui d'un collègue par une note de
+modification), à lire son utilisation ou à déclarer un blocage.
 
 Il passe avant `skill-creator`. Trois textes servent à la création ; chacun a sa partie et ne
 réécrit pas celle des autres :
@@ -112,7 +113,8 @@ se suit en entier, pas seulement pour le format (règle 5).
    structuration dont la réponse manque (étape 2, noms des co-porteurs compris), le choix de
    l'objectif s'il y en a plusieurs, ce que l'audit ne permet pas de trancher seul,
    les questions que le prompt fait poser pendant la construction et celle des cas de test
-   (étape 5), celles des étapes 6 et 8, et celles de « Prochaine étape » (N). **Cette demande ne
+   (étape 5), celles des étapes 6 et 8, celles d'une mise à jour (M) et celles de « Prochaine
+   étape » (N). **Cette demande ne
    couvre pas la déclaration « mis en place »** : elle prévient d'autres personnes et ne
    s'annule pas, elle a son propre accord à chaque fois (N).
    **Une réponse de structuration ne se fait pas valider** : l'utilisateur valide le skill une
@@ -169,6 +171,7 @@ se suit en entier, pas seulement pour le format (règle 5).
 [7] Enregistrer dans Teamstarter, installer   ←── après le « Oui » seulement
 [8] Première exécution en conditions réelles   ←── ou un cas de test, si c'était un vrai cas
 [N] Prochaine étape d'un skill déjà en réalisation   ←── préambule ou reprise
+[M] Mise à jour d'un skill existant   ←── le sien : étapes 5 à 7 ; sinon : note de modification
 [U] Utilisation du skill · [B] Blocage · [R] Reprise
 ```
 
@@ -194,12 +197,12 @@ Lire `references/regles-api.md` avant le premier appel.
    Une capacité absente : le dire une seule fois, en une phrase, au moment où elle manque.
 
 2. **Une reprise, une modification, une tâche de la Cartographie, ou le prompt collé ?**
-   - L'utilisateur ouvre un `SKILL.md` qui porte `metadata.teamstarter-project-id`, nomme un
-     skill qu'il a déjà dans Teamstarter, ou demande de le modifier : aller à « Reprise » (R).
-     Une **modification** d'un skill existant ne présente pas les étapes et ne dit rien de
-     plus : faire la modification (étapes 5 et 6), chaque version étant déposée comme le dit
-     `ts-general-deposer-skill`. « Crée le skill de ma tâche *X* » nomme une tâche, pas un
-     skill : c'est une nouvelle création.
+   - L'utilisateur demande de **modifier ou de mettre à jour un skill qui existe**, le sien ou
+     celui d'un collègue, ou apporte une note de modification : aller à « Mise à jour » (M), sans
+     présenter les étapes.
+   - L'utilisateur ouvre un `SKILL.md` qui porte `metadata.teamstarter-project-id`, ou nomme un
+     skill qu'il a déjà dans Teamstarter : aller à « Reprise » (R). « Crée le skill de ma tâche
+     *X* » nomme une tâche, pas un skill : c'est une nouvelle création.
    - **Une tâche de la Cartographie.** La demande nomme une tâche du référentiel RPT de
      l'organisation par son code (« la tâche SALES-T1.10 du référentiel RPT », « rôle : … »)
      et porte souvent sa fiche (« À quoi sert cette tâche », « Ce que je reçois au départ »,
@@ -216,8 +219,9 @@ Lire `references/regles-api.md` avant le premier appel.
      `project(where: {"id": <id>}) { id status skillFileId skillName }`, ne pas
      présenter les étapes, ne pas rappeler `get-skill-creation-instructions` (le prompt est là),
      et aller à l'étape 5 avec ce prompt. `skillName` renseigné : le skill a déjà une version,
-     il garde ce nom, et c'est une modification (étape 5, « Nouvelle itération » : la version
-     enregistrée sert de témoin). Un statut autre que `CASHEDOUT` ou `DELIVERED` : aller à
+     il garde ce nom, et c'est une mise à jour : vérifier d'abord le propriétaire (M). Si la
+     modification est directe, étape 5 avec ce prompt, « Nouvelle itération » : la version
+     enregistrée sert de témoin. Un statut autre que `CASHEDOUT` ou `DELIVERED` : aller à
      « Reprise ».
 
 3. **Une idée ou un skill existe-t-il déjà ?** Dès que la tâche est connue (dans la demande,
@@ -238,16 +242,21 @@ Lire `references/regles-api.md` avant le premier appel.
 
    | Trouvé | Question (outil de question) |
    |---|---|
-   | un skill de l'utilisateur, `CASHEDOUT` ou `DELIVERED` | celle de « Prochaine étape » (N) : ce qui reste à faire, puis « Créer un nouveau skill » |
+   | un skill de l'utilisateur, `CASHEDOUT` ou `DELIVERED` | celle de « Prochaine étape » (N) : ce qui reste à faire, « Mettre à jour <X> », puis « Créer un nouveau skill » |
    | un skill de l'utilisateur, `UNDER_REVIEW` | « Ton skill *X* fait déjà cette tâche et attend la validation des animateurs : rien à faire ici pour l'instant. » → « J'attends » / « Créer un nouveau skill » |
    | un skill de l'utilisateur, `PUBLISHED` | « Ton skill *X* fait déjà cette tâche et est encore soumis au vote : rien à faire ici pour l'instant. » → « J'attends » / « Créer un nouveau skill » |
    | un skill de l'utilisateur, autre statut | « Tu as déjà commencé le skill *X*. » → « Reprendre ce skill » / « Créer un nouveau skill » |
-   | un skill installé dans l'outil IA, sans skill dans Teamstarter | « Tu as déjà le skill *X*, qui fait cette tâche. » → « Utiliser ce skill » / « Créer un nouveau skill » |
-   | le skill d'un collègue, déjà créé (`skillFileId` renseigné) | « <Porteur> a déjà un skill *X* pour cette tâche. » → « Créer quand même » / « Voir ce skill » (lien de sa page) |
-   | un skill que seule la cartographie connaît | « D'après la cartographie au <date>, le skill *X* de <propriétaire> fait cette tâche. » → « Utiliser ce skill » / « Créer un nouveau skill » |
+   | un skill installé dans l'outil IA, sans skill dans Teamstarter | « Tu as déjà le skill *X*, qui fait cette tâche. » + suite → « Utiliser ce skill » / « Mettre à jour <X> » / « Créer un nouveau skill » |
+   | le skill d'un collègue, déjà créé (`skillFileId` renseigné) | « <Porteur> a déjà un skill *X* pour cette tâche : <lien de sa page>. » + suite → « Mettre à jour <X> » / « Créer un nouveau skill » |
+   | un skill que seule la cartographie connaît | « D'après la cartographie au <date>, le skill *X* de <propriétaire> fait cette tâche. » + suite → « Utiliser ce skill » / « Mettre à jour <X> » / « Créer un nouveau skill » |
    | le skill d'un collègue en cours | « <Porteur> crée déjà le skill *X* pour cette tâche. » → « Demander à <porteur> de te rejoindre sur ce skill » / « Créer un nouveau skill » |
    | une idée proche | « L'idée *X* (de <auteur>) décrit cette tâche. » → « Partir de cette idée » / « Créer un nouveau skill » |
    | rien | aucune : continuer en silence |
+
+   **« + suite »** : quand la question propose « Mettre à jour <X> », elle dit ce que ça
+   déclenche, selon le propriétaire : « Si tu le mets à jour, je le modifie directement. » ou « Si
+   tu le mets à jour, je prépare une note de modification pour <propriétaire>. ». Chercher le
+   propriétaire avant de poser la question : `references/mise-a-jour-skill.md`, points 1 et 2.
 
    **À qui est le skill** : `EMPTY` et `DRAFT`, à l'utilisateur s'il est dans `mine` ; tout autre
    statut, à l'utilisateur seulement si `d_organizerIds` contient son id. À partir de
@@ -257,7 +266,7 @@ Lire `references/regles-api.md` avant le premier appel.
    « J'attends » : donner le lien de la page du skill et s'arrêter là.
 
    Partir d'une idée : garder son id (`sourceIdeaId`, étape 2) et son texte pour l'étape 1.
-   Reprendre : aller à « Reprise ». Utiliser : un skill installé se lance sur la tâche ; pour un
+   Reprendre : aller à « Reprise ». Mettre à jour : aller à « Mise à jour » (M). Utiliser : un skill installé se lance sur la tâche ; pour un
    skill de la cartographie, dire ce qu'il fait, où il est et à qui le demander. La création
    s'arrête là.
 
@@ -932,12 +941,26 @@ variables : `{"where": {"id": <id>}, "q": {"projectId": <id>}}`
 | `UNDER_REVIEW` | « Ton skill attend encore la validation des animateurs. » |
 | `PUBLISHED` | « Ton skill est encore soumis au vote. » |
 | `CASHEDOUT`, `skillFileId` vide, étape `create-my-agent` non cochée | étape 4, prompt de création, puis étape 5 |
-| tout autre `CASHEDOUT` ou `DELIVERED`, demande précise | ce que l'utilisateur demande : modification (étapes 5 et 6, dépôt par `ts-general-deposer-skill`), exécution (8), utilisation (U), blocage (B), une étape de réalisation (N) |
+| tout autre `CASHEDOUT` ou `DELIVERED`, demande précise | ce que l'utilisateur demande : mise à jour (M), exécution (8), utilisation (U), blocage (B), une étape de réalisation (N) |
 | tout autre `CASHEDOUT` ou `DELIVERED`, sans demande précise (« reprends mon skill », « où en est mon skill ? ») | « Prochaine étape » (N) |
 | `CANCELLED`, `ENDED`, `CAMPAIGN_FAILED` | le dire ; un nouveau skill repart du préambule |
 
-Une reprise de création : dire en une phrase où en est le skill, sans présenter les étapes. Une
-modification : ne rien dire avant de montrer le résultat.
+Une reprise de création : dire en une phrase où en est le skill, sans présenter les étapes.
+
+## Mise à jour (M)
+
+Un skill qui existe déjà, que la demande vienne du préambule ou d'un « mets à jour le skill X ».
+**Suivre `references/mise-a-jour-skill.md`**, lu en entier avant d'agir :
+
+1. Trouver le propriétaire dans la Cartographie, en silence ; sans propriétaire, regarder si
+   l'utilisateur est porteur du skill. Ne jamais lui demander qui est le propriétaire.
+2. Faire choisir : « À partir d'un cas concret » / « Je te dis les modifications », sauf si la
+   réponse est déjà dans la conversation.
+3. L'utilisateur est le propriétaire (ou, sans propriétaire, un porteur) : modifier le skill,
+   étapes 5 et 6, puis dépôt par `ts-general-deposer-skill`. Ne rien dire avant de montrer le
+   résultat.
+4. Sinon : écrire la note de modification en `.md` et proposer de l'envoyer. Aucun `SKILL.md`
+   n'est écrit, rien n'est déposé, rien ne part sans son accord.
 
 ## Prochaine étape (N)
 
@@ -957,7 +980,8 @@ pour mon ambassadeur ») : faire celle-là, même si une étape précédente est
 **Poser la question**, par l'outil de question. Elle nomme le skill, dit l'étape qui reste et ce
 que chacun fait, puis propose les réponses du tableau et, en dernier, « Créer un nouveau skill »
 (« Modifier ce skill » à la place, quand l'utilisateur a demandé où en est son skill et non d'en
-créer un). La question dit que le skill fait déjà la tâche quand l'utilisateur en demandait un
+créer un). Quand il demandait un nouveau skill, « Mettre à jour <X> » prend la place de « Plus
+tard », et la question dit ce que la mise à jour déclenche (« + suite » du préambule). La question dit que le skill fait déjà la tâche quand l'utilisateur en demandait un
 nouveau. Exemples :
 
 - `test-agent` : « Ton skill *X* fait déjà cette tâche. L'étape suivante : le tester sur un cas
@@ -967,8 +991,8 @@ nouveau. Exemples :
 - `declare-delivered` : « Ton skill *X* fait déjà cette tâche. L'étape suivante : le déclarer mis
   en place. Je le fais après ton accord sur la date. »
 
-« Créer un nouveau skill » : reprendre au point 4 du préambule. « Modifier ce skill » : demander
-quoi changer, puis étapes 5 et 6.
+« Créer un nouveau skill » : reprendre au point 4 du préambule. « Modifier ce skill » et « Mettre à
+jour <X> » : M.
 
 | Étape (`type`) | Ce que fait Claude | Ce que fait l'utilisateur | Réponses |
 |---|---|---|---|
@@ -1035,7 +1059,7 @@ cocher, donner le lien de la page du skill et s'arrêter là.
 | des étapes, toutes faites, `DELIVERED` | « Ton skill *X* fait déjà cette tâche et toutes ses étapes sont faites. » → « Le modifier » / « Créer un nouveau skill » | « Ton skill *X* est mis en place et toutes ses étapes sont faites. » → « Le modifier » / « Rien, merci » |
 | `projectDeliveryActions` vide | « Ton skill *X* fait déjà cette tâche. » → « Le modifier » / « Le lancer » / « Créer un nouveau skill » | « Ton skill *X* est validé. Que veux-tu en faire ? » → « Le modifier » / « Le lancer » / « Voir son utilisation », et « Le déclarer mis en place » s'il est `CASHEDOUT` |
 
-« Le modifier » : étapes 5 et 6. « Le lancer » : étape 8, à partir de « Oui ». « Voir son
+« Le modifier » : M. « Le lancer » : étape 8, à partir de « Oui ». « Voir son
 utilisation » : U. « Le déclarer mis en place » : ci-dessous.
 
 ### Déclarer mis en place
@@ -1103,13 +1127,15 @@ category, description})`.
   fiche, audit et ses corrections, envoi en validation ou publication, enregistrement de chaque
   version, étapes « Créer mon agent IA » et « Tester l'agent » cochées, ligne du registre des
   agents IA quand l'organisation en a un. Toute autre écriture (co-porteurs, blocage) et
-  tout message à un collègue (demande à rejoindre son skill) suivent l'accord de l'utilisateur.
+  tout message à un collègue (demande à rejoindre son skill, note de modification) suivent l'accord de l'utilisateur.
 - **« Mis en place » ne se déclare qu'après un accord sur la date et les effets** (N), et les
   étapes « Faire valider par mon ambassadeur » et « Partager au collectif » ne se cochent que sur
   la réponse de l'utilisateur.
 - **La prochaine étape ne se propose que sur un skill de l'utilisateur** (`d_organizerIds`),
   jamais sur celui d'un collègue.
 - **Un seul `projectCreate` par skill**, même quand il répond une erreur.
+- **Le skill d'un autre ne se modifie pas** : ni son `SKILL.md`, ni une copie, ni un dépôt. Une
+  note de modification est préparée pour son propriétaire (M).
 - **Une tâche sans skill dans Teamstarter se crée** (une tâche de la Cartographie, une tâche
   introuvable à la reprise) : ne jamais demander son id ni son lien, ni proposer un skill hors
   de Teamstarter tant que le connecteur a l'écriture.
@@ -1139,10 +1165,11 @@ versions, coche ses étapes de réalisation ; les réponses de structuration son
 de ce que l'utilisateur a dit, sans validation une à une, et le skill est validé par
 l'utilisateur à la revue (schéma SVG, page des tests) avant d'être enregistré ; co-porteurs,
 blocages, étapes de partage, déclaration « mis en place » et message au porteur d'un skill à
-rejoindre après accord. Lance des sous-agents de test (avec et sans le skill, notation), qui
+rejoindre ou note de modification au propriétaire d'un skill après accord. Lance des sous-agents de test (avec et sans le skill, notation), qui
 n'appellent aucun connecteur et n'écrivent que dans le dossier de travail des tests. Produit des fichiers locaux (le `.skill`, le
 schéma `-schema.svg` et son `-schema.json`, les cas de test `evals/` et le dossier
-`<nom-du-skill>-workspace/` avec la page des tests), dont les cas de test ne sont pas déposés.
+`<nom-du-skill>-workspace/` avec la page des tests, la note `<nom-du-skill>-note-de-modification.md`),
+dont les cas de test ne sont pas déposés.
 
 ## Fallback
 
@@ -1158,6 +1185,7 @@ schéma `-schema.svg` et son `-schema.json`, les cas de test `evals/` et le doss
 
 - `references/regles-api.md` — règles du connecteur, statuts, utilisateur du connecteur.
 - `references/recherche-existant.md` — chercher une idée ou un skill proche (préambule, point 3).
+- `references/mise-a-jour-skill.md` — propriétaire d'un skill, modification directe ou note.
 - `references/questions-structuration.md` — lire, coder et écrire les réponses.
 - `references/type-automatisation-ia.md` — les questions du type, la correspondance réponses →
   fiche.

@@ -31,7 +31,7 @@ dans ChatGPT et dans l'app.
 |---|---|---|
 | `ts-general-creer-projet` | Créer un projet de n'importe quel type, de l'idée jusqu'à sa proposition ; reprendre un brouillon là où il s'est arrêté | « J'ai une idée de projet », « Monte un projet pour notre séminaire de juin », « Reprends mon brouillon », « Génère la fiche de mon projet », « Soumets mon projet » |
 | `ts-general-lister-projets` | Voir ses projets regroupés par statut, avec l'étape suivante de chacun, et choisir lequel reprendre | « Où en sont mes projets ? », « Mes brouillons », « Qu'est-ce qu'il me reste à faire sur Teamstarter ? » |
-| `ts-general-creer-skill` | Créer un skill (un agent IA) avec Teamstarter : comprendre la tâche, la structurer (les réponses sont écrites à partir de ce que vous avez dit, sans validation une à une ; une question seulement quand une information manque), fiche et audit, validation, construction selon le prompt de Teamstarter et tests par sous-agents avec et sans le skill, comme `skill-creator`, validation du skill sur son schéma SVG et la page des tests, première exécution | « Je veux créer un skill », « Crée-moi un agent qui… », « Crée le skill de mon projet », « Reprends mon skill », « Où en est mon skill ? », « Modifie mon skill », « Mon skill est bloqué » |
+| `ts-general-creer-skill` | Créer un skill (un agent IA) avec Teamstarter, ou mettre à jour un skill qui existe (le sien directement, celui d'un collègue par une note de modification pour son propriétaire) : comprendre la tâche, la structurer (les réponses sont écrites à partir de ce que vous avez dit, sans validation une à une ; une question seulement quand une information manque), fiche et audit, validation, construction selon le prompt de Teamstarter et tests par sous-agents avec et sans le skill, comme `skill-creator`, validation du skill sur son schéma SVG et la page des tests, première exécution | « Je veux créer un skill », « Crée-moi un agent qui… », « Crée le skill de mon projet », « Reprends mon skill », « Mets à jour le skill X », « Où en est mon skill ? », « Modifie mon skill », « Mon skill est bloqué » |
 | `ts-general-deposer-skill` | Enregistrer dans Teamstarter chaque version d'un skill, en fichier `.skill` | se déclenche seul, à chaque écriture ou modification du `SKILL.md` d'un tel skill |
 | `ts-general-declarer-execution-skill` | Déclarer à Teamstarter chaque utilisation d'un skill rattaché à un projet, pour ses statistiques | se déclenche seul, à la fin de l'exécution d'un tel skill |
 | `ts-general-declarer-blocage` | Remonter les blocages d'un projet en réalisation : proposé dès qu'un problème bloque (par exemple l'échec d'un skill de projet), rédigé, validé, déclaré ; lister, commenter, résoudre | « Je suis bloqué sur mon projet », « Déclare un blocage », « Le blocage est levé », « Quels sont les blocages de mon projet ? » ; proposé seul quand un skill de projet échoue |
@@ -103,8 +103,9 @@ que les étapes 1 et 2 remplacent : le format du skill et sa boucle de tests (ca
 exécutions par des sous-agents avec et sans le skill, notation, page de revue, itération).
 
 - **Avant de commencer.** L'IA cherche une idée ou un skill proche parmi les skills installés
-  dans votre outil IA, dans Teamstarter et dans la cartographie de votre organisation, et vous le
-  propose seulement si elle en trouve un. Un collègue crée déjà ce skill : elle rédige le message
+  dans votre outil IA, dans Teamstarter et dans la cartographie de votre organisation, et ne vous
+  en parle que si elle en trouve un : partir de l'idée, mettre à jour le skill, ou en créer un
+  nouveau. Un collègue crée déjà ce skill : elle rédige le message
   qui lui demande de vous le faire rejoindre, et l'envoie après votre accord. Puis elle présente
   les étapes (sauf quand vous modifiez un skill existant).
 1. **Comprendre la tâche.** Ses étapes, ses sources de données, comment vous la faites
@@ -170,6 +171,16 @@ dit l'étape qui reste et la fait quand elle le peut :
 
 Un skill qui attend la validation des animateurs ou qui est soumis au vote n'a rien à faire dans
 l'IA : elle vous le dit.
+
+Mettre à jour un skill qui existe suit une seule règle, que vous le demandiez directement (« mets à
+jour le skill X ») ou que l'IA trouve un skill proche au début d'une création. Le propriétaire est
+celui de la Cartographie ; si elle n'en nomme aucun, ce sont les porteurs du skill dans
+Teamstarter. Vous choisissez entre partir d'un cas concret (vous lancez le skill, vous corrigez le
+résultat) et dire les modifications. Si le skill est à vous, l'IA le modifie, le teste, vous le
+fait valider et enregistre la version. S'il est à un collègue, elle écrit une note de modification
+en `.md` (ce qui ne va pas, le cas, les modifications passage par passage) et propose de la lui
+envoyer par vos canaux (Slack, mail, Teams) : le skill n'est pas touché et rien ne part sans votre
+accord.
 
 Vos corrections sont appliquées sans compte rendu : l'IA ne vous dit pas qu'elle a mis à jour le
 skill, elle vous montre le résultat. Elle ne vous demande jamais de confirmer votre identité.

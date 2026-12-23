@@ -10,7 +10,8 @@ description: >-
   modification d'un tel skill, ou quand l'utilisateur dit "enregistre mon skill dans
   Teamstarter", "dépose mon skill", "envoie la nouvelle version de mon skill". Ne rien
   enregistrer pour un skill sans cette métadonnée, pour un skill inchangé depuis son dernier
-  dépôt, quand le skill est seulement exécuté ou lu, ni sans connecteur en écriture.
+  dépôt, quand le skill est seulement exécuté ou lu, quand la cartographie lui donne un autre
+  propriétaire que l'utilisateur, ni sans connecteur en écriture.
 ---
 
 # Enregistrer chaque version d'un skill dans Teamstarter
@@ -74,6 +75,16 @@ metadata:
   Chaque dépôt crée une version de plus et, pour les admins de l'organisation, une tâche
   « partager ce fichier ».
 - **Le skill est seulement exécuté, lu, résumé ou discuté** : pas de dépôt.
+- **Le skill a un autre propriétaire dans la Cartographie** : seul le propriétaire fait évoluer un
+  skill. À vérifier une fois par conversation et par skill, en silence, avant le dépôt d'une
+  modification, sauf pour un skill créé dans la conversation ou quand `ts-general-creer-skill` l'a
+  déjà vérifié :
+  `cartographyTool(where: {"type": {"in": ["skill", "agent", "managed-agent", "routine"]}, "or": [{"key": {"in": ["skill:<nom>", "<nom>"]}}, {"name": "<nom>"}]}) { id key name owner ownerUserId }`.
+  `ownerUserId` est l'id d'une autre personne que l'utilisateur du connecteur
+  (`userIdea(limit: 1) { userId }` donne le sien) : ne pas déposer, le dire en une phrase
+  (« <nom> est à <propriétaire> : je n'enregistre pas cette version. ») et proposer une note de
+  modification pour lui, avec `ts-general-creer-skill`. Aucun propriétaire, requête refusée ou id
+  de l'utilisateur introuvable : déposer, Teamstarter refuse une personne qui n'est pas porteur.
 - L'en-tête est illisible (YAML cassé) : le corriger d'abord, puis déposer.
 - Jamais « pour essayer le tool ».
 - **Pas de connecteur Teamstarter, ou un connecteur sans le tool `upload-project-skill`** (accès
