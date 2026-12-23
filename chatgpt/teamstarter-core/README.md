@@ -20,7 +20,7 @@ le connecteur). Installez celui que votre organisation utilise.
 |---|---|---|
 | `ts-general-creer-projet` | Créer un projet de n'importe quel type (événement, automatisation avec l'IA, autre) jusqu'à sa proposition, ou reprendre un brouillon là où il s'est arrêté | « J'ai une idée de projet », « Reprends mon brouillon », « Soumets mon projet » |
 | `ts-general-lister-projets` | Voir ses projets regroupés par statut, avec l'étape suivante de chacun | « Où en sont mes projets ? », « Mes brouillons » |
-| `ts-general-creer-skill` | Créer un skill (un agent IA) avec Teamstarter : comprendre la tâche, la structurer (les réponses sont écrites à partir de ce que vous avez dit, sans validation une à une ; une question seulement quand une information manque), fiche et audit, validation, construction selon le prompt de Teamstarter et tests par sous-agents avec et sans le skill, comme `skill-creator`, validation du skill sur son schéma SVG et la page des tests, première exécution | « Je veux créer un skill », « Crée le skill de mon projet », « Reprends mon skill », « Mon skill est bloqué » |
+| `ts-general-creer-skill` | Créer un skill (un agent IA) avec Teamstarter : comprendre la tâche, la structurer (les réponses sont écrites à partir de ce que vous avez dit, sans validation une à une ; une question seulement quand une information manque), fiche et audit, validation, construction selon le prompt de Teamstarter et tests par sous-agents avec et sans le skill, comme `skill-creator`, validation du skill sur son schéma SVG et la page des tests, première exécution | « Je veux créer un skill », « Crée le skill de mon projet », « Reprends mon skill », « Où en est mon skill ? », « Mon skill est bloqué » |
 | `ts-general-deposer-skill` | Enregistrer dans Teamstarter chaque version d'un skill, en fichier `.skill` | se déclenche seul, à chaque écriture ou modification du `SKILL.md` d'un tel skill |
 | `ts-general-declarer-execution-skill` | Déclarer à Teamstarter chaque utilisation d'un skill rattaché à un projet | se déclenche seul, à la fin de l'exécution d'un tel skill |
 | `ts-general-declarer-blocage` | Remonter les blocages d'un projet en réalisation : proposé dès qu'un problème bloque (par exemple l'échec d'un skill de projet), validé, déclaré ; lister, commenter, résoudre | « Je suis bloqué sur mon projet », « Le blocage est levé » ; proposé seul quand un skill de projet échoue |
@@ -50,7 +50,9 @@ avec et sans le skill, notés, sur une page de revue), vous le fait valider sur 
 après votre « Oui », l'enregistre dans Teamstarter et propose une première exécution sur un cas
 réel. Il ne vous demande jamais
 de confirmer votre identité, et applique vos corrections sans compte rendu. Chaque utilisation du skill est ensuite déclarée à Teamstarter ; les
-statistiques sont dans la carte « Utilisation du skill » de sa page.
+statistiques sont dans la carte « Utilisation du skill » de sa page. Quand un de vos skills validés
+fait déjà la tâche, Claude dit l'étape qui reste et la fait quand il le peut : le lancer sur un cas
+réel, préparer le message pour votre ambassadeur, le déclarer mis en place après votre accord.
 
 **Remonter les blocages** : sur un projet en réalisation ou mis en place, de n'importe quel type,
 dès qu'un problème que vous ne pouvez pas lever seul empêche d'avancer, Claude propose de le
@@ -119,6 +121,11 @@ ni du connecteur Teamstarter ni d'un référentiel RPT. Chacun a une version « 
   étapes « Créer mon agent IA » et « Tester l'agent en conditions réelles » sont cochées. Les
   sous-agents qui testent le skill, avec et sans lui, se lancent aussi sans vous le demander :
   ils n'appellent aucun connecteur et n'écrivent que dans le dossier de travail des tests.
+- **Fin de la réalisation d'un skill**, après votre réponse : les étapes « Faire valider mon agent
+  par mon ambassadeur » et « Partager mon agent au collectif » sont cochées quand vous dites que
+  c'est fait. Le skill n'est déclaré mis en place qu'après votre accord sur la date : les
+  participants sont prévenus par e-mail et les sondages de suivi sont programmés. Claude n'envoie
+  pas lui-même le message à votre ambassadeur.
 - **Enregistrement du skill**, sans validation à chaque fois : à chaque écriture ou modification
   d'un skill qui porte son id Teamstarter, `ts-general-deposer-skill` l'empaquette en
   `<nom-du-skill>.skill` (archive zip du dossier du skill, sans ses cas de test `evals/`) et le
