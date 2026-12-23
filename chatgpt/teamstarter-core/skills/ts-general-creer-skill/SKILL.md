@@ -183,7 +183,8 @@ Lire `references/regles-api.md` avant le premier appel.
 
 1. **Connecteur, en silence.** Trouver le connecteur Teamstarter (plusieurs : celui de
    l'organisation de l'utilisateur ; doute réel : demander lequel). `list-schema`. Sans
-   `run-mutation`, l'accès est en lecture seule → Fallback. Noter les capacités :
+   `run-mutation`, l'accès est en lecture seule → Fallback, sauf pour une mise à jour (M), qui n'a
+   besoin que de lire. Noter les capacités :
 
 | Capacité | Sert à | Absente |
 |---|---|---|
@@ -247,7 +248,7 @@ Lire `references/regles-api.md` avant le premier appel.
    | un skill de l'utilisateur, `PUBLISHED` | « Ton skill *X* fait déjà cette tâche et est encore soumis au vote : rien à faire ici pour l'instant. » → « J'attends » / « Créer un nouveau skill » |
    | un skill de l'utilisateur, autre statut | « Tu as déjà commencé le skill *X*. » → « Reprendre ce skill » / « Créer un nouveau skill » |
    | un skill installé dans l'outil IA, sans skill dans Teamstarter | « Tu as déjà le skill *X*, qui fait cette tâche. » + suite → « Utiliser ce skill » / « Mettre à jour <X> » / « Créer un nouveau skill » |
-   | le skill d'un collègue, déjà créé (`skillFileId` renseigné) | « <Porteur> a déjà un skill *X* pour cette tâche : <lien de sa page>. » + suite → « Mettre à jour <X> » / « Créer un nouveau skill » |
+   | le skill d'un collègue, déjà créé (`skillFileId` renseigné) | « <Porteur> a déjà un skill *X* pour cette tâche : <lien de sa page>. » + suite → « Mettre à jour <X> » / « Créer un nouveau skill », et « Utiliser ce skill » en premier s'il est installé ici |
    | un skill que seule la cartographie connaît | « D'après la cartographie au <date>, le skill *X* de <propriétaire> fait cette tâche. » + suite → « Utiliser ce skill » / « Mettre à jour <X> » / « Créer un nouveau skill » |
    | le skill d'un collègue en cours | « <Porteur> crée déjà le skill *X* pour cette tâche. » → « Demander à <porteur> de te rejoindre sur ce skill » / « Créer un nouveau skill » |
    | une idée proche | « L'idée *X* (de <auteur>) décrit cette tâche. » → « Partir de cette idée » / « Créer un nouveau skill » |
@@ -880,8 +881,9 @@ rien), une réponse de plus, en premier : « Le test sur <le cas> suffit ».
 - Puis : « Le résultat te convient ? » → « Oui » / « Non, à corriger ».
   - **Oui** : cocher « Tester l'agent en conditions réelles » (action `test-agent`), sans le
     dire.
-  - **Non** : demander ce qui ne va pas, corriger (étape 5, nouvelle itération des tests) puis
-    revue (étape 6) ; la version validée se dépose comme le dit `ts-general-deposer-skill` ;
+  - **Non** : demander ce qui ne va pas. Le skill vient d'être créé dans la conversation :
+    corriger (étape 5, nouvelle itération des tests) puis revue (étape 6). Sinon : « Mise à
+    jour » (M), à partir de ce cas, qui vérifie d'abord le propriétaire. Dans les deux cas, la version validée se dépose comme le dit `ts-general-deposer-skill` ;
     proposer de relancer.
 - **Plus tard** : rien à cocher.
 
@@ -957,8 +959,8 @@ Un skill qui existe déjà, que la demande vienne du préambule ou d'un « mets 
 2. Faire choisir : « À partir d'un cas concret » / « Je te dis les modifications », sauf si la
    réponse est déjà dans la conversation.
 3. L'utilisateur est le propriétaire (ou, sans propriétaire, un porteur) : modifier le skill,
-   étapes 5 et 6, puis dépôt par `ts-general-deposer-skill`. Ne rien dire avant de montrer le
-   résultat.
+   étapes 5 et 6, puis dépôt par `ts-general-deposer-skill` et `.skill` à réinstaller. N'annoncer
+   ni la recherche du propriétaire ni la modification avant la revue.
 4. Sinon : écrire la note de modification en `.md` et proposer de l'envoyer. Aucun `SKILL.md`
    n'est écrit, rien n'est déposé, rien ne part sans son accord.
 
@@ -1059,7 +1061,8 @@ cocher, donner le lien de la page du skill et s'arrêter là.
 | des étapes, toutes faites, `DELIVERED` | « Ton skill *X* fait déjà cette tâche et toutes ses étapes sont faites. » → « Le modifier » / « Créer un nouveau skill » | « Ton skill *X* est mis en place et toutes ses étapes sont faites. » → « Le modifier » / « Rien, merci » |
 | `projectDeliveryActions` vide | « Ton skill *X* fait déjà cette tâche. » → « Le modifier » / « Le lancer » / « Créer un nouveau skill » | « Ton skill *X* est validé. Que veux-tu en faire ? » → « Le modifier » / « Le lancer » / « Voir son utilisation », et « Le déclarer mis en place » s'il est `CASHEDOUT` |
 
-« Le modifier » : M. « Le lancer » : étape 8, à partir de « Oui ». « Voir son
+« Le modifier » : M ; quand il demandait un nouveau skill, la question dit ce que ça déclenche
+(« + suite »). « Le lancer » : étape 8, à partir de « Oui ». « Voir son
 utilisation » : U. « Le déclarer mis en place » : ci-dessous.
 
 ### Déclarer mis en place
@@ -1173,6 +1176,8 @@ dont les cas de test ne sont pas déposés.
 
 ## Fallback
 
+- **Mise à jour d'un skill existant** : ce que dit `references/mise-a-jour-skill.md` (point 1),
+  jamais les lignes ci-dessous.
 - **Pas de connecteur, ou accès en lecture seule** : dire que le skill ne pourra pas être
   enregistré dans Teamstarter, et comment ouvrir l'écriture (l'administrateur de l'organisation
   ouvre l'accès en écriture, puis l'utilisateur reconnecte le connecteur en choisissant lecture

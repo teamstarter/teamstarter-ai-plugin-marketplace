@@ -79,12 +79,13 @@ metadata:
   skill. À vérifier une fois par conversation et par skill, en silence, avant le dépôt d'une
   modification, sauf pour un skill créé dans la conversation ou quand `ts-general-creer-skill` l'a
   déjà vérifié :
-  `cartographyTool(where: {"type": {"in": ["skill", "agent", "managed-agent", "routine"]}, "or": [{"key": {"in": ["skill:<nom>", "<nom>"]}}, {"name": "<nom>"}]}) { id key name owner ownerUserId }`.
-  `ownerUserId` est l'id d'une autre personne que l'utilisateur du connecteur
-  (`userIdea(limit: 1) { userId }` donne le sien) : ne pas déposer, le dire en une phrase
-  (« <nom> est à <propriétaire> : je n'enregistre pas cette version. ») et proposer une note de
-  modification pour lui, avec `ts-general-creer-skill`. Aucun propriétaire, requête refusée ou id
-  de l'utilisateur introuvable : déposer, Teamstarter refuse une personne qui n'est pas porteur.
+  lire `../ts-general-creer-skill/references/mise-a-jour-skill.md`, point 1 (requête et table).
+  - Un autre propriétaire que l'utilisateur, ou un propriétaire sans rien qui dise que c'est lui :
+    ne pas déposer, le dire en une phrase (« <nom> est à <propriétaire> : je n'enregistre pas
+    cette version. ») et proposer une note de modification pour lui. S'il répond que le skill est
+    à lui : déposer.
+  - Aucun propriétaire, ou requête refusée : déposer ; Teamstarter refuse une personne qui n'est
+    pas porteur.
 - L'en-tête est illisible (YAML cassé) : le corriger d'abord, puis déposer.
 - Jamais « pour essayer le tool ».
 - **Pas de connecteur Teamstarter, ou un connecteur sans le tool `upload-project-skill`** (accès
