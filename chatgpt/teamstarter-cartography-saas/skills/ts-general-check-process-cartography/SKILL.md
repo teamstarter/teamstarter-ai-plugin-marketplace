@@ -1,8 +1,8 @@
 ---
 name: ts-general-check-process-cartography
-description: "Map the roles, processes and tasks (RPT) of a person or a team, with the automation level of each task, the data it uses and what blocks it; have the person review a preview, then, after their approval, deposit the map (one rpt/v1 file per job held) in their organization's Cartography in Teamstarter through the Teamstarter connector, which also gives the organization's settings and catalogues. Also updates one task and follows the prompts copied from the Cartography page: checks the work done, shows what changes, deposits a map that carries only that task. Use when someone wants to map their work or their team's, know what they could automate or which connectors to activate, update an RPT map or one task of it, or pastes a prompt ending with « dépose-la dans Teamstarter ». Triggers: 'map my roles', 'update my card', 'which tasks could I automate', « fais la carte de mes rôles », « mets ma carte à jour », « cartographie mon équipe »."
+description: "Map the roles, processes and tasks (RPT) of a person or a team, with the automation level of each task, the data it uses and what blocks it; have the person review a preview, then, after their approval, deposit the map (one rpt/v1 file per job held) in their organization's Cartography in Teamstarter through the Teamstarter connector, which also gives the organization's settings and catalogues. Also updates one task and follows the prompts copied from the Cartography page: checks the work done, shows what changes, deposits a map that carries only that task. Use when someone wants to map their work or their team's, know what they could automate or which connectors to activate, update an RPT map or one task of it, or pastes a prompt ending with « dépose-la dans Teamstarter ». Triggers: 'map my roles', 'update my card', 'which tasks could I automate', « fais la carte de mes rôles », « mets ma carte à jour », « cartographie mon équipe », « écris la politique IA de l'entreprise »."
 metadata:
-  version: "2.35 (2026-12-14)"
+  version: "2.36 (2026-12-22)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-check-process-cartography; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -44,8 +44,8 @@ Teamstarter connector before your first message (section "Reading the settings")
   "Privacy and personal data".
 
 **The connector.** The Teamstarter connector gives four tools: `list-schema`, `describe-type`,
-`run-query` (read) and `run-mutation` (write: only the deposit of step 7, after the person's
-approval). A member's access carries their organization: pass no `organizationTag`. An access to
+`run-query` (read) and `run-mutation` (write: only the deposit of step 7 and the AI policy of the
+section "Writing the AI policy", each after the person's approval). A member's access carries their organization: pass no `organizationTag`. An access to
 several organizations asks for `organizationTag` in each call: ask the person which organization
 the map is for, and pass its tag. Variables (`where`, `order`, `limit`, inputs) always go in
 `variables`, never in the text of the query; a list returns 50 rows at most, read the next ones
@@ -100,9 +100,12 @@ and data source it cites; it is a first map: there is no starting map to look fo
 4. Pass the catalogues and the language to the scripts: `--catalogues catalogues --lang <language
    of the organization>`.
 
-The AI policy of the organization is kept in the platform, which the skill does not read: the
-rules of the section "Privacy and personal data" apply, and a question about what an AI may
-receive goes to an admin of the Cartography.
+The AI policy of the organization is in the platform too. When the person asks what an AI may
+receive, read it: `run-query` `cartographyAiPolicy { id name tools notes rules }`. `rules` gives
+the rule of each data category, `notes` the rules the company adds, `tools` the keys of the
+approved tools. An empty list: no policy is written; the rules of the section "Privacy and
+personal data" apply, and an admin of the Cartography can write one (section "Writing the AI
+policy").
 
 In this text, `catalogues/tools.yaml` (and the other catalogues) means the organization's
 catalogue saved in that folder.
@@ -122,7 +125,7 @@ quick mode.
 6. Give the summary, and show in an artifact everything that will be sent.
 7. Have this preview reviewed, then send the maps, only after an explicit approval.
 
-Three variants:
+The variants:
 
 - The person has **already sent a map**: it is an update (section "Updating a map already
   sent"); you start from their map and ask only for what is missing or has changed.
@@ -130,6 +133,8 @@ Three variants:
   Cartography page, they ask for it, or a task of their map changed in the conversation you just
   had. It is the update of a task (section "Updating one task"): a short course, which deposits a
   map that carries only that task.
+- An admin wants to **write or change the AI policy** of the company: section "Writing the AI
+  policy". No map is made.
 - They bring a **document** (procedure, job description, export of a ticketing tool, Notion
   page): it is the conversion mode. The document replaces step 2; statuses are deduced from the
   tools it cites; what the document does not say becomes a question.
@@ -391,6 +396,63 @@ Three rules of the platform decide what a deposit changes at once:
    the script on personal data is said before the question.
 8. After the approval, deposit as step 7 says, and give the link of « Ma carte ».
 
+## Writing the AI policy
+
+An admin of the Cartography asks: « Écris la politique IA de l'entreprise à partir de notre charte
+IA », "change our AI policy". The policy says what an AI may receive, category of data by category
+of data; it is the one « L'entreprise » shows and changes (« Écrire la politique IA »). No file is
+written or deposited.
+
+1. **Read the policy in place**: `cartographyAiPolicy { id name tools notes rules }`, and the tools
+   of the organization: `cartographyTool(notSkills: true) { key name }`, read in full.
+2. **Propose a rule for each of the eight categories** and the rules of the company:
+   - from the AI charter of the company, when the person has one: ask for it (a file, a link, a
+     pasted text) and read it. Name the sentence each rule comes from; a category the charter does
+     not mention keeps its rule in place, otherwise its default rule, and you say so;
+   - without a charter, from the policy in place, otherwise from the default rules:
+
+   | Category | What it holds | Default rule |
+   |---|---|---|
+   | `internal` | work information that is not confidential | `validated` |
+   | `public` | what is published or meant to be | `allowed` |
+   | `personal` | what identifies a person | `minimized` |
+   | `client` | data and documents of a client | `confidential` |
+   | `hr` | headcount, arrivals and departures, positions | `confidential` |
+   | `internal_confidential` | non-public finances, strategy, intellectual property | `confidential` |
+   | `regulated` | health, opinions, individual files, named payroll, trade secrets | `authorization` |
+   | `credentials` | logins, passwords, API keys | `forbidden` |
+
+   The rules, from the most open to the most closed: `allowed` (without restriction in the
+   professional tools), `validated` (in the tools the company approved), `minimized` (in the
+   approved tools, with only what the task needs, without the names when possible), `confidential`
+   (only in the tools approved for this level), `authorization` (forbidden without a written
+   approval given beforehand), `forbidden` (never given to an AI).
+
+   What the categories do not say (a classification of the company such as « D4 », a client, a
+   tool) goes in `notes`, one sentence per rule, in the person's language: their assistants receive
+   this text with each task copied from the platform. A tool the charter approves and that is not
+   among the tools of the organization is not in `tools`: say which one.
+3. **Show everything, then wait for the approval**: a table with, for each category, the rule in
+   place and the rule proposed, in the person's words (« Interdit », not `forbidden`), then the
+   name, the approved tools and the rules of the company, word for word. The question tool asks
+   "Save this AI policy in Teamstarter?", with "Save" and "Change something". Write nothing before
+   the approval.
+4. **Write it** with `run-mutation`. `rules` always holds the eight categories.
+   - No policy in place: `mutation policy($p: cartographyAiPolicyInput!) {
+     cartographyAiPolicyCreate(cartographyAiPolicy: $p) { id name rules } }`, `$p` = `{"name": "<name>",
+     "tools": ["<key>"], "notes": "<text or null>", "rules": {"internal": "validated", …}}`.
+   - A policy in place: `cartographyAiPolicyUpdate`, the same input with its `id`; a field left out
+     is unchanged, except `version`: a change empties it, unless you give the new one (the
+     version the charter bears, « v2 du 2026-12-22 »).
+
+   Then say it is saved and give `<the platform address>/cartography/company`, where the line
+   « Politique IA » shows it, when you know the platform address.
+
+A refusal « Only an admin of your organization can do this. »: the person is not an admin of the
+Cartography; give them the proposal as text, for an admin to write. `run-mutation` absent from
+your tools: their access only reads; an admin writes the policy in « L'entreprise », « Écrire la
+politique IA », from your table.
+
 ## Privacy and personal data
 
 The map goes into the organization's Cartography in Teamstarter, read by its members, its admins
@@ -629,7 +691,7 @@ names the tool and the missing letters (`tool`, `crud`, section "Blockers").
 strategy, intellectual property, code included), `regulated` (sensitive personal data,
 individual files and named salaries, trade secrets, regulatory or contractual obligation),
 `credentials` (logins, passwords, API keys); `[]` for internal working data only. The AI policy
-of `catalogues/ai-policy.yaml` (when the organization has one; without it, the rules of the
+of the organization, read in the platform (when the organization has one; without it, the rules of the
 section "Privacy and personal data") gives a rule to each category, and the referential deduces from it what an AI
 may receive for each task. A source of the catalogue already has its sensitivity: declare it
 again only if the person says it contains something else (an HR spreadsheet that also holds
@@ -1321,6 +1383,7 @@ the new version of this file with the suffix `-v2` before `.rpt.yaml`.
 | `catalogues/tools.yaml` | At step 5: ids of the tools and skills already known to the referential. |
 | `catalogues/data-sources.yaml` | At step 3 (point 6): the organization's data sources, their tools, the AI's access to each and their sensitivity (without the organization's catalogue: the common data types of `references/data-sources.yaml`). |
 | `catalogues/okrs.yaml` | At step 3 (point 7), if the organization has one: its objectives and their key results, to link to the tasks. |
+| The AI policy (`cartographyAiPolicy`, read through the connector) | When the person asks what an AI may receive, or an admin writes the policy (section "Writing the AI policy"). |
 | `scripts/validate_rpt.py` | To run at step 5; with `--since <starting map>` for an update. |
 | `scripts/preview_rpt.py` | To run at step 6: the sending preview. |
 | `scripts/deposit_rpt.py` | At step 7, when you have a token instead of the connector: deposits the maps, prints `pageUrl`, the errors, the warnings and the counts of the integration. |
