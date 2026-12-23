@@ -70,7 +70,7 @@ Le skill suit le même parcours que l'app, en conversation :
    vous le retrouverez.
 4. **Questions de structuration.** Vous répondez vous-même, ou l'IA propose des réponses à partir
    de ce que vous avez déjà dit. → **Validation section par section** avant chaque écriture.
-   Selon le projet : co-porteurs (ils reçoivent une notification, l'IA vous prévient avant),
+   Selon le projet : co-porteurs (ils reçoivent un e-mail d'invitation, l'IA vous prévient avant),
    lignes de dépense et budget.
 5. **Fiche du projet.** Générée par l'IA de Teamstarter quand votre accès le permet, sinon
    rédigée dans la conversation (→ **validation**). Chaque section peut être modifiée ensuite.

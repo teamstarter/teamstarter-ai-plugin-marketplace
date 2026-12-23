@@ -199,10 +199,9 @@ l'utilisateur s'il répond lui-même ou si Claude propose, **valider section par
 d'écrire, écrire par lots de 7.
 
 - `team` = `"1"` (co-porteurs) : demander leurs noms, retrouver chacun par
-  `user(where: {"fullname": {"iLike": "%<nom>%"}}) { id fullname }`, faire confirmer, puis
-  `projectOrganizerCreate` (lancer `describe-type projectOrganizer` avant). Un co-porteur ajouté
-  reçoit une notification : le dire avant d'écrire. Le serveur recalcule la réponse `team` à
-  chaque ajout ou retrait de porteur : ne pas la réécrire ensuite.
+  `user(where: {"fullname": {"iLike": "%<nom>%"}}) { id fullname }`, faire confirmer les
+  personnes en disant que chacune recevra un e-mail d'invitation, puis les inviter comme le dit
+  `references/questions-structuration.md` (« Inviter les co-porteurs »).
 - `resources` = `"true"` : lignes de dépense (`references/depenses.md`), puis la réponse `budget`.
 - Champs dérivés propres au type : fichier du type.
 - Contrôle de fin (fin de `questions-structuration.md`) avant de passer à l'étape 5.
@@ -307,8 +306,9 @@ Confirmer avec l'id, le statut relu et la date. Retour en arrière, sur demande 
 
 ## Tags de sécurité
 
-`écriture` : crée et modifie un projet, des réponses, des lignes de dépense, des co-porteurs, et
-change le statut du projet. Chaque écriture suit une validation de l'utilisateur.
+`écriture` : crée et modifie un projet, des réponses, des lignes de dépense, invite des
+co-porteurs (un e-mail part à chacun), et change le statut du projet. Chaque écriture suit une
+validation de l'utilisateur.
 
 ## Fallback
 

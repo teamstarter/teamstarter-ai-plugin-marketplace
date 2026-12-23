@@ -1,6 +1,6 @@
 {
   "name": "teamstarter-core",
-  "version": "0.11.4",
+  "version": "0.11.6",
   "description": "Pour tous les collaborateurs, par le connecteur MCP Teamstarter : créer un projet de tout type jusqu'à sa proposition, reprendre un brouillon, lister ses projets, créer un skill et suivre son utilisation, remonter les blocages d'un projet en réalisation. Avec les skills deslop, qui retirent les marques de contenu généré par IA d'un texte, d'une page ou d'un deck, et les skills de processus. La cartographie est dans les plugins teamstarter-cartography.",
   "author": {
     "name": "Teamstarter",

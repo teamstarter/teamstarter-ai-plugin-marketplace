@@ -408,9 +408,9 @@ Après chaque réponse de l'utilisateur :
 - Une réponse libre qui contient une donnée sensible : reposer la question avec la version
   générique en premier choix.
 - L'utilisateur a parlé de co-porteurs : `team` = `"1"` ; demander leurs noms s'il ne les a pas
-  donnés, les retrouver (`user(where: {"fullname": {"iLike": "%<nom>%"}})`), les ajouter
-  (`projectOrganizerCreate`), et dire une fois qu'ils reçoivent une notification de
-  Teamstarter.
+  donnés, les retrouver (`user(where: {"fullname": {"iLike": "%<nom>%"}}) { id fullname }`),
+  faire confirmer les personnes en disant que chacune recevra un e-mail d'invitation, puis les
+  inviter comme le dit `references/questions-structuration.md` (« Inviter les co-porteurs »).
 - Le type n'a ni dépenses ni campagne.
 
 Quand toutes les questions obligatoires ont leur réponse (contrôle de fin de
