@@ -931,9 +931,10 @@ reprise. Lire le skill par la requête de « Reprise » si ce n'est pas fait.
 
 **Trouver l'étape.** La première de `projectDeliveryActions`, par `order`, dont `doneAt` et
 `skippedAt` sont vides (la liste n'arrive pas triée) : une étape passée compte comme faite. La
-reconnaître à son `type`, jamais à son titre, que l'organisation peut changer. Deux étapes comptent comme faites même non
-cochées : `create-my-agent` quand `skillName` est renseigné (la cocher quand l'utilisateur
-choisit de continuer, sans le dire) et `declare-delivered` quand le statut est `DELIVERED`.
+reconnaître à son `type`, jamais à son titre, que l'organisation peut changer. Deux étapes
+comptent comme faites même non cochées : `create-my-agent` quand `skillName` est renseigné (la
+cocher quand l'utilisateur choisit de continuer, sans le dire) et `declare-delivered` quand le
+statut est `DELIVERED`.
 
 **Poser la question**, par l'outil de question. Elle nomme le skill, dit l'étape qui reste et ce
 que chacun fait, puis propose les réponses du tableau et, en dernier, « Créer un nouveau skill »
@@ -968,28 +969,29 @@ quoi changer, puis étapes 5 et 6.
 - **`test-agent`** : étape 8, à partir de « Oui » : demander le cas réel, sans redemander s'il
   faut le lancer. Le skill s'exécute par son `SKILL.md` installé ou ouvert ; introuvable ici, le
   dire et demander à l'utilisateur de joindre le fichier `.skill` de son skill, pris sur sa page
-  dans Teamstarter ou là où il l'a construit. Ne
-  jamais simuler l'exécution. Après « Oui » au résultat, revenir ici pour l'étape suivante : la
-  fin de l'étape 8 (lien, description) est celle d'une création. Étape « Créer » cochée mais
-  `skillName` vide : le skill a été construit ailleurs et Teamstarter n'en a pas le fichier ; le
-  dire dans la question et, une fois le fichier joint, l'enregistrer comme à l'étape 7, avant
-  l'essai. L'utilisateur ne l'a plus : étape 4, prompt de création.
+  dans Teamstarter ou là où il l'a construit. Ne jamais simuler l'exécution. Après « Oui » au
+  résultat, revenir ici pour l'étape suivante : la fin de l'étape 8 (lien, description) est
+  celle d'une création. Étape « Créer » cochée mais `skillName` vide : le skill a été construit
+  ailleurs et Teamstarter n'en a pas le fichier ; le dire dans la question et, une fois le
+  fichier joint, l'enregistrer comme à l'étape 7, avant l'essai. L'utilisateur ne l'a plus :
+  étape 4, prompt de création.
 - **`share-agent`** :
   1. Lire le nom de l'ambassadeur, si le skill a un `cycleId` :
      `cycleAnimator(where: {"cycleId": <cycleId>}) { user { fullname } }`. Aucun résultat :
      écrire le message sans nom, sans le demander. Plusieurs : l'adresser à tous.
   2. Écrire un message court, au nom de l'utilisateur : ce que fait le skill, ce qu'il prend et
-     ce qu'il produit (lus dans son `SKILL.md` s'il est accessible, sinon dans
-     `project(where: {"id": <id>}) { title shortDescription }`, sans rien inventer), ce qu'a donné l'essai sur un cas réel (seulement si la conversation ou
-     l'utilisateur le dit), le lien de la page du skill, et la demande : l'essayer ou voir une
-     démonstration rapide, puis dire s'il le valide. Rien de confidentiel.
+     ce qu'il produit (lus dans son `SKILL.md` s'il est accessible, sinon dans `project(where:
+     {"id": <id>}) { title shortDescription }`, sans rien inventer), ce qu'a donné l'essai sur
+     un cas réel (seulement si la conversation ou l'utilisateur le dit), le lien de la page du
+     skill, et la demande : l'essayer ou voir une démonstration rapide, puis dire s'il le
+     valide. Rien de confidentiel.
   3. Le donner prêt à copier (règle 8). **Ne jamais l'envoyer**, même quand un connecteur de
      messagerie est branché : c'est l'utilisateur qui l'envoie.
-  4. Demander : « Ton ambassadeur a-t-il validé *X* ? » → « Pas encore, je lui
-     envoie le message » / « Oui, il l'a validé » / « Passer cette étape ». Passer se justifie quand le métier de
-     l'ambassadeur est très différent du sien. Cocher seulement sur « Oui, il l'a validé » ou
-     « C'est déjà validé » (`status: "done"`), ou marquer passée (`status: "skipped"`). Un
-     message préparé n'est pas une validation.
+  4. Demander : « Ton ambassadeur a-t-il validé *X* ? » → « Pas encore, je lui envoie le message
+     » / « Oui, il l'a validé » / « Passer cette étape ». Passer se justifie quand le métier de
+     l'ambassadeur est très différent du sien. Cocher seulement sur « Oui, il l'a validé » ou «
+     C'est déjà validé » (`status: "done"`), ou marquer passée (`status: "skipped"`). Un message
+     préparé n'est pas une validation.
 - **`share-to-collective`** : la question dit où : là où le skill est installé (claude.ai et
   Cowork : Personnaliser → Skills), ou par l'administrateur de l'outil IA, à qui dire que le
   skill est prêt et que son fichier est sur sa page dans Teamstarter. Ne pas décrire de menu
@@ -1001,9 +1003,8 @@ Cocher : `setProjectWorkflowActionStatus(actionId: <id>, status: "done")`, sans 
 absente ou refusée : dire à l'utilisateur de cocher l'étape sur la page de son skill.
 
 Une étape faite : poser la question de l'étape suivante, sans « Créer un nouveau skill » ; après
-`declare-delivered`, s'arrêter.
-« Plus tard », ou une validation qui se fait attendre : rien à cocher, donner le lien de la page
-du skill et s'arrêter là.
+`declare-delivered`, s'arrêter. « Plus tard », ou une validation qui se fait attendre : rien à
+cocher, donner le lien de la page du skill et s'arrêter là.
 
 **Aucune étape ouverte** (quand l'utilisateur n'a pas demandé un nouveau skill, ces questions ne
 disent pas « fait déjà cette tâche » et ne proposent pas « Créer un nouveau skill », mais « Le
