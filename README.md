@@ -102,9 +102,11 @@ organisation (questions comprises), et `skill-creator` se suit en entier, sauf s
 que les étapes 1 et 2 remplacent : le format du skill et sa boucle de tests (cas de test,
 exécutions par des sous-agents avec et sans le skill, notation, page de revue, itération).
 
-- **Avant de commencer.** L'IA regarde si une idée ou un skill proche existe déjà dans
-  Teamstarter, et vous le propose seulement si elle en trouve un. Puis elle présente les étapes
-  (sauf quand vous modifiez un skill existant).
+- **Avant de commencer.** L'IA cherche une idée ou un skill proche parmi les skills installés
+  dans votre outil IA, dans Teamstarter et dans la cartographie de votre organisation, et vous le
+  propose seulement si elle en trouve un. Un collègue crée déjà ce skill : elle rédige le message
+  qui lui demande de vous le faire rejoindre, et l'envoie après votre accord. Puis elle présente
+  les étapes (sauf quand vous modifiez un skill existant).
 1. **Comprendre la tâche.** Ses étapes, ses sources de données, comment vous la faites
    aujourd'hui, et si le processus se découpe en plusieurs tâches, donc en plusieurs skills.
    Chaque question vient avec des réponses proposées, par l'outil de question de l'outil IA :
