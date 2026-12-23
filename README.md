@@ -163,7 +163,7 @@ dit l'étape qui reste et la fait quand elle le peut :
 | Créer mon agent IA | construire, tester, enregistrer, cocher | valider à la revue |
 | Tester l'agent en conditions réelles | le lancer sur un cas réel, cocher après votre « Oui » | donner le cas réel |
 | Faire valider mon agent par mon ambassadeur | préparer le message | l'envoyer, obtenir la validation |
-| Partager mon agent au collectif | dire où le faire | partager dans les réglages de votre outil IA |
+| Partager mon agent au collectif | dire où le faire | prévenir l'administrateur de votre outil IA, ou partager dans ses réglages |
 | Déclarer mis en place | le déclarer après votre accord, avec sa date | donner votre accord |
 
 Un skill qui attend la validation des animateurs ou qui est soumis au vote n'a rien à faire dans

@@ -936,6 +936,9 @@ comptent comme faites même non cochées : `create-my-agent` quand `skillName` e
 cocher quand l'utilisateur choisit de continuer, sans le dire) et `declare-delivered` quand le
 statut est `DELIVERED`.
 
+L'utilisateur nomme lui-même une étape (« déclare mon skill mis en place », « prépare le message
+pour mon ambassadeur ») : faire celle-là, même si une étape précédente est ouverte.
+
 **Poser la question**, par l'outil de question. Elle nomme le skill, dit l'étape qui reste et ce
 que chacun fait, puis propose les réponses du tableau et, en dernier, « Créer un nouveau skill »
 (« Modifier ce skill » à la place, quand l'utilisateur a demandé où en est son skill et non d'en
@@ -954,11 +957,11 @@ quoi changer, puis étapes 5 et 6.
 
 | Étape (`type`) | Ce que fait Claude | Ce que fait l'utilisateur | Réponses |
 |---|---|---|---|
-| `create-my-agent` | construire, tester, enregistrer, cocher | valider le skill à la revue | « La faire maintenant » |
-| `test-agent` | lancer le skill sur un cas réel, cocher après son « Oui » | donner le cas réel | « La faire maintenant » |
-| `share-agent` | préparer le message pour son ambassadeur | l'envoyer, obtenir la validation | « La faire maintenant » / « C'est déjà validé » |
+| `create-my-agent` | construire, tester, enregistrer, cocher | valider le skill à la revue | « La faire maintenant » / « Plus tard » |
+| `test-agent` | lancer le skill sur un cas réel, cocher après son « Oui » | donner le cas réel | « La faire maintenant » / « Plus tard » |
+| `share-agent` | préparer le message pour son ambassadeur | l'envoyer, obtenir la validation | « La faire maintenant » / « C'est déjà validé » / « Plus tard » |
 | `share-to-collective` | dire où le faire | partager le skill dans les réglages de son outil IA | « C'est fait » / « Plus tard » |
-| `declare-delivered` | le déclarer mis en place, après son accord | donner son accord | « La faire maintenant » |
+| `declare-delivered` | le déclarer mis en place, après son accord | donner son accord | « La faire maintenant » / « Plus tard » |
 | autre `type` | rien | l'étape, sur la page de son skill : la nommer par son `title` (règle 2) | « C'est fait » / « Plus tard » |
 
 « La faire maintenant » n'est jamais proposé pour une étape que Claude ne peut pas faire.
@@ -967,35 +970,38 @@ quoi changer, puis étapes 5 et 6.
 
 - **`create-my-agent`** : étape 4 (prompt de création), puis étape 5 et la suite.
 - **`test-agent`** : étape 8, à partir de « Oui » : demander le cas réel, sans redemander s'il
-  faut le lancer. Le skill s'exécute par son `SKILL.md` installé ou ouvert ; introuvable ici, le
-  dire et demander à l'utilisateur de joindre le fichier `.skill` de son skill, pris sur sa page
-  dans Teamstarter ou là où il l'a construit. Ne jamais simuler l'exécution. Après « Oui » au
-  résultat, revenir ici pour l'étape suivante : la fin de l'étape 8 (lien, description) est
+  faut le lancer. Le skill s'exécute par son `SKILL.md` installé ou ouvert ; introuvable ici,
+  le dire et demander à l'utilisateur de joindre le fichier `.skill` de son skill, pris sur sa
+  page dans Teamstarter ou là où il l'a construit. Ne jamais simuler l'exécution. Après « Oui »
+  au résultat, revenir ici pour l'étape suivante : la fin de l'étape 8 (lien, description) est
   celle d'une création. Étape « Créer » cochée mais `skillName` vide : le skill a été construit
-  ailleurs et Teamstarter n'en a pas le fichier ; le dire dans la question et, une fois le
-  fichier joint, l'enregistrer comme à l'étape 7, avant l'essai. L'utilisateur ne l'a plus :
-  étape 4, prompt de création.
+  ailleurs et Teamstarter n'en a pas le fichier ; le dire dans la question, et lancer l'essai
+  avec le fichier que l'utilisateur joint, sans le déposer de soi-même. L'utilisateur ne l'a
+  plus : étape 4, prompt de création.
 - **`share-agent`** :
   1. Lire le nom de l'ambassadeur, si le skill a un `cycleId` :
      `cycleAnimator(where: {"cycleId": <cycleId>}) { user { fullname } }`. Aucun résultat :
      écrire le message sans nom, sans le demander. Plusieurs : l'adresser à tous.
   2. Écrire un message court, au nom de l'utilisateur : ce que fait le skill, ce qu'il prend et
-     ce qu'il produit (lus dans son `SKILL.md` s'il est accessible, sinon dans `project(where:
-     {"id": <id>}) { title shortDescription }`, sans rien inventer), ce qu'a donné l'essai sur
-     un cas réel (seulement si la conversation ou l'utilisateur le dit), le lien de la page du
-     skill, et la demande : l'essayer ou voir une démonstration rapide, puis dire s'il le
-     valide. Rien de confidentiel.
+     ce qu'il produit (lus dans son `SKILL.md` s'il est accessible, sinon dans
+     `project(where: {"id": <id>}) { title shortDescription }`, sans rien inventer), ce qu'a
+     donné l'essai sur un cas réel (seulement si la conversation ou l'utilisateur le dit), le
+     lien que l'ambassadeur peut ouvrir (`<adresse de l'app>/<tag de
+     l'organisation>/project/<id>`, sans `/manage`, qui est l'espace du porteur ; adresse
+     inconnue : laisser la place du lien et le dire), et la demande : l'essayer ou voir une
+     démonstration rapide, puis dire s'il le valide. Rien de confidentiel.
   3. Le donner prêt à copier (règle 8). **Ne jamais l'envoyer**, même quand un connecteur de
      messagerie est branché : c'est l'utilisateur qui l'envoie.
-  4. Demander : « Ton ambassadeur a-t-il validé *X* ? » → « Pas encore, je lui envoie le message
-     » / « Oui, il l'a validé » / « Passer cette étape ». Passer se justifie quand le métier de
-     l'ambassadeur est très différent du sien. Cocher seulement sur « Oui, il l'a validé » ou «
-     C'est déjà validé » (`status: "done"`), ou marquer passée (`status: "skipped"`). Un message
-     préparé n'est pas une validation.
-- **`share-to-collective`** : la question dit où : là où le skill est installé (claude.ai et
-  Cowork : Personnaliser → Skills), ou par l'administrateur de l'outil IA, à qui dire que le
-  skill est prêt et que son fichier est sur sa page dans Teamstarter. Ne pas décrire de menu
-  dont Claude n'est pas sûr. Cocher sur « C'est fait ».
+  4. Demander : « Ton ambassadeur a-t-il validé *X* ? » → « Pas encore, je lui envoie le
+     message » / « Oui, il l'a validé » / « Passer cette étape ». Passer se justifie quand le
+     métier de l'ambassadeur est très différent du sien. Cocher seulement sur « Oui, il l'a
+     validé » ou « C'est déjà validé » (`status: "done"`), ou marquer passée (`status:
+     "skipped"`). Un message préparé n'est pas une validation.
+- **`share-to-collective`** : la question dit où : dire à l'administrateur de l'outil IA que le
+  skill est prêt et que son fichier est sur sa page dans Teamstarter, ou le partager soi-même
+  dans les réglages de l'outil IA quand celui-ci le permet. Ne pas nommer de menu. `skillName`
+  vide : le fichier est d'abord à déposer sur la page du skill, le dire. Cocher sur « C'est
+  fait », une fois `skillName` relu et renseigné ; encore vide, redire que le fichier manque.
 - **`declare-delivered`** : « Déclarer mis en place », ci-dessous.
 - **autre `type`** : cocher sur « C'est fait ».
 
@@ -1006,15 +1012,16 @@ Une étape faite : poser la question de l'étape suivante, sans « Créer un nou
 `declare-delivered`, s'arrêter. « Plus tard », ou une validation qui se fait attendre : rien à
 cocher, donner le lien de la page du skill et s'arrêter là.
 
-**Aucune étape ouverte** (quand l'utilisateur n'a pas demandé un nouveau skill, ces questions ne
-disent pas « fait déjà cette tâche » et ne proposent pas « Créer un nouveau skill », mais « Le
-modifier » / « Rien, merci ») :
+**Aucune étape ouverte :**
 
-| Cas | Question |
-|---|---|
-| `CASHEDOUT`, toutes les étapes faites | comme `declare-delivered` |
-| `DELIVERED`, toutes les étapes faites | « Ton skill *X* fait déjà cette tâche et toutes ses étapes sont faites. » → « Le modifier » / « Créer un nouveau skill » |
-| `projectDeliveryActions` vide | « Ton skill *X* fait déjà cette tâche. » → « Reprendre ce skill » (ce que l'utilisateur demande : « Reprise ») / « Créer un nouveau skill » |
+| Cas | L'utilisateur demandait un nouveau skill | Il demandait où en est son skill |
+|---|---|---|
+| des étapes, toutes faites, `CASHEDOUT` | la question de `declare-delivered` | la même, avec « Modifier ce skill » |
+| des étapes, toutes faites, `DELIVERED` | « Ton skill *X* fait déjà cette tâche et toutes ses étapes sont faites. » → « Le modifier » / « Créer un nouveau skill » | « Ton skill *X* est mis en place et toutes ses étapes sont faites. » → « Le modifier » / « Rien, merci » |
+| `projectDeliveryActions` vide | « Ton skill *X* fait déjà cette tâche. » → « Le modifier » / « Le lancer » / « Créer un nouveau skill » | « Ton skill *X* est validé. Que veux-tu en faire ? » → « Le modifier » / « Le lancer » / « Voir son utilisation », et « Le déclarer mis en place » s'il est `CASHEDOUT` |
+
+« Le modifier » : étapes 5 et 6. « Le lancer » : étape 8, à partir de « Oui ». « Voir son
+utilisation » : U. « Le déclarer mis en place » : ci-dessous.
 
 ### Déclarer mis en place
 
@@ -1028,11 +1035,12 @@ ouvre cette question, il ne vaut pas accord.
    `projectBlocker(where: {"projectId": <id>, "resolvedAt": null}) { id title }` (un filtre sur
    `isResolved` répond une erreur). S'il y en a, demander d'abord lesquels sont résolus, en les
    nommant (un seul : « Oui, résolu » / « Non » ; plusieurs : « Tous » / « Aucun », ou leurs
-   titres). Rien n'est écrit à ce point.
+   titres). Rien n'est écrit à ce point ; passer à l'accord, quelle que soit la réponse.
 3. **L'accord** : « Je déclare *X* mis en place au <date> ? Les participants sont prévenus par
    e-mail, les sondages de suivi sont programmés à partir de cette date, et ça ne s'annule
    pas. » → « Oui, le déclarer » / « À une autre date » / « Pas maintenant ». Une autre
-   date : la demander, puis reposer cette question avec elle. « Pas maintenant » : ne rien
+   date : la demander (« Hier » / « Il y a une semaine », ou une date écrite), jamais dans le
+   futur, puis reposer cette question avec elle. « Pas maintenant » : ne rien
    écrire, donner le lien de la page du skill et s'arrêter.
 4. **Après le « Oui » seulement**, dans cet ordre :
    - pour chaque blocage dit résolu :
