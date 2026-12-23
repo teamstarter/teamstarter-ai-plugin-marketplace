@@ -257,7 +257,8 @@ variables : `{"i": {"projectTypeId": {"in": [<ids>]}}, "p": {"projectTypeId": {"
    statut, à l'utilisateur seulement si `d_organizerIds` contient son id. À partir de
    l'envoi en validation, `mine` contient aussi les skills des collègues : y être ne prouve
    rien. Id introuvable : traiter le skill comme celui d'un collègue, sans demander à qui il
-   est ; si l'utilisateur répond que c'est le sien, aller à « Reprise ».
+   est ; si l'utilisateur répond que c'est le sien, le croire et aller à « Reprise ».
+   « J'attends » : donner le lien de la page du skill et s'arrêter là.
 
    Partir d'une idée : garder son id (`sourceIdeaId`, étape 2) et son texte pour l'étape 1.
    Reprendre : aller à « Reprise ».
@@ -929,8 +930,8 @@ Pour un skill `CASHEDOUT` ou `DELIVERED` **de l'utilisateur**, trouvé au préam
 reprise. Lire le skill par la requête de « Reprise » si ce n'est pas fait.
 
 **Trouver l'étape.** La première de `projectDeliveryActions`, par `order`, dont `doneAt` et
-`skippedAt` sont vides (la liste n'arrive pas triée) : une étape passée compte comme faite. La reconnaître à son `type`,
-jamais à son titre, que l'organisation peut changer. Deux étapes comptent comme faites même non
+`skippedAt` sont vides (la liste n'arrive pas triée) : une étape passée compte comme faite. La
+reconnaître à son `type`, jamais à son titre, que l'organisation peut changer. Deux étapes comptent comme faites même non
 cochées : `create-my-agent` quand `skillName` est renseigné (la cocher quand l'utilisateur
 choisit de continuer, sans le dire) et `declare-delivered` quand le statut est `DELIVERED`.
 
@@ -938,8 +939,17 @@ choisit de continuer, sans le dire) et `declare-delivered` quand le statut est `
 que chacun fait, puis propose les réponses du tableau et, en dernier, « Créer un nouveau skill »
 (« Modifier ce skill » à la place, quand l'utilisateur a demandé où en est son skill et non d'en
 créer un). La question dit que le skill fait déjà la tâche quand l'utilisateur en demandait un
-nouveau : « Ton skill *X* fait déjà cette tâche. Il reste à le tester sur un cas réel : tu me
-donnes le cas, je le lance. »
+nouveau. Exemples :
+
+- `test-agent` : « Ton skill *X* fait déjà cette tâche. L'étape suivante : le tester sur un cas
+  réel. Tu me donnes le cas, je le lance. »
+- `share-agent` : « Ton skill *X* fait déjà cette tâche. L'étape suivante : le faire valider par
+  ton ambassadeur. Je prépare le message, tu l'envoies. »
+- `declare-delivered` : « Ton skill *X* fait déjà cette tâche. L'étape suivante : le déclarer mis
+  en place. Je le fais après ton accord sur la date. »
+
+« Créer un nouveau skill » : reprendre au point 4 du préambule. « Modifier ce skill » : demander
+quoi changer, puis étapes 5 et 6.
 
 | Étape (`type`) | Ce que fait Claude | Ce que fait l'utilisateur | Réponses |
 |---|---|---|---|
@@ -959,19 +969,24 @@ donnes le cas, je le lance. »
   faut le lancer. Le skill s'exécute par son `SKILL.md` installé ou ouvert ; introuvable ici, le
   dire et demander à l'utilisateur de joindre le fichier `.skill` de son skill, pris sur sa page
   dans Teamstarter ou là où il l'a construit. Ne
-  jamais simuler l'exécution.
+  jamais simuler l'exécution. Après « Oui » au résultat, revenir ici pour l'étape suivante : la
+  fin de l'étape 8 (lien, description) est celle d'une création. Étape « Créer » cochée mais
+  `skillName` vide : le skill a été construit ailleurs et Teamstarter n'en a pas le fichier ; le
+  dire dans la question et, une fois le fichier joint, l'enregistrer comme à l'étape 7, avant
+  l'essai. L'utilisateur ne l'a plus : étape 4, prompt de création.
 - **`share-agent`** :
   1. Lire le nom de l'ambassadeur, si le skill a un `cycleId` :
      `cycleAnimator(where: {"cycleId": <cycleId>}) { user { fullname } }`. Aucun résultat :
      écrire le message sans nom, sans le demander. Plusieurs : l'adresser à tous.
   2. Écrire un message court, au nom de l'utilisateur : ce que fait le skill, ce qu'il prend et
-     ce qu'il produit, ce qu'a donné l'essai sur un cas réel (seulement si la conversation ou
+     ce qu'il produit (lus dans son `SKILL.md` s'il est accessible, sinon dans
+     `project(where: {"id": <id>}) { title shortDescription }`, sans rien inventer), ce qu'a donné l'essai sur un cas réel (seulement si la conversation ou
      l'utilisateur le dit), le lien de la page du skill, et la demande : l'essayer ou voir une
      démonstration rapide, puis dire s'il le valide. Rien de confidentiel.
   3. Le donner prêt à copier (règle 8). **Ne jamais l'envoyer**, même quand un connecteur de
      messagerie est branché : c'est l'utilisateur qui l'envoie.
-  4. Demander : « Ton ambassadeur a-t-il validé *X* ? » → « Oui, il l'a validé » / « Pas encore,
-     je lui envoie le message » / « Passer cette étape ». Passer se justifie quand le métier de
+  4. Demander : « Ton ambassadeur a-t-il validé *X* ? » → « Pas encore, je lui
+     envoie le message » / « Oui, il l'a validé » / « Passer cette étape ». Passer se justifie quand le métier de
      l'ambassadeur est très différent du sien. Cocher seulement sur « Oui, il l'a validé » ou
      « C'est déjà validé » (`status: "done"`), ou marquer passée (`status: "skipped"`). Un
      message préparé n'est pas une validation.
@@ -985,11 +1000,14 @@ donnes le cas, je le lance. »
 Cocher : `setProjectWorkflowActionStatus(actionId: <id>, status: "done")`, sans le dire. Mutation
 absente ou refusée : dire à l'utilisateur de cocher l'étape sur la page de son skill.
 
-Une étape faite : poser la question de l'étape suivante, sans « Créer un nouveau skill ».
+Une étape faite : poser la question de l'étape suivante, sans « Créer un nouveau skill » ; après
+`declare-delivered`, s'arrêter.
 « Plus tard », ou une validation qui se fait attendre : rien à cocher, donner le lien de la page
 du skill et s'arrêter là.
 
-**Aucune étape ouverte :**
+**Aucune étape ouverte** (quand l'utilisateur n'a pas demandé un nouveau skill, ces questions ne
+disent pas « fait déjà cette tâche » et ne proposent pas « Créer un nouveau skill », mais « Le
+modifier » / « Rien, merci ») :
 
 | Cas | Question |
 |---|---|
@@ -1003,15 +1021,18 @@ Seulement depuis `CASHEDOUT`. **Un accord explicite à chaque fois**, sur une qu
 date et les effets : il n'y a pas de retour en arrière dans Teamstarter. « La faire maintenant »
 ouvre cette question, il ne vaut pas accord.
 
-1. **La date** : `committedDeliveredAt`, sinon `provisionalImplementationAt`, si elle est passée ;
-   sinon aujourd'hui.
+1. **La date proposée** : `committedDeliveredAt` si elle est passée, sinon
+   `provisionalImplementationAt` si elle est passée, sinon aujourd'hui.
 2. **Les blocages ouverts** :
    `projectBlocker(where: {"projectId": <id>, "resolvedAt": null}) { id title }` (un filtre sur
    `isResolved` répond une erreur). S'il y en a, demander d'abord lesquels sont résolus, en les
-   nommant (« Tous » / « Aucun », ou leurs titres).
+   nommant (un seul : « Oui, résolu » / « Non » ; plusieurs : « Tous » / « Aucun », ou leurs
+   titres). Rien n'est écrit à ce point.
 3. **L'accord** : « Je déclare *X* mis en place au <date> ? Les participants sont prévenus par
    e-mail, les sondages de suivi sont programmés à partir de cette date, et ça ne s'annule
-   pas. » → « Oui, le déclarer » / « À une autre date » / « Pas maintenant ».
+   pas. » → « Oui, le déclarer » / « À une autre date » / « Pas maintenant ». Une autre
+   date : la demander, puis reposer cette question avec elle. « Pas maintenant » : ne rien
+   écrire, donner le lien de la page du skill et s'arrêter.
 4. **Après le « Oui » seulement**, dans cet ordre :
    - pour chaque blocage dit résolu :
      `projectBlockerUpdate(projectBlocker: {id: <id>, isResolved: true, resolvedFromDelivery: true})` ;
