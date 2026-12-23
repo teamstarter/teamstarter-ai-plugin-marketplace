@@ -10,7 +10,8 @@ Deux à quatre mots tirés de la tâche : l'**objet** (« compte rendu »), le *
 (« synthèse »), l'**action** (« qualifier »), et le synonyme ou le mot anglais que les collègues
 emploient (« mail » pour « e-mail »). Le nom d'un skill est souvent en anglais ou abrégé.
 
-- Un radical, sans pluriel ni terminaison : `qualif`, `synth`.
+- Un radical, sans pluriel ni terminaison : `qualif`, `synth`. Trois lettres ramènent trop de
+  mots (`tri` trouve « distribution ») : prendre l'objet à la place.
 - Les accents comptent. Dans `iLike` et dans `$similarity`, remplacer une lettre accentuée par
   `_` (un caractère quelconque) : `r_union` trouve « réunion ». Dans `search` (cartographie),
   `_` se lit tel quel : prendre un morceau du mot sans accent (`union`).
@@ -66,8 +67,8 @@ variables (ici pour « réunion » et « compte rendu ») :
 ```
 
 - **Idées** : `$similarity` est le seul opérateur en `$` accepté ici. Il cherche dans le titre et
-  la description, dans la langue de l'utilisateur. Un seul mot par `idea` : avec deux, le dernier
-  l'emporte.
+  la description, dans la langue de l'utilisateur. Un seul mot-clé (mot ou expression) par `idea` :
+  avec deux `$similarity`, le dernier l'emporte.
 - Une idée anonyme (`isAnonymized`, `author` vide) se propose sans nom d'auteur.
 - **`total` au-dessus de 50** : lire les pages suivantes (`offset: 50`, `100`…), ou resserrer les
   mots-clés. Ne pas s'arrêter aux 50 premiers.
@@ -79,9 +80,10 @@ variables (ici pour « réunion » et « compte rendu ») :
 - **Le porteur à nommer** : l'auteur s'il est dans `organizers`, sinon le premier porteur. Un
   compte supprimé (« Ancien Collègue ») ne se nomme pas : prendre un autre porteur ; s'il n'y en
   a pas, écarter ce skill.
-- **À la reprise** d'un skill que l'utilisateur nomme : la même requête sans le filtre `status`,
-  pour retrouver aussi un skill refusé ou terminé et le dire.
-- **Ce que la recherche ne voit pas** : le skill d'un collègue en attente de validation
+- **À la reprise** d'un skill que l'utilisateur nomme : les listes `skills` et `mine` seulement,
+  sans idées ni cartographie, et sans le filtre `status`, pour retrouver aussi un skill refusé ou terminé et le dire.
+- **Les brouillons des collègues** (`EMPTY`, `DRAFT`) sont dans `skills`, même pour un membre qui
+  n'est pas admin. **Ce que la recherche ne voit pas** : le skill d'un collègue en attente de validation
   (`UNDER_REVIEW`), que seuls les admins lisent.
 
 ## 3. La cartographie

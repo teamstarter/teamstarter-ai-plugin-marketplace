@@ -225,7 +225,8 @@ Lire `references/regles-api.md` avant le premier appel.
       leur ancienneté et leur titre.
    3. **La cartographie** : les skills qu'elle connaît, et leur propriétaire.
 
-   Garder ce qui fait la même action pour le même livrable ; un mot en commun ne suffit pas. Une
+   Garder ce qui fait la même action, sur le même objet, pour le même livrable ; un mot en commun
+   ne suffit pas (un compte rendu de chantier n'est pas un compte rendu de réunion). Une
    recherche en erreur ou vide ne se dit pas : continuer avec les autres sources, puis créer. Ne
    jamais demander d'id ni de lien.
 
