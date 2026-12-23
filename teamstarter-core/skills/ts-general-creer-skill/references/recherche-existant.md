@@ -79,8 +79,10 @@ variables (ici pour « réunion » et « compte rendu ») :
 - **Un skill est à l'utilisateur** quand il est dans `mine` ou quand `d_organizerIds` contient
   son id (`regles-api.md`, « Qui est l'utilisateur du connecteur »). Id introuvable : comparer le
   nom des porteurs au nom de l'utilisateur, quand l'outil IA le connaît, sans le lui demander.
+  Ni l'un ni l'autre : proposer « Reprendre ce skill » en plus des réponses de la ligne du
+  collègue, plutôt que de lui proposer de demander à rejoindre son propre skill.
 - **Le porteur à nommer** : l'auteur s'il est dans `organizers`, sinon le premier porteur. Un
-  compte supprimé (« Ancien Collègue ») ne se nomme pas : prendre un autre porteur ; s'il n'y en
+  compte supprimé (« Ancien Collègue », dans la langue de l'utilisateur) ne se nomme pas : prendre un autre porteur ; s'il n'y en
   a pas, écarter ce skill.
 - **À la reprise** d'un skill que l'utilisateur nomme : les listes `skills` et `mine` seulement,
   sans idées ni cartographie ; `skills` sans son filtre `status`, pour retrouver aussi un skill

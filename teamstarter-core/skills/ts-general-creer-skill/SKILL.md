@@ -250,8 +250,8 @@ Lire `references/regles-api.md` avant le premier appel.
    **Demander à rejoindre le skill d'un collègue.** Personne ne s'ajoute soi-même : le porteur
    invite. Ne rien créer dans Teamstarter, et :
    1. Rédiger un message court au porteur : la tâche, le nom de son skill, la demande de le
-      rejoindre comme co-porteur, et comment faire (inviter depuis la page de son skill dans
-      Teamstarter, ou le demander à son IA).
+      rejoindre comme co-porteur, et comment faire (l'inviter depuis la page de son skill dans
+      Teamstarter).
    2. Le faire valider par une question qui porte le message entier et son destinataire :
       « J'envoie ce message à <porteur> ? « … » » → une réponse par canal connecté à l'outil IA
       (« Envoyer par Slack », « Envoyer par e-mail »), puis « Je l'envoie moi-même ». **Rien ne
@@ -884,7 +884,9 @@ Un découpage en plusieurs skills (étape 1) : proposer de créer le suivant.
 
 Retrouver le skill : `metadata.teamstarter-project-id` du `SKILL.md` ouvert ; sinon la tâche que
 l'utilisateur nomme, cherchée dans Teamstarter comme au point 3 du préambule, parmi ses skills
-(`mine`, ou `d_organizerIds` contient son id, retrouvé sans le lui demander).
+(`mine`, ou `d_organizerIds` contient son id, retrouvé sans le lui demander). Son id est
+introuvable : prendre le skill de ce nom dont un porteur porte son nom, sinon le seul skill
+trouvé, puisqu'il dit que c'est le sien.
 
 **Aucun skill trouvé pour la tâche nommée** : c'est une nouvelle création. Repartir du point 3
 du préambule, sans demander d'id ni de lien, et sans proposer de construire le skill hors de
