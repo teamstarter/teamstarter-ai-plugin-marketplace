@@ -62,7 +62,7 @@ variables (ici pour « réunion » et « compte rendu ») :
       {"title": {"iLike": "%compte%rendu%"}}, {"shortDescription": {"iLike": "%compte%rendu%"}}, {"skillName": {"iLike": "%compte%rendu%"}}
     ]
   },
-  "m": {"projectTypeId": {"in": [<ids>]}}
+  "m": {"projectTypeId": {"in": [<ids>]}, "status": {"in": ["EMPTY", "DRAFT"]}}
 }
 ```
 
@@ -73,7 +73,9 @@ variables (ici pour « réunion » et « compte rendu ») :
 - **`total` au-dessus de 50** : lire les pages suivantes (`offset: 50`, `100`…), ou resserrer les
   mots-clés. Ne pas s'arrêter aux 50 premiers.
 - **`mine`** ne filtre pas par mot-clé : il rend les brouillons de l'utilisateur, dont le titre a
-  pu être reformulé.
+  pu être reformulé. Garder son filtre `status` : `scopeForMe` ne restreint que `EMPTY` et
+  `DRAFT`, et sans ce filtre la liste rend aussi les skills publiés ou en réalisation des
+  collègues.
 - **Un skill est à l'utilisateur** quand il est dans `mine` ou quand `d_organizerIds` contient
   son id (`regles-api.md`, « Qui est l'utilisateur du connecteur »). Id introuvable : comparer le
   nom des porteurs au nom de l'utilisateur, quand l'outil IA le connaît, sans le lui demander.
@@ -81,10 +83,11 @@ variables (ici pour « réunion » et « compte rendu ») :
   compte supprimé (« Ancien Collègue ») ne se nomme pas : prendre un autre porteur ; s'il n'y en
   a pas, écarter ce skill.
 - **À la reprise** d'un skill que l'utilisateur nomme : les listes `skills` et `mine` seulement,
-  sans idées ni cartographie, et sans le filtre `status`, pour retrouver aussi un skill refusé ou terminé et le dire.
+  sans idées ni cartographie ; `skills` sans son filtre `status`, pour retrouver aussi un skill
+  refusé ou terminé et le dire.
 - **Les brouillons des collègues** (`EMPTY`, `DRAFT`) sont dans `skills`, même pour un membre qui
-  n'est pas admin. **Ce que la recherche ne voit pas** : le skill d'un collègue en attente de validation
-  (`UNDER_REVIEW`), que seuls les admins lisent.
+  n'est pas admin. **Ce que la recherche ne voit pas** : le skill d'un collègue
+  en attente de validation (`UNDER_REVIEW`), que seuls les admins lisent.
 
 ## 3. La cartographie
 
