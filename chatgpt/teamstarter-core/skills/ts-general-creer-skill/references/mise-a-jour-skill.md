@@ -97,7 +97,8 @@ se met au début de la question suivante :
 
 - la demande dit les modifications (« ajoute une colonne montant au skill X ») ;
 - le skill vient de s'exécuter dans la conversation et la personne a corrigé son livrable : ces
-  corrections sont le cas concret.
+  corrections sont le cas concret. Elle a dit ce qui manque sans que le livrable soit corrigé :
+  le corriger et le lui montrer d'abord (point 2 ci-dessous).
 
 **À partir d'un cas concret**
 
@@ -132,8 +133,8 @@ vu ? » → « Je te donne un cas » / « Pas d'exemple ». Un ajout voulu n'a p
    à la version actuelle, pas à « sans le skill ».
 4. Dépôt par `ts-general-deposer-skill`, puis donner le `.skill` pour remplacer la version
    installée. Le propriétaire de la Cartographie qui n'est pas porteur du projet est refusé par
-   Teamstarter : lui donner le `.skill` et dire qu'un porteur doit le déposer, ou l'ajouter comme
-   porteur.
+   Teamstarter, comme une personne crue sur parole (point 1) : lui donner le `.skill` et dire qu'un
+   porteur doit le déposer, ou l'ajouter comme porteur.
 
 ## 4b. Note de modification
 

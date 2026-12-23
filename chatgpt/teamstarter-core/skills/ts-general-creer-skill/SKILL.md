@@ -882,9 +882,9 @@ rien), une réponse de plus, en premier : « Le test sur <le cas> suffit ».
   - **Oui** : cocher « Tester l'agent en conditions réelles » (action `test-agent`), sans le
     dire.
   - **Non** : demander ce qui ne va pas. Le skill vient d'être créé dans la conversation :
-    corriger (étape 5, nouvelle itération des tests) puis revue (étape 6). Sinon : « Mise à
-    jour » (M), à partir de ce cas, qui vérifie d'abord le propriétaire. Dans les deux cas, la version validée se dépose comme le dit `ts-general-deposer-skill` ;
-    proposer de relancer.
+    corriger (étape 5, nouvelle itération des tests) puis revue (étape 6). La
+    version validée se dépose comme le dit `ts-general-deposer-skill` ; proposer de relancer.
+    Sinon : « Mise à jour » (M), à partir de ce cas, qui vérifie d'abord le propriétaire.
 - **Plus tard** : rien à cocher.
 
 « Tester l'agent » se coche seulement après une de ces réponses de l'utilisateur, jamais en même
@@ -952,6 +952,7 @@ Une reprise de création : dire en une phrase où en est le skill, sans présent
 ## Mise à jour (M)
 
 Un skill qui existe déjà, que la demande vienne du préambule ou d'un « mets à jour le skill X ».
+Inconnu de Teamstarter et de la Cartographie : `skill-creator` seul, sans la suite.
 **Suivre `references/mise-a-jour-skill.md`**, lu en entier avant d'agir :
 
 1. Trouver le propriétaire dans la Cartographie, en silence ; sans propriétaire, regarder si

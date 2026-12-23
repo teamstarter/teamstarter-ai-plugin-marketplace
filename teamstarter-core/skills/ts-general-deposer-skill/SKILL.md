@@ -83,7 +83,7 @@ metadata:
   - Un autre propriétaire que l'utilisateur, ou un propriétaire sans rien qui dise que c'est lui :
     ne pas déposer, le dire en une phrase (« <nom> est à <propriétaire> : je n'enregistre pas
     cette version. ») et proposer une note de modification pour lui. S'il répond que le skill est
-    à lui : déposer.
+    à lui : déposer, sauf si son id est connu et n'est pas celui du propriétaire.
   - Aucun propriétaire, ou requête refusée : déposer ; Teamstarter refuse une personne qui n'est
     pas porteur.
 - L'en-tête est illisible (YAML cassé) : le corriger d'abord, puis déposer.
