@@ -20,7 +20,7 @@ le connecteur). Installez celui que votre organisation utilise.
 |---|---|---|
 | `ts-general-creer-projet` | Créer un projet de n'importe quel type (événement, automatisation avec l'IA, autre) jusqu'à sa proposition, ou reprendre un brouillon là où il s'est arrêté | « J'ai une idée de projet », « Reprends mon brouillon », « Soumets mon projet » |
 | `ts-general-lister-projets` | Voir ses projets regroupés par statut, avec l'étape suivante de chacun | « Où en sont mes projets ? », « Mes brouillons » |
-| `ts-general-creer-skill` | Créer un skill (un agent IA) avec Teamstarter : comprendre la tâche, la structurer (les réponses sont écrites à partir de ce que vous avez dit, sans validation une à une ; une question seulement quand une information manque), fiche et audit, validation, construction selon le prompt de Teamstarter et tests par sous-agents avec et sans le skill, comme `skill-creator`, validation du skill sur son schéma SVG et la page des tests, première exécution | « Je veux créer un skill », « Crée le skill de mon projet », « Reprends mon skill », « Où en est mon skill ? », « Mon skill est bloqué » |
+| `ts-general-creer-skill` | Créer un skill (un agent IA) avec Teamstarter, ou mettre à jour un skill qui existe (le sien directement, celui d'un collègue par une note de modification pour son propriétaire) : comprendre la tâche, la structurer (les réponses sont écrites à partir de ce que vous avez dit, sans validation une à une ; une question seulement quand une information manque), fiche et audit, validation, construction selon le prompt de Teamstarter et tests par sous-agents avec et sans le skill, comme `skill-creator`, validation du skill sur son schéma SVG et la page des tests, première exécution | « Je veux créer un skill », « Crée le skill de mon projet », « Reprends mon skill », « Mets à jour le skill X », « Où en est mon skill ? », « Mon skill est bloqué » |
 | `ts-general-deposer-skill` | Enregistrer dans Teamstarter chaque version d'un skill, en fichier `.skill` | se déclenche seul, à chaque écriture ou modification du `SKILL.md` d'un tel skill |
 | `ts-general-declarer-execution-skill` | Déclarer à Teamstarter chaque utilisation d'un skill rattaché à un projet | se déclenche seul, à la fin de l'exécution d'un tel skill |
 | `ts-general-declarer-blocage` | Remonter les blocages d'un projet en réalisation : proposé dès qu'un problème bloque (par exemple l'échec d'un skill de projet), validé, déclaré ; lister, commenter, résoudre | « Je suis bloqué sur mon projet », « Le blocage est levé » ; proposé seul quand un skill de projet échoue |
@@ -53,6 +53,16 @@ de confirmer votre identité, et applique vos corrections sans compte rendu. Cha
 statistiques sont dans la carte « Utilisation du skill » de sa page. Quand un de vos skills validés
 fait déjà la tâche, Claude dit l'étape qui reste et la fait quand il le peut : le lancer sur un cas
 réel, préparer le message pour votre ambassadeur, le déclarer mis en place après votre accord.
+
+**Mettre à jour un skill** suit une seule règle, que vous le demandiez directement (« mets à jour
+le skill X ») ou que l'IA trouve un skill proche au début d'une création. Le propriétaire est
+celui de la Cartographie ; si elle n'en nomme aucun, ce sont les porteurs du skill dans
+Teamstarter. Vous choisissez entre partir d'un cas concret (vous lancez le skill, vous corrigez le
+résultat) et dire les modifications. Si le skill est à vous, l'IA le modifie, le teste, vous le
+fait valider et enregistre la version. S'il est à un collègue, elle écrit une note de modification
+en `.md` (ce qui ne va pas, le cas, les modifications passage par passage) et propose de la lui
+envoyer par vos canaux (Slack, mail, Teams) : le skill n'est pas touché et rien ne part sans votre
+accord.
 
 **Remonter les blocages** : sur un projet en réalisation ou mis en place, de n'importe quel type,
 dès qu'un problème que vous ne pouvez pas lever seul empêche d'avancer, Claude propose de le
