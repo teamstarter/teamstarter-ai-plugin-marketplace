@@ -76,11 +76,9 @@ variables (ici pour « réunion » et « compte rendu ») :
   pu être reformulé. Garder son filtre `status` : `scopeForMe` ne restreint que `EMPTY` et
   `DRAFT`, et sans ce filtre la liste rend aussi les skills publiés ou en réalisation des
   collègues.
-- **Un skill est à l'utilisateur** quand il est dans `mine` ou quand `d_organizerIds` contient
-  son id (`regles-api.md`, « Qui est l'utilisateur du connecteur »). Id introuvable : comparer le
-  nom des porteurs au nom de l'utilisateur, quand l'outil IA le connaît, sans le lui demander.
-  Ni l'un ni l'autre : proposer « Reprendre ce skill » en plus des réponses de la ligne du
-  collègue, plutôt que de lui proposer de demander à rejoindre son propre skill.
+- **À qui est le skill** : la règle est au point 3 du préambule (`mine` ne compte que pour
+  `EMPTY` et `DRAFT`). L'id de l'utilisateur : `regles-api.md`, « Qui est l'utilisateur du
+  connecteur ».
 - **Le porteur à nommer** : l'auteur s'il est dans `organizers`, sinon le premier porteur. Un
   compte supprimé (« Ancien Collègue », dans la langue de l'utilisateur) ne se nomme pas : prendre un autre porteur ; s'il n'y en
   a pas, écarter ce skill.

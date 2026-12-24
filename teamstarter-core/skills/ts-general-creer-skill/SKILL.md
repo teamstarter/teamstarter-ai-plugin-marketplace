@@ -111,14 +111,13 @@ se suit en entier, pas seulement pour le format (règle 5).
    sont : le choix proposé au préambule quand une idée ou un skill proche existe, l'envoi du
    message au porteur d'un skill à rejoindre (préambule), celles de l'étape 1, les questions de
    structuration dont la réponse manque (étape 2, noms des co-porteurs compris), le choix de
-   l'objectif s'il y en a plusieurs, ce que l'audit ne permet pas de trancher seul,
-   les questions que le prompt fait poser pendant la construction et celle des cas de test
-   (étape 5), celles des étapes 6 et 8, celles d'une mise à jour (M) et celles de « Prochaine
-   étape » (N). **Cette demande ne
-   couvre pas la déclaration « mis en place »** : elle prévient d'autres personnes et ne
-   s'annule pas, elle a son propre accord à chaque fois (N).
-   **Une réponse de structuration ne se fait pas valider** : l'utilisateur valide le skill une
-   fois, à la fin, sur son schéma et ses résultats de test (étape 6).
+   l'objectif s'il y en a plusieurs, ce que l'audit ne permet pas de trancher seul, les questions
+   que le prompt fait poser pendant la construction et celle des cas de test (étape 5), celles des
+   étapes 6 et 8, celles d'une mise à jour (M) et celles de « Prochaine étape » (N). **Cette
+   demande ne couvre pas la déclaration « mis en place »** : elle prévient d'autres personnes et ne
+   s'annule pas, elle a son propre accord à chaque fois (N). **Une réponse de structuration ne se
+   fait pas valider** : l'utilisateur valide le skill une fois, à la fin, sur son schéma et ses
+   résultats de test (étape 6).
 7. **Toute question passe par l'outil de question** de l'outil IA (`ask_user`,
    `AskUserQuestion` dans Claude Code et Cowork), à toutes les étapes, l'étape 1 comprise :
    **jamais une question, ni une liste de questions, écrite dans le texte de la réponse**.
@@ -262,8 +261,10 @@ Lire `references/regles-api.md` avant le premier appel.
    **À qui est le skill** : `EMPTY` et `DRAFT`, à l'utilisateur s'il est dans `mine` ; tout autre
    statut, à l'utilisateur seulement si `d_organizerIds` contient son id. À partir de
    l'envoi en validation, `mine` contient aussi les skills des collègues : y être ne prouve
-   rien. Id introuvable : traiter le skill comme celui d'un collègue, sans demander à qui il
-   est ; si l'utilisateur répond que c'est le sien, le croire et aller à « Reprise ».
+   rien. Id introuvable : comparer le nom des porteurs au nom de l'utilisateur, quand l'outil IA
+   le connaît ; sinon traiter le skill comme celui d'un collègue, avec « Reprendre ce skill » en
+   première réponse de plus, sans demander à qui il est. L'utilisateur dit que c'est le sien : le
+   croire et aller à « Reprise ».
    « J'attends » : donner le lien de la page du skill et s'arrêter là.
 
    Partir d'une idée : garder son id (`sourceIdeaId`, étape 2) et son texte pour l'étape 1.
@@ -275,7 +276,7 @@ Lire `references/regles-api.md` avant le premier appel.
    invite. Ne rien créer dans Teamstarter, et :
    1. Rédiger un message court au porteur : la tâche, le nom de son skill, la demande de le
       rejoindre comme co-porteur, et comment faire (l'inviter depuis la page de son skill dans
-      Teamstarter).
+      Teamstarter, ou le demander à son IA).
    2. Le faire valider par une question qui porte le message entier et son destinataire :
       « J'envoie ce message à <porteur> ? « … » » → une réponse par canal connecté à l'outil IA
       (« Envoyer par Slack », « Envoyer par e-mail »), puis « Je l'envoie moi-même ». **Rien ne
@@ -445,9 +446,9 @@ Après chaque réponse de l'utilisateur :
 - Une réponse libre qui contient une donnée sensible : reposer la question avec la version
   générique en premier choix.
 - L'utilisateur a parlé de co-porteurs : `team` = `"1"` ; demander leurs noms s'il ne les a pas
-  donnés, les retrouver (`user(where: {"fullname": {"iLike": "%<nom>%"}})`), les ajouter
-  (`projectOrganizerCreate`), et dire une fois qu'ils reçoivent une notification de
-  Teamstarter.
+  donnés, les retrouver (`user(where: {"fullname": {"iLike": "%<nom>%"}}) { id fullname }`),
+  faire confirmer les personnes en disant que chacune recevra un e-mail d'invitation, puis les
+  inviter comme le dit `references/questions-structuration.md` (« Inviter les co-porteurs »).
 - Le type n'a ni dépenses ni campagne.
 
 Quand toutes les questions obligatoires ont leur réponse (contrôle de fin de
@@ -911,7 +912,7 @@ Un découpage en plusieurs skills (étape 1) : proposer de créer le suivant.
 
 Retrouver le skill : `metadata.teamstarter-project-id` du `SKILL.md` ouvert ; sinon la tâche que
 l'utilisateur nomme, cherchée dans Teamstarter comme au point 3 du préambule, parmi ses skills
-(`mine`, ou `d_organizerIds` contient son id, retrouvé sans le lui demander). Son id est
+(« À qui est le skill », même point ; son id se retrouve sans le lui demander). Son id est
 introuvable : prendre le skill de ce nom dont un porteur porte son nom, sinon le seul skill
 trouvé, puisqu'il dit que c'est le sien.
 
@@ -1130,8 +1131,9 @@ category, description})`.
   l'utilisateur a demandée : création du skill dans Teamstarter, réponses de structuration,
   fiche, audit et ses corrections, envoi en validation ou publication, enregistrement de chaque
   version, étapes « Créer mon agent IA » et « Tester l'agent » cochées, ligne du registre des
-  agents IA quand l'organisation en a un. Toute autre écriture (co-porteurs, blocage) et
-  tout message à un collègue (demande à rejoindre son skill, note de modification) suivent l'accord de l'utilisateur.
+  agents IA quand l'organisation en a un. Toute autre écriture (co-porteurs, blocage) et tout
+  message à un collègue (demande à rejoindre son skill, note de modification) suivent l'accord de
+  l'utilisateur.
 - **« Mis en place » ne se déclare qu'après un accord sur la date et les effets** (N), et les
   étapes « Faire valider par mon ambassadeur » et « Partager au collectif » ne se cochent que sur
   la réponse de l'utilisateur.
@@ -1168,8 +1170,9 @@ category, description})`.
 versions, coche ses étapes de réalisation ; les réponses de structuration sont écrites à partir
 de ce que l'utilisateur a dit, sans validation une à une, et le skill est validé par
 l'utilisateur à la revue (schéma SVG, page des tests) avant d'être enregistré ; co-porteurs,
-blocages, étapes de partage, déclaration « mis en place » et message au porteur d'un skill à
-rejoindre ou note de modification au propriétaire d'un skill après accord. Lance des sous-agents de test (avec et sans le skill, notation), qui
+blocages, message au porteur d'un skill à rejoindre, note de modification au propriétaire d'un
+skill, étapes de partage et déclaration « mis en place » après accord. Lance des sous-agents de
+test (avec et sans le skill, notation), qui
 n'appellent aucun connecteur et n'écrivent que dans le dossier de travail des tests. Produit des fichiers locaux (le `.skill`, le
 schéma `-schema.svg` et son `-schema.json`, les cas de test `evals/` et le dossier
 `<nom-du-skill>-workspace/` avec la page des tests, la note `<nom-du-skill>-note-de-modification.md`),

@@ -120,8 +120,8 @@ ni du connecteur Teamstarter ni d'un référentiel RPT. Chacun a une version « 
   la cartographie quand elle est ouverte, et les noms des collaborateurs, pour retrouver un
   co-porteur, le propriétaire d'un skill ou vous identifier.
 - **Écriture**, après votre validation dans la conversation : création et mise à jour de vos
-  projets, réponses aux questions de structuration, lignes de dépense, co-porteurs (qui
-  reçoivent une notification de Teamstarter), statut du projet, blocages (déclaration,
+  projets, réponses aux questions de structuration, lignes de dépense, invitation de
+  co-porteurs (qui reçoivent un e-mail de Teamstarter), statut du projet, blocages (déclaration,
   commentaire, résolution). La proposition d'un projet demande une confirmation explicite.
   Lister ses projets n'écrit rien.
 - **Création d'un skill**, sans validation à chaque fois, parce que ces écritures font partie de

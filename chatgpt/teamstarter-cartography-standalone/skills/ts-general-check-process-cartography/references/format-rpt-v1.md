@@ -218,7 +218,7 @@ data_sources:
 | `id` | yes | `data:<name>`. |
 | `name` | yes | The type of business data, in a few words: "Pipeline and prospects", "Applications". |
 | `description` | | One sentence: what this data contains. |
-| `sensitivity` | | What this data contains, among the categories of §7: `[personal, client]`; `[]` for internal working data only. The AI policy rule of each category is in `catalogues/ai-policy.yaml`. |
+| `sensitivity` | | What this data contains, among the categories of §7: `[personal, client]`; `[]` for internal working data only. The AI policy of the organization gives a rule to each category. |
 | `tools` | | The tools where this data is found, the reference tool first; for each, `tool` (tool id, declared or present in `catalogues/tools.yaml`), `where` (where in the tool: "client records"), `connector` (how the AI reaches it, §7), `crud` (what the connector lets the AI do on this data, below) and `notes`. |
 
 `crud` of a tool of a data source sorts the letters `C R U D` into three states: `enabled` (the
