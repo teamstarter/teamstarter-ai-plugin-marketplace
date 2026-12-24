@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/vDevPreview/MicrosoftTeams.schema.json",
+  "manifestVersion": "devPreview",
+  "version": "0.1.9",
+  "id": "c4ec6f91-5fe5-5485-81bf-20592d73be5c",
+  "developer": {
+    "name": "Teamstarter",
+    "websiteUrl": "https://teamstarter.co",
+    "privacyUrl": "https://teamstarter.co",
+    "termsOfUseUrl": "https://teamstarter.co"
+  },
+  "name": {
+    "short": "Teamstarter Carto",
+    "full": "Teamstarter : cartographie des rôles, processus et tâches, dans la plateforme"
+  },
+  "description": {
+    "short": "Cartographier son travail et ses données dans la Cartographie Teamstarter.",
+    "full": "La Cartographie dans Teamstarter, par le connecteur MCP Teamstarter : cartographier ses rôles, processus, tâches et données, mettre à jour une tâche et suivre les prompts de correction de la page, ranger un livrable, placer dans l'OS un contenu produit avec l'IA. La plateforme intègre les cartes dans la minute, sans fichier de configuration ni dossier de réception. Ne s'installe pas avec teamstarter-cartography-standalone."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#7D84FE",
+  "agentSkills": [
+    {
+      "folder": "./skills/ts-general-check-process-cartography"
+    },
+    {
+      "folder": "./skills/ts-general-data-crawl"
+    },
+    {
+      "folder": "./skills/ts-general-evaluer-asset"
+    },
+    {
+      "folder": "./skills/ts-general-os-place"
+    },
+    {
+      "folder": "./skills/ts-general-rpt-file"
+    },
+    {
+      "folder": "./skills/ts-general-rpt-observe"
+    }
+  ],
+  "agentConnectors": [
+    {
+      "id": "teamstarter",
+      "displayName": "Teamstarter",
+      "description": "Le connecteur MCP Teamstarter : projets, skills, blocages et idées d'automatisation de l'organisation, avec le compte Teamstarter de l'utilisateur.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://app.teamstarter.co/mcp",
+          "authorization": {
+            "type": "OAuthPluginVault",
+            "referenceId": "MWFmMGM3ZGItYzczMy00Nzc4LTg5ZDAtMDIwNjkxZTJhYzgzIyMzMjk0MDg1NS1kOGM0LTRlMTctOGU5MS02ZjA4MTlkZjg3NTA="
+          }
+        }
+      }
+    }
+  ]
+}

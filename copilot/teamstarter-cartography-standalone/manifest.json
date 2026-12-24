@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/vDevPreview/MicrosoftTeams.schema.json",
+  "manifestVersion": "devPreview",
+  "version": "1.0.10",
+  "id": "ee28c65b-60a0-5006-86e0-a01af9bc6862",
+  "developer": {
+    "name": "Teamstarter",
+    "websiteUrl": "https://teamstarter.co",
+    "privacyUrl": "https://teamstarter.co",
+    "termsOfUseUrl": "https://teamstarter.co"
+  },
+  "name": {
+    "short": "Teamstarter Carto (fichiers)",
+    "full": "Teamstarter : cartographie des rôles, processus et tâches, en fichiers"
+  },
+  "description": {
+    "short": "Cartographier son travail et ses données, référentiel RPT tenu en fichiers.",
+    "full": "La cartographie IA en fichiers, pour une organisation qui tient son référentiel des rôles, processus et tâches (RPT) en YAML : mettre RPT en place, cartographier son travail et ses données, mettre à jour la fiche d'une tâche, ranger un livrable, générer le skill de contexte pour ChatGPT. Les cartes partent dans le dossier de réception et l'équipe du référentiel les fusionne. Sans connecteur Teamstarter. Ne s'installe pas avec teamstarter-cartography-saas."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#7D84FE",
+  "agentSkills": [
+    {
+      "folder": "./skills/ts-general-check-process-cartography"
+    },
+    {
+      "folder": "./skills/ts-general-data-crawl"
+    },
+    {
+      "folder": "./skills/ts-general-evaluer-asset"
+    },
+    {
+      "folder": "./skills/ts-general-os-place"
+    },
+    {
+      "folder": "./skills/ts-general-rpt-context"
+    },
+    {
+      "folder": "./skills/ts-general-rpt-file"
+    },
+    {
+      "folder": "./skills/ts-general-rpt-observe"
+    },
+    {
+      "folder": "./skills/ts-general-rpt-setup"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/vDevPreview/MicrosoftTeams.schema.json",
+  "manifestVersion": "devPreview",
+  "version": "0.11.5",
+  "id": "ca573738-1b8a-518c-8756-baa5ab2c7916",
+  "developer": {
+    "name": "Teamstarter",
+    "websiteUrl": "https://teamstarter.co",
+    "privacyUrl": "https://teamstarter.co",
+    "termsOfUseUrl": "https://teamstarter.co"
+  },
+  "name": {
+    "short": "Teamstarter",
+    "full": "Teamstarter : projets, skills et blocages"
+  },
+  "description": {
+    "short": "Créer et suivre ses projets Teamstarter, créer un skill, déclarer un blocage.",
+    "full": "Pour tous les collaborateurs, par le connecteur MCP Teamstarter : créer un projet de tout type jusqu'à sa proposition, reprendre un brouillon, lister ses projets, créer un skill et suivre son utilisation, remonter les blocages d'un projet en réalisation. Avec les skills deslop, qui retirent les marques de contenu généré par IA d'un texte, d'une page ou d'un deck, et les skills de processus. La cartographie est dans les plugins teamstarter-cartography."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#7D84FE",
+  "agentSkills": [
+    {
+      "folder": "./skills/ts-general-challenge-process-breakdown"
+    },
+    {
+      "folder": "./skills/ts-general-creer-projet"
+    },
+    {
+      "folder": "./skills/ts-general-creer-skill"
+    },
+    {
+      "folder": "./skills/ts-general-declarer-blocage"
+    },
+    {
+      "folder": "./skills/ts-general-declarer-execution-skill"
+    },
+    {
+      "folder": "./skills/ts-general-deposer-skill"
+    },
+    {
+      "folder": "./skills/ts-general-deslop-slides"
+    },
+    {
+      "folder": "./skills/ts-general-deslop-ui"
+    },
+    {
+      "folder": "./skills/ts-general-deslop-writing"
+    },
+    {
+      "folder": "./skills/ts-general-generate-process-dashboard"
+    },
+    {
+      "folder": "./skills/ts-general-lister-idees-automatisation"
+    },
+    {
+      "folder": "./skills/ts-general-lister-projets"
+    }
+  ],
+  "agentConnectors": [
+    {
+      "id": "teamstarter",
+      "displayName": "Teamstarter",
+      "description": "Le connecteur MCP Teamstarter : projets, skills, blocages et idées d'automatisation de l'organisation, avec le compte Teamstarter de l'utilisateur.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://app.teamstarter.co/mcp",
+          "authorization": {
+            "type": "OAuthPluginVault",
+            "referenceId": "MWFmMGM3ZGItYzczMy00Nzc4LTg5ZDAtMDIwNjkxZTJhYzgzIyMzMjk0MDg1NS1kOGM0LTRlMTctOGU5MS02ZjA4MTlkZjg3NTA="
+          }
+        }
+      }
+    }
+  ]
+}
