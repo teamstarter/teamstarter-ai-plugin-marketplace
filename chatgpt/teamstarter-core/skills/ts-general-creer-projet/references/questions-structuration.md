@@ -80,7 +80,7 @@ Une valeur hors codage est acceptée par l'API mais laisse le champ vide dans l'
 
 | Tag | Question | Valeur |
 |---|---|---|
-| `team` | Seul(e) ou en équipe ? (`boolean`) | `"0"` = seul(e), `"1"` = avec des co-porteurs. **Pas `"true"`.** Défaut `"0"` ; les co-porteurs s'ajoutent ensuite par `projectOrganizerCreate`. |
+| `team` | Seul(e) ou en équipe ? (`boolean`) | `"0"` = seul(e), `"1"` = avec des co-porteurs. **Pas `"true"`.** Défaut `"0"` ; les co-porteurs s'invitent ensuite (« Inviter les co-porteurs »). |
 | `organization-participant` | Le projet a-t-il besoin de participants ? | `"true"` / `"false"` (souvent pré-rempli) |
 | `resources` | Besoin de ressources / d'un budget ? (format `text`) | `"true"` / `"false"`. À `"true"`, le serveur crée lui-même les réponses `planned-spendings` et `budget`, vides et obligatoires. |
 | `planned-spendings` | Lignes de dépense | **Ne rien écrire** : `spendingCreate` la met à jour avec le nombre de lignes. Une écriture fait doublon et part en erreur. |
@@ -104,6 +104,32 @@ question).
 Ordre quand le projet a un budget : réponses (dont `resources`) → lignes de dépense
 (`depenses.md`) → relire `planned-spendings` et `budget`, écrire `budget` → champs du projet
 dérivés des réponses (fichier du type).
+
+## Inviter les co-porteurs
+
+Un collègue devient co-porteur en acceptant une invitation. Seulement pour les personnes que
+l'utilisateur a nommées et confirmées ; deux homonymes : demander lequel. Un appel par personne,
+quand le projet existe :
+
+```graphql
+mutation($i: projectInvitationInput!) {
+  projectInvitationCreate(projectInvitation: $i) { id status }
+}
+```
+variables : `{"i": {"projectId": <id>, "userId": <id du collègue>}}`
+
+- **Un e-mail part au collègue à chaque invitation** : le dire avant d'inviter, et ne jamais
+  relancer un appel qui a réussi.
+- **Dire « invité », jamais « ajouté »**, et seulement après une réponse sans erreur. Le collègue
+  accepte lui-même dans Teamstarter : aucun appel ne le fait à sa place.
+- **Un refus** (déjà invité, déjà porteur, plus membre de l'organisation, l'utilisateur ne porte
+  pas le projet) : dire pour qui et pourquoi, puis continuer avec les autres.
+- **`Cannot query field "projectInvitationCreate"`** : cet accès ne peut pas inviter. Ne pas
+  chercher un autre appel : dire que personne n'a été invité, et que l'utilisateur peut inviter ses
+  co-porteurs depuis son projet dans Teamstarter.
+- Le serveur passe `team` à `"1"` dès la première invitation : ne pas réécrire la réponse ensuite.
+- `projectOrganizerCreate` n'ajoute pas un collègue (il ignore le `userId` reçu) : ne pas
+  l'utiliser.
 
 ## Contrôle de fin de structuration
 
