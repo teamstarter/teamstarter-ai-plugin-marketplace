@@ -107,16 +107,16 @@ se suit en entier, pas seulement pour le format (règle 5).
    `skill-creator` (étape 5 : exécutions avec et sans le skill, notation) : quand l'outil IA ne
    lance un sous-agent qu'à la demande de l'utilisateur, celle-ci en est une ; ne jamais
    demander « Je lance les tests ? » ni « Je crée des sous-agents ? ». Les seules questions
-   sont : le choix proposé au préambule quand une idée ou un skill proche existe, celles de
-   l'étape 1, les questions de structuration dont la réponse manque (étape 2, noms des
-   co-porteurs compris), le choix de l'objectif s'il y en a plusieurs, ce que l'audit ne permet
-   pas de trancher seul, les questions que le prompt fait poser pendant la construction et
-   celle des cas de test (étape 5), celles des étapes 6 et 8, et celles de « Prochaine
-   étape » (N). **Cette demande ne couvre pas la déclaration « mis en place »** : elle prévient
-   d'autres personnes et ne s'annule pas, elle a son propre accord à chaque fois (N).
-   **Une réponse de
-   structuration ne se fait pas valider** : l'utilisateur valide le skill une fois, à la fin,
-   sur son schéma et ses résultats de test (étape 6).
+   sont : le choix proposé au préambule quand une idée ou un skill proche existe, l'envoi du
+   message au porteur d'un skill à rejoindre (préambule), celles de l'étape 1, les questions de
+   structuration dont la réponse manque (étape 2, noms des co-porteurs compris), le choix de
+   l'objectif s'il y en a plusieurs, ce que l'audit ne permet pas de trancher seul, les questions
+   que le prompt fait poser pendant la construction et celle des cas de test (étape 5), celles des
+   étapes 6 et 8, et celles de « Prochaine étape » (N). **Cette demande ne couvre pas la
+   déclaration « mis en place »** : elle prévient d'autres personnes et ne s'annule pas, elle a son
+   propre accord à chaque fois (N). **Une réponse de structuration ne se fait pas valider** :
+   l'utilisateur valide le skill une fois, à la fin, sur son schéma et ses résultats de test
+   (étape 6).
 7. **Toute question passe par l'outil de question** de l'outil IA (`ask_user`,
    `AskUserQuestion` dans Claude Code et Cowork), à toutes les étapes, l'étape 1 comprise :
    **jamais une question, ni une liste de questions, écrite dans le texte de la réponse**.
@@ -221,47 +221,62 @@ Lire `references/regles-api.md` avant le premier appel.
      « Reprise ».
 
 3. **Une idée ou un skill existe-t-il déjà ?** Dès que la tâche est connue (dans la demande,
-   sinon pendant l'étape 1, avant de créer quoi que ce soit) :
+   sinon pendant l'étape 1, avant de créer quoi que ce soit), chercher **en silence**, par des
+   mots-clés tirés de la tâche, dans trois sources et dans cet ordre. Les mots-clés, les requêtes
+   et ce qu'elles ne voient pas : `references/recherche-existant.md`.
+   1. **L'outil IA** : les skills installés dans cette conversation (nom et description).
+   2. **Teamstarter** : les idées non lancées et les skills de l'organisation, quels que soient
+      leur ancienneté et leur titre.
+   3. **La cartographie** : les skills qu'elle connaît, et leur propriétaire.
 
-```graphql
-query($t: SequelizeJSON) { projectType(where: $t) { id tag isDisabled } }
-```
-variables : `{"t": {"tag": {"in": ["PROCESS_AUTOMATION_WITH_AI", "AI_SKILL"]}}}`
+   Garder ce qui fait la même action, sur le même objet, pour le même livrable ; un mot en commun
+   ne suffit pas (un compte rendu de chantier n'est pas un compte rendu de réunion). Une
+   recherche en erreur ou vide ne se dit pas : continuer avec les autres sources, puis créer. Ne
+   jamais demander d'id ni de lien.
 
-```graphql
-query($i: SequelizeJSON, $p: SequelizeJSON) {
-  idea(where: $i, isLaunched: false, limit: 50) {
-    id createdAt isAnonymized titleWordings { value language } descriptionWordings { value language } author { fullname }
-  }
-  skills: project(where: $p, order: "reverse:updatedAt", limit: 50) { id title status skillFileId d_organizerIds }
-  mine: project(where: $p, scopeForMe: true, order: "reverse:updatedAt", limit: 20) { id title status }
-}
-```
-variables : `{"i": {"projectTypeId": {"in": [<ids>]}}, "p": {"projectTypeId": {"in": [<ids>]}}}`
-
-   Comparer les titres et descriptions à la tâche (même action, même livrable). Écarter les
-   statuts `CANCELLED`, `ENDED`, `DELETED`.
+   Une seule question, pour la première ligne du tableau qui correspond :
 
    | Trouvé | Question (outil de question) |
    |---|---|
-   | rien | aucune : continuer en silence |
-   | une idée proche | « L'idée *X* (de <auteur>) décrit cette tâche. » → « Partir de cette idée » / « Créer un nouveau skill » |
    | un skill de l'utilisateur, `CASHEDOUT` ou `DELIVERED` | celle de « Prochaine étape » (N) : ce qui reste à faire, puis « Créer un nouveau skill » |
    | un skill de l'utilisateur, `UNDER_REVIEW` | « Ton skill *X* fait déjà cette tâche et attend la validation des animateurs : rien à faire ici pour l'instant. » → « J'attends » / « Créer un nouveau skill » |
    | un skill de l'utilisateur, `PUBLISHED` | « Ton skill *X* fait déjà cette tâche et est encore soumis au vote : rien à faire ici pour l'instant. » → « J'attends » / « Créer un nouveau skill » |
    | un skill de l'utilisateur, autre statut | « Tu as déjà commencé le skill *X*. » → « Reprendre ce skill » / « Créer un nouveau skill » |
+   | un skill installé dans l'outil IA, sans skill dans Teamstarter | « Tu as déjà le skill *X*, qui fait cette tâche. » → « Utiliser ce skill » / « Créer un nouveau skill » |
    | le skill d'un collègue, déjà créé (`skillFileId` renseigné) | « <Porteur> a déjà un skill *X* pour cette tâche. » → « Créer quand même » / « Voir ce skill » (lien de sa page) |
-   | le skill d'un collègue en cours | même question, sans « Voir ce skill » |
+   | un skill que seule la cartographie connaît | « D'après la cartographie au <date>, le skill *X* de <propriétaire> fait cette tâche. » → « Utiliser ce skill » / « Créer un nouveau skill » |
+   | le skill d'un collègue en cours | « <Porteur> crée déjà le skill *X* pour cette tâche. » → « Demander à <porteur> de te rejoindre sur ce skill » / « Créer un nouveau skill » |
+   | une idée proche | « L'idée *X* (de <auteur>) décrit cette tâche. » → « Partir de cette idée » / « Créer un nouveau skill » |
+   | rien | aucune : continuer en silence |
 
    **À qui est le skill** : `EMPTY` et `DRAFT`, à l'utilisateur s'il est dans `mine` ; tout autre
    statut, à l'utilisateur seulement si `d_organizerIds` contient son id. À partir de
    l'envoi en validation, `mine` contient aussi les skills des collègues : y être ne prouve
-   rien. Id introuvable : traiter le skill comme celui d'un collègue, sans demander à qui il
-   est ; si l'utilisateur répond que c'est le sien, le croire et aller à « Reprise ».
+   rien. Id introuvable : comparer le nom des porteurs au nom de l'utilisateur, quand l'outil IA
+   le connaît ; sinon traiter le skill comme celui d'un collègue, avec « Reprendre ce skill » en
+   première réponse de plus, sans demander à qui il est. L'utilisateur dit que c'est le sien : le
+   croire et aller à « Reprise ».
    « J'attends » : donner le lien de la page du skill et s'arrêter là.
 
    Partir d'une idée : garder son id (`sourceIdeaId`, étape 2) et son texte pour l'étape 1.
-   Reprendre : aller à « Reprise ».
+   Reprendre : aller à « Reprise ». Utiliser : un skill installé se lance sur la tâche ; pour un
+   skill de la cartographie, dire ce qu'il fait, où il est et à qui le demander. La création
+   s'arrête là.
+
+   **Demander à rejoindre le skill d'un collègue.** Personne ne s'ajoute soi-même : le porteur
+   invite. Ne rien créer dans Teamstarter, et :
+   1. Rédiger un message court au porteur : la tâche, le nom de son skill, la demande de le
+      rejoindre comme co-porteur, et comment faire (l'inviter depuis la page de son skill dans
+      Teamstarter, ou le demander à son IA).
+   2. Le faire valider par une question qui porte le message entier et son destinataire :
+      « J'envoie ce message à <porteur> ? « … » » → une réponse par canal connecté à l'outil IA
+      (« Envoyer par Slack », « Envoyer par e-mail »), puis « Je l'envoie moi-même ». **Rien ne
+      part sans cette réponse**, et un message modifié se revalide. Aucun canal connecté : donner
+      le message à copier, sans question.
+   3. Envoyer une seule fois, au porteur seulement ; deux homonymes dans le canal : demander
+      lequel. L'envoi échoue : le dire et donner le message à copier.
+   4. Terminer en une phrase : une fois l'invitation acceptée, « reprends mon skill *X* » suffit
+      pour continuer.
 
 4. **Présenter les étapes**, pour une nouvelle création seulement, par l'outil de message quand
    l'outil IA en a un (règle 8) :
@@ -886,8 +901,10 @@ Un découpage en plusieurs skills (étape 1) : proposer de créer le suivant.
 ## Reprise (R)
 
 Retrouver le skill : `metadata.teamstarter-project-id` du `SKILL.md` ouvert ; sinon la tâche que
-l'utilisateur nomme, parmi `mine` et `skills` du préambule (`d_organizerIds` contient son id,
-retrouvé sans le lui demander).
+l'utilisateur nomme, cherchée dans Teamstarter comme au point 3 du préambule, parmi ses skills
+(« À qui est le skill », même point ; son id se retrouve sans le lui demander). Son id est
+introuvable : prendre le skill de ce nom dont un porteur porte son nom, sinon le seul skill
+trouvé, puisqu'il dit que c'est le sien.
 
 **Aucun skill trouvé pour la tâche nommée** : c'est une nouvelle création. Repartir du point 3
 du préambule, sans demander d'id ni de lien, et sans proposer de construire le skill hors de
@@ -1087,8 +1104,8 @@ category, description})`.
   l'utilisateur a demandée : création du skill dans Teamstarter, réponses de structuration,
   fiche, audit et ses corrections, envoi en validation ou publication, enregistrement de chaque
   version, étapes « Créer mon agent IA » et « Tester l'agent » cochées, ligne du registre des
-  agents IA quand l'organisation en a un. Toute autre écriture (co-porteurs, blocage) suit
-  l'accord de l'utilisateur.
+  agents IA quand l'organisation en a un. Toute autre écriture (co-porteurs, blocage) et tout
+  message à un collègue (demande à rejoindre son skill) suivent l'accord de l'utilisateur.
 - **« Mis en place » ne se déclare qu'après un accord sur la date et les effets** (N), et les
   étapes « Faire valider par mon ambassadeur » et « Partager au collectif » ne se cochent que sur
   la réponse de l'utilisateur.
@@ -1122,8 +1139,9 @@ category, description})`.
 `écriture` : crée et structure un skill dans Teamstarter, l'envoie en validation, enregistre ses
 versions, coche ses étapes de réalisation ; les réponses de structuration sont écrites à partir
 de ce que l'utilisateur a dit, sans validation une à une, et le skill est validé par
-l'utilisateur à la revue (schéma SVG, page des tests) avant d'être enregistré ; co-porteurs et
-blocages, étapes de partage et déclaration « mis en place » après accord. Lance des sous-agents de test (avec et sans le skill, notation), qui
+l'utilisateur à la revue (schéma SVG, page des tests) avant d'être enregistré ; co-porteurs,
+blocages, message au porteur d'un skill à rejoindre, étapes de partage et déclaration « mis en
+place » après accord. Lance des sous-agents de test (avec et sans le skill, notation), qui
 n'appellent aucun connecteur et n'écrivent que dans le dossier de travail des tests. Produit des fichiers locaux (le `.skill`, le
 schéma `-schema.svg` et son `-schema.json`, les cas de test `evals/` et le dossier
 `<nom-du-skill>-workspace/` avec la page des tests), dont les cas de test ne sont pas déposés.
@@ -1141,6 +1159,7 @@ schéma `-schema.svg` et son `-schema.json`, les cas de test `evals/` et le doss
 ## Ressources
 
 - `references/regles-api.md` — règles du connecteur, statuts, utilisateur du connecteur.
+- `references/recherche-existant.md` — chercher une idée ou un skill proche (préambule, point 3).
 - `references/questions-structuration.md` — lire, coder et écrire les réponses.
 - `references/type-automatisation-ia.md` — les questions du type, la correspondance réponses →
   fiche.

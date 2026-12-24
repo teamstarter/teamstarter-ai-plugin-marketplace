@@ -38,7 +38,7 @@ l'a activé, puis proposition du projet. Vous pouvez vous arrêter à chaque ét
 tard.
 
 **Créer un skill** se fait en conversation, en parlant toujours de votre skill : Claude regarde
-si une idée ou un skill proche existe déjà, présente les étapes, comprend la tâche (étapes,
+si une idée ou un skill proche existe déjà (skills installés, Teamstarter, cartographie), présente les étapes, comprend la tâche (étapes,
 sources de données, découpage en plusieurs skills), crée le skill dans Teamstarter, écrit les
 réponses aux questions de structuration à partir de ce que vous avez dit, sans vous les faire
 valider une à une, et ne vous demande que ce qui lui manque, fait la fiche et l'audit, l'envoie
@@ -102,10 +102,13 @@ ni du connecteur Teamstarter ni d'un référentiel RPT. Chacun a une version « 
 
 - **Un seul serveur déclaré** : le serveur MCP Teamstarter, `https://app.teamstarter.co/mcp`
   (HTTP, authentification OAuth avec votre compte Teamstarter). Les skills de projet n'envoient
-  de données à aucun autre service.
+  de données à aucun autre service, sauf un cas, après votre accord : le message qui demande à un
+  collègue de rejoindre le skill qu'il crée déjà part par un canal que vous avez connecté (Slack,
+  e-mail).
 - **Lecture** dans votre organisation Teamstarter : types de projet, objectifs, projets, idées,
-  questions et sections de vos projets, blocages de vos projets et leurs commentaires, et les noms
-  des collaborateurs, pour retrouver un co-porteur ou vous identifier.
+  questions et sections de vos projets, blocages de vos projets et leurs commentaires, skills de
+  la cartographie quand elle est ouverte, et les noms des collaborateurs, pour retrouver un
+  co-porteur, le propriétaire d'un skill ou vous identifier.
 - **Écriture**, après votre validation dans la conversation : création et mise à jour de vos
   projets, réponses aux questions de structuration, lignes de dépense, invitation de
   co-porteurs (qui reçoivent un e-mail de Teamstarter), statut du projet, blocages (déclaration,

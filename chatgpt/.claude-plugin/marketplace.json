@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Plugins Teamstarter pour les outils IA (Claude, ChatGPT) : faire avancer ses projets Teamstarter depuis sa conversation, par le connecteur MCP Teamstarter ; cartographier les rôles, processus et tâches de l'organisation, en fichiers ou dans la Cartographie de la plateforme. Version pour ChatGPT : sans déclaration de serveur MCP, pour que le plugin tourne aussi sur le web et dans l'app mobile ; le connecteur Teamstarter s'ajoute comme app du workspace.",
-    "version": "0.11.6"
+    "version": "0.11.7"
   },
   "plugins": [
     {
       "name": "teamstarter-core",
       "source": "./teamstarter-core",
       "description": "Pour tous les collaborateurs, par le connecteur MCP Teamstarter : créer un projet de tout type jusqu'à sa proposition, reprendre un brouillon, lister ses projets, créer un skill et suivre son utilisation, remonter les blocages d'un projet en réalisation. Avec les skills deslop, qui retirent les marques de contenu généré par IA d'un texte, d'une page ou d'un deck, et les skills de processus. La cartographie est dans les plugins teamstarter-cartography.",
-      "version": "0.11.6",
+      "version": "0.11.7",
       "category": "productivity",
       "keywords": [
         "teamstarter",
