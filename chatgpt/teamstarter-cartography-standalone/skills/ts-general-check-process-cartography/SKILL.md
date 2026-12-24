@@ -2,7 +2,7 @@
 name: ts-general-check-process-cartography
 description: "Map the roles, processes and tasks (RPT) of a person or a team, with the automation level of each task, the data it uses and what blocks it; have the person review a preview, then, after their approval, send the map (one rpt/v1 file per job held) to the intake folder or address of their organization, read from rpt-config.yaml, where the referential's team merges it. Also updates a map already sent, or one task of it. Use when someone wants to map their work or their team's, know what they could automate or which connectors to activate, or update an RPT map or one task of it. Triggers: 'map my roles', 'update my card', 'which tasks could I automate', « fais la carte de mes rôles », « mets à jour la carte de mes rôles », « cartographie mon équipe »."
 metadata:
-  version: "2.35 (2026-12-14)"
+  version: "2.36 (2026-12-22)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-check-process-cartography; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -114,7 +114,7 @@ quick mode.
 6. Give the summary, and show in an artifact everything that will be sent.
 7. Have this preview reviewed, then send the maps, only after an explicit approval.
 
-Three variants:
+The variants:
 
 - The person has **already sent a map**: it is an update (section "Updating a map already
   sent"); you start from their map and ask only for what is missing or has changed.
