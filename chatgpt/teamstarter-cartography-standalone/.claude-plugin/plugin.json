@@ -1,6 +1,6 @@
 {
   "name": "teamstarter-cartography-standalone",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "La cartographie IA en fichiers, pour une organisation qui tient son référentiel des rôles, processus et tâches (RPT) en YAML : mettre RPT en place, cartographier son travail et ses données, mettre à jour la fiche d'une tâche, ranger un livrable, générer le skill de contexte pour ChatGPT. Les cartes partent dans le dossier de réception et l'équipe du référentiel les fusionne. Sans connecteur Teamstarter. Ne s'installe pas avec teamstarter-cartography-saas.",
   "author": {
     "name": "Teamstarter",

@@ -2,7 +2,7 @@
 name: ts-general-evaluer-asset
 description: "Say that the evaluation of a skill or an artifact against the good practices of the Cartography needs the Cartography in the Teamstarter platform, where the practices, their answers and the levels of each skill and artifact live; a referential held in files has none. Use when someone asks to evaluate a skill or an artifact of the Cartography or pastes the prompt of « Évaluer avec mon assistant »."
 metadata:
-  version: "0.2 (2026-12-20)"
+  version: "0.3 (2026-12-25)"
   owner: "Teamstarter product team"
   source: "teamstarter repository, teamstarter-os/skills/ts-general-evaluer-asset; packaged by teamstarter-os/tools/package_rpt_skill.py"
 ---
@@ -39,7 +39,10 @@ the Cartography, where the sheet of the skill or of the artifact shows them.
    artifact.
 4. **Nothing leaves without approval.** Show the person the table of the answers before the
    deposit.
-5. **Nothing confidential in an evidence**: no identifier, no data of a client; the file and the
+5. **The version you read is the version you write.** The deposit of the owner of the skill, or
+   of an admin of the Cartography, for a newer version gives the skill that version: never copy
+   the version of the Cartography without reading the one of the skill.
+6. **Nothing confidential in an evidence**: no identifier, no data of a client; the file and the
    section are enough.
 
 ## In a referential held in files
